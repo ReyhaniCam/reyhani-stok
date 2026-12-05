@@ -2176,20 +2176,18 @@ function renderCartProductSuggestions() {
 
   if (!raw) { box.style.display = 'none'; box.innerHTML = ''; return; }
 
+  const MAX_SUG = 12;
   const results = [];
-  if (productsData[raw]) results.push(productsData[raw]);
+  const addRes = p => { if (p && results.length < MAX_SUG && !results.some(r => r.code === p.code)) results.push(p); };
 
-  findSimilarProducts(raw, 8).forEach(m => {
-    if (!results.some(p => p.code === m.product.code)) results.push(m.product);
-  });
-
-  if (results.length < 8 && raw.length >= 2) {
-    Object.values(productsData).forEach(p => {
-      if (results.length >= 8) return;
-      if (p.code && p.code.toLowerCase().includes(raw.toLowerCase()) && !results.some(r => r.code === p.code)) {
-        results.push(p);
-      }
-    });
+  // 1) Tam kod / barkod
+  addRes(productsData[raw]);
+  // 2) Stok listesindeki ARAMA ile aynı motor: Türkçe harf duyarsız (ı/i, ş/s, ğ/g, ü/u, ö/o, ç/c),
+  //    kelime sırası önemsiz, ürün adı/grup/kod/barkod/konum/marka içinde her yerde arar; 1-2 harften itibaren çalışır.
+  searchProducts(raw, MAX_SUG).forEach(addRes);
+  // 3) Hâlâ yer varsa yazım hatası toleranslı bulanık eşleştirme (eski davranış yedek olarak kalır)
+  if (results.length < MAX_SUG) {
+    findSimilarProducts(raw, MAX_SUG).forEach(m => addRes(m.product));
   }
 
   const linkHint = pendingBarcodeToLink
@@ -2206,7 +2204,7 @@ function renderCartProductSuggestions() {
   }
 
   box.style.display = 'block';
-  box.innerHTML = linkHint + results.slice(0, 8).map(p => `
+  box.innerHTML = linkHint + results.slice(0, MAX_SUG).map(p => `
     <div style="padding:8px 10px; cursor:pointer; border-top:1px dashed var(--steel-line); font-size:12px;" onmousedown="selectCartProduct('${p.code}')">
       <strong>${p.name}</strong> <span style="color:var(--steel); font-family:'IBM Plex Mono';">(${p.code})</span>${p.returnCode ? ` <span style="color:var(--steel); font-size:11px;">· 🔁 ${p.returnCode}</span>` : ''}
       <br><small style="color:var(--steel);">Stok: ${p.qty || 0} ${p.unit || 'Adet'} · ₺${formatMoney(p.price || 0)}${p.barcode ? ' · 🔗 ' + p.barcode : ''}</small>
