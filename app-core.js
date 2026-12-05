@@ -1564,6 +1564,7 @@ registerDbListener('private', dbOrdersRecent, snapshot => {
   });
   
   listDiv.innerHTML = hasOrders ? __orderParts.join('') : '<p style="color:var(--steel);font-size:13px;text-align:center;">Geçmiş satış bulunamadı.</p>';
+  if (typeof renderSalesHistoryPanel === 'function') renderSalesHistoryPanel();
   if (typeof renderDashboard === 'function') renderDashboard();
 });
 
