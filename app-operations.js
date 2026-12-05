@@ -2581,10 +2581,45 @@ function renderCart() {
   setText('cart-sum-lines', String(cart.length));
   setText('cart-count-badge', cart.length + ' çeşit');
 
+  if (typeof refreshCartIndicators === 'function') refreshCartIndicators();
+
   ['cart-complete-btn', 'cart-complete-print-btn'].forEach(id => {
     const b = document.getElementById(id);
     if (b) b.disabled = cart.length === 0 || _cartOrderBusy;
   });
+}
+
+// Stok listesindeki karttan tek tıkla sepete ekleme (Trendyol tarzı)
+function addStockItemToCart(code) {
+  if (currentRole !== 'admin' && currentRole !== 'staff') return;
+  const p = productsData[code];
+  if (!p) return;
+  const inCart = cart.find(i => i.code === code);
+  const have = inCart ? Number(inCart.qty) : 0;
+  const stock = Number(p.qty) || 0;
+  if (stock <= 0) { showToast(`"${p.name}" stokta yok.`); return; }
+  if (have + 1 > stock) { showToast(`⚠️ "${p.name}" için stokta sadece ${stock} ${p.unit || 'Adet'} var.`); return; }
+  addProductToCartCore(p, 1);
+}
+
+// Kartlardaki "Sepete Ekle" butonlarını ve menüdeki sepet rozetini günceller
+function refreshCartIndicators() {
+  document.querySelectorAll('.card-cart-btn').forEach(b => {
+    const code = b.getAttribute('data-code');
+    const p = productsData[code];
+    if (p && (Number(p.qty) || 0) <= 0) { b.disabled = true; b.textContent = 'Stokta yok'; b.classList.remove('in-cart'); return; }
+    const it = cart.find(i => i.code === code);
+    b.disabled = false;
+    if (it) { b.classList.add('in-cart'); b.textContent = `✓ Sepette (${it.qty}) · Bir tane daha ekle`; }
+    else { b.classList.remove('in-cart'); b.textContent = '🛒 Sepete Ekle'; }
+  });
+  const nav = document.getElementById('nav-siparis-btn');
+  if (nav) {
+    let badge = nav.querySelector('.cart-nav-badge');
+    if (!badge) { badge = document.createElement('span'); badge.className = 'cart-nav-badge'; nav.appendChild(badge); }
+    badge.textContent = cart.length;
+    badge.style.display = cart.length ? 'inline-block' : 'none';
+  }
 }
 
 function changeCartQty(index, delta) {
@@ -5327,6 +5362,8 @@ function renderProductCard(p, canEdit, isAdmin) {
         <div class="qty-val">${p.qty} <span style="font-size:10px;font-family:'Inter';color:var(--steel);">${p.unit || 'Adet'}</span></div>
         <button class="qty-btn" onclick="updateQty('${p.code}', 1)" ${!canEdit ? 'disabled' : ''}>+</button>
       </div>
+      ${(typeof currentRole !== 'undefined' && (currentRole === 'admin' || currentRole === 'staff')) ? `
+      <button type="button" class="card-cart-btn" data-code="${p.code}" onclick="addStockItemToCart('${p.code}')" ${safeNum(p.qty) <= 0 ? 'disabled' : ''}>${safeNum(p.qty) <= 0 ? 'Stokta yok' : '🛒 Sepete Ekle'}</button>` : ''}
       ${editActions}
     </div>
   `;
@@ -6852,3 +6889,7 @@ function reBulkApply() {
   renderReceiptEditItems();
   showToast(`${n} kalem listeye işlendi. Stoğa ve borca yazmak için en alttaki "Değişiklikleri Kaydet"e basın.`);
 }
+
+
+// Stok listesi her yeniden çizildiğinde kartlardaki sepet durumunu tazele
+(function(){ const _rg = renderGrid; renderGrid = function(){ const r = _rg.apply(this, arguments); try { refreshCartIndicators(); } catch(e){} return r; }; })();
