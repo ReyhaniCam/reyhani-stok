@@ -21,7 +21,7 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 
 
 
@@ -883,6 +883,7 @@
             <button type="button" class="btn btn-warning pos-btn" id="cart-complete-form-btn" onclick="completeOrder('form')" disabled>📄 Satışı Tamamla + Fiş Kağıdına Yazdır (A5)</button>
             <button type="button" class="btn btn-dark pos-btn" onclick="openReturnModal()">↩️ İade Fişi Oku</button>
             <button type="button" class="btn btn-dark pos-btn" onclick="openSalesHistory()">📋 Geçmiş Satışlar</button>
+            <button type="button" class="btn btn-danger pos-btn" onclick="openSaleDebts()">💳 Satış Borçları <span id="sale-debt-badge" class="sd-badge" style="display:none;"></span></button>
           </div>
         </aside>
       </div>
@@ -1303,6 +1304,59 @@
     </div>
     <div class="sh-summary" id="sales-hist-summary"></div>
     <div id="sales-hist-list"></div>
+  </div>
+</div>
+
+<!-- SATIŞ SONRASI İŞLEMLER (A5 fiş kağıdı + borç olarak kaydet) -->
+<div class="modal-overlay" id="sale-actions-modal" style="display:none;" onclick="if(event.target===this) closeSaleActions()">
+  <div class="modal-content sd-modal">
+    <button class="modal-close" onclick="closeSaleActions()">X</button>
+    <h3 style="margin-top:0; font-family:'Oswald';">✅ Satış Tamamlandı</h3>
+    <div class="sd-info" id="sa-info"></div>
+    <div id="sa-debt-status"></div>
+    <div class="sd-btns">
+      <button type="button" class="btn btn-warning" onclick="saPrintA5()">📄 Fiş Kağıdı (A5) Yazdır</button>
+      <button type="button" class="btn btn-dark" onclick="saPrintThermal()">🧾 Fiş Yazdır</button>
+      <button type="button" class="btn btn-danger" id="sa-debt-btn" onclick="saToggleDebtForm()">💳 Borç Olarak Kaydet</button>
+    </div>
+    <div class="sd-form" id="sa-debt-form" style="display:none;">
+      <h4>💳 Borç Kaydı</h4>
+      <div class="sd-form-grid">
+        <div><label>Müşteri Adı *</label><input type="text" id="sa-d-customer" maxlength="60" autocomplete="off" placeholder="Borçlu müşteri"></div>
+        <div><label>Telefon</label><input type="text" id="sa-d-phone" maxlength="30" inputmode="tel" autocomplete="off" placeholder="05xx xxx xx xx"></div>
+        <div><label>Peşin Alınan (₺)</label><input type="text" id="sa-d-paid" inputmode="decimal" autocomplete="off" placeholder="0" oninput="saUpdateDebtPreview()"></div>
+        <div><label>Vade Tarihi</label><input type="date" id="sa-d-due"></div>
+      </div>
+      <div class="sd-quick">
+        <button type="button" class="btn btn-dark btn-sm" onclick="saSetDue(7)">7 gün</button>
+        <button type="button" class="btn btn-dark btn-sm" onclick="saSetDue(15)">15 gün</button>
+        <button type="button" class="btn btn-dark btn-sm" onclick="saSetDue(30)">30 gün</button>
+        <button type="button" class="btn btn-dark btn-sm" onclick="saSetDue(0)">Vadesiz</button>
+      </div>
+      <label>Not (opsiyonel)</label>
+      <input type="text" id="sa-d-note" maxlength="120" autocomplete="off" placeholder="Örn: Cuma günü ödeyecek">
+      <div class="sd-preview" id="sa-d-preview"></div>
+      <button type="button" class="btn btn-success" style="width:100%;" onclick="saSaveDebt()">💾 Borcu Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- SATIŞ BORÇLARI PANELİ -->
+<div class="modal-overlay" id="sale-debt-modal" style="display:none;" onclick="if(event.target===this) closeSaleDebts()">
+  <div class="modal-content sh-modal">
+    <button class="modal-close" onclick="closeSaleDebts()">X</button>
+    <h3 style="margin-top:0; font-family:'Oswald';">💳 Satış Borçları</h3>
+    <div class="sh-filters">
+      <select id="sd-filter" onchange="setSdFilter(this.value)">
+        <option value="open">Açık borçlar</option>
+        <option value="overdue">Vadesi geçenler</option>
+        <option value="paid">Ödenmiş</option>
+        <option value="all">Tümü</option>
+      </select>
+      <input type="text" id="sd-search" placeholder="Müşteri adı, telefon veya not ara..." oninput="renderSaleDebts()" autocomplete="off">
+    </div>
+    <div class="sh-summary" id="sd-summary"></div>
+    <div id="sd-list"></div>
   </div>
 </div>
 
@@ -2095,7 +2149,7 @@
 })();
 </script>
 <script src="app-core.js?v=29"></script>
-<script src="app-operations.js?v=30"></script>
+<script src="app-operations.js?v=31"></script>
 <script src="app-inventory.js?v=36"></script>
 <script src="app-pricecompare.js?v=1"></script>
 </body>
