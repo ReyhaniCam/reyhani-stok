@@ -1605,31 +1605,77 @@ function showToast(msg) {
   setTimeout(() => t.style.display = 'none', 2500);
 }
 
-function printThermalReceipt(items, total, customer) {
+function printThermalReceipt(items, total, customer, meta) {
+  meta = meta || {};
   const now = new Date();
-  document.getElementById('t-date').textContent = now.toLocaleDateString('tr-TR');
-  document.getElementById('t-time').textContent = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('t-date', meta.date || now.toLocaleDateString('tr-TR'));
+  set('t-time', meta.time || now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }));
+  set('t-no', meta.receiptNo || String(now.getTime()).slice(-8));
+
   const custRow = document.getElementById('t-customer-row');
-  if (custRow) { custRow.style.display = customer ? 'block' : 'none'; document.getElementById('t-customer').textContent = customer || ''; }
-  
+  if (custRow) { custRow.style.display = customer ? 'block' : 'none'; set('t-customer', customer || ''); }
+
+  const esc = (typeof cartEsc === 'function') ? cartEsc : (s => String(s == null ? '' : s));
   let itemsHtml = '';
+  let net = 0, grand = 0;
   items.forEach(item => {
+    const qty = Number(item.qty) || 0;
+    const price = Number(item.price) || 0;
+    const line = Math.round(qty * price * 100) / 100;
+    const vat = Number(item.vat) > 0 ? Number(item.vat) : 0;
+    grand += line;
+    net += vat > 0 ? line / (1 + vat / 100) : line;
     itemsHtml += `
-      <div style="margin-bottom: 3px; display:flex; justify-content:space-between; font-size:10px;">
-        <span>${item.name} (${item.qty} ${item.unit || 'Adet'})</span>
-        <span>₺${formatMoney(item.total)}</span>
+      <div style="margin-bottom:4px; font-size:10px;">
+        <div style="font-weight:bold; word-break:break-word;">${esc(item.name)}</div>
+        <div style="display:flex; justify-content:space-between;">
+          <span>${qty} ${esc(item.unit || 'Adet')} x ${formatMoney(price)}</span>
+          <span>₺${formatMoney(line)}</span>
+        </div>
       </div>
     `;
   });
+  const listEl = document.getElementById('t-items-list');
+  if (listEl) listEl.innerHTML = itemsHtml;
 
-  document.getElementById('t-items-list').innerHTML = itemsHtml;
-  document.getElementById('t-total').textContent = '₺' + formatMoney(total);
+  net = Math.round(net * 100) / 100;
+  grand = Math.round(grand * 100) / 100;
+  const vatAmount = Math.round((grand - net) * 100) / 100;
+  const vatEl = document.getElementById('t-vat-rows');
+  if (vatEl) {
+    vatEl.innerHTML = vatAmount > 0
+      ? `<div style="display:flex; justify-content:space-between; font-size:9px;"><span>KDV Hariç</span><span>₺${formatMoney(net)}</span></div>
+         <div style="display:flex; justify-content:space-between; font-size:9px;"><span>KDV</span><span>₺${formatMoney(vatAmount)}</span></div>`
+      : '';
+  }
+  set('t-total', '₺' + formatMoney(total != null ? total : grand));
 
-  document.body.className = 'printing-receipt';
-  setTimeout(() => {
-    window.print();
-    document.body.className = '';
-  }, 250);
+  // Yazdırma bitince (veya iptal edilince) sınıfı temizle; diğer body sınıflarına dokunma
+  const cleanup = () => {
+    document.body.classList.remove('printing-receipt');
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+  document.body.classList.add('printing-receipt');
+  setTimeout(() => window.print(), 250);
+}
+
+// Geçmiş bir satışın fişini (POS yazıcıdan) tekrar yazdırır
+function printOrderReceiptById(orderId) {
+  const target = globalPastOrders[orderId];
+  if (!target || !target.orderData || !Array.isArray(target.orderData.items)) {
+    alert("Bu satışın detayları bulunamadı.");
+    return;
+  }
+  const o = target.orderData;
+  const parts = String(target.date || '').split('-');
+  const dateTr = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : '';
+  printThermalReceipt(o.items, o.total, o.customer || '', {
+    date: dateTr || undefined,
+    time: o.time,
+    receiptNo: String(orderId).replace('SATIŞ-', '').slice(-8)
+  });
 }
 
 function renderNotifications() {
@@ -2706,7 +2752,7 @@ async function completeOrder(withReceipt) {
       try { await generateOrderExcel(orderData, orderId, dateStr); } catch (xe) { console.error(xe); }
     }
 
-    if (withReceipt) printThermalReceipt(items, grandTotal, customer);
+    if (withReceipt) printThermalReceipt(items, grandTotal, customer, { receiptNo: orderId.replace('SATIŞ-', '').slice(-8) });
 
     cart = [];
     if (customerEl) customerEl.value = '';
