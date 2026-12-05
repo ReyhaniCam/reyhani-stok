@@ -2756,11 +2756,14 @@ async function completeOrder(withReceipt) {
     if (withReceipt === 'form') printSaleForm(items, grandTotal, customer, { receiptNo: __rno });
     else if (withReceipt) printThermalReceipt(items, grandTotal, customer, { receiptNo: __rno });
 
+    const __doneSale = { orderId: orderId, date: dateStr, time: timeStr, items: items, total: grandTotal, customer: customer };
     cart = [];
     if (customerEl) customerEl.value = '';
     renderCart();
     if (typeof renderGrid === 'function') renderGrid();
     showToast("Satış başarıyla tamamlandı!");
+    // Satış bitince: A5 fiş kağıdı / fiş yazdır / "Borç Olarak Kaydet" penceresi
+    if (typeof openSaleActions === 'function') openSaleActions(__doneSale);
   } finally {
     _cartOrderBusy = false;
     renderCart();
@@ -7047,7 +7050,7 @@ function printSaleForm(items, total, customer, meta) {
           <div class="sf-contact">${I.phones}</div>
           <div class="sf-contact">${I.address}</div>
         </div>
-        <div class="sf-no"><div>SATIŞ FİŞİ</div><div>No: ${esc(no)}</div></div>
+        <div class="sf-no"><div>SATIŞ FİŞİ${meta.debt ? ' (BORÇ)' : ''}</div><div>No: ${esc(no)}</div></div>
       </div>
       <div class="sf-meta">
         <div>Sayın, <span class="sf-line">${esc(customer || '')}</span></div>
@@ -7058,6 +7061,7 @@ function printSaleForm(items, total, customer, meta) {
         <tbody>${rows.join('')}</tbody>
       </table>
       <div class="sf-total">TOPLAM (KDV dahil): ₺${formatMoney(shownTotal)}</div>
+      ${meta.debt ? `<div class="sf-debt">${meta.debt.paid > 0 ? `PEŞİN ÖDENEN: ₺${formatMoney(meta.debt.paid)} &nbsp;|&nbsp; ` : ''}KALAN BORÇ: ₺${formatMoney(meta.debt.remaining)}${meta.debt.due ? ` &nbsp;|&nbsp; VADE: ${esc(meta.debt.due)}` : ''}</div>` : ''}
       <div class="sf-foot">
         <div style="max-width:52mm;">${I.footerText}</div>
         <div class="sf-sign"><div>TESLİM EDEN</div><div>TESLİM ALAN</div></div>
@@ -7099,7 +7103,8 @@ function printOrderFormById(orderId) {
   const dateTr = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : '';
   printSaleForm(o.items, o.total, o.customer || '', {
     date: dateTr || undefined,
-    receiptNo: String(orderId).replace('SATIŞ-', '').slice(-8)
+    receiptNo: String(orderId).replace('SATIŞ-', '').slice(-8),
+    debt: (typeof saleDebtMeta === 'function') ? saleDebtMeta(orderId) : null
   });
 }
 
@@ -7467,12 +7472,14 @@ function renderSalesHistoryPanel() {
         <td class="n">₺${formatMoney(Number(i.total) || 0)}</td>
       </tr>`).join('');
     const idAttr = cartEsc(r.id);
+    const dm = (typeof saleDebtMeta === 'function') ? saleDebtMeta(r.id) : null;
+    const debtTag = dm ? (dm.remaining > 0 ? ` · <b style="color:var(--rust);">💳 Kalan borç ₺${formatMoney(dm.remaining)}</b>` : ' · <b style="color:var(--success);">💳 Borç ödendi</b>') : '';
     return `
       <details class="sh-card">
         <summary>
           <div>
             <div class="sh-cust">👤 ${r.o.customer ? cartEsc(r.o.customer) : '<i>Müşteri adı girilmedi</i>'}</div>
-            <div class="sh-meta">🗓 ${cartEsc(trDate(r.date))} · 🕒 ${cartEsc(r.o.time || '')} · 📦 ${items.length} çeşit${by ? ' · 🧑‍💼 Satışı yapan: ' + cartEsc(by) : ''}</div>
+            <div class="sh-meta">🗓 ${cartEsc(trDate(r.date))} · 🕒 ${cartEsc(r.o.time || '')} · 📦 ${items.length} çeşit${by ? ' · 🧑‍💼 Satışı yapan: ' + cartEsc(by) : ''}${debtTag}</div>
           </div>
           <div class="sh-total">₺${formatMoney(Number(r.o.total) || 0)}</div>
         </summary>
@@ -7485,8 +7492,428 @@ function renderSalesHistoryPanel() {
             <button type="button" class="btn btn-dark btn-sm" style="width:auto;" onclick="printOrderReceiptById('${idAttr}')">🧾 Fiş Yazdır</button>
             <button type="button" class="btn btn-warning btn-sm" style="width:auto;" onclick="printOrderFormById('${idAttr}')">📄 Fiş Kağıdı (A5)</button>
             <button type="button" class="btn btn-info btn-sm" style="width:auto;" onclick="downloadOrderById('${idAttr}')">İndir (Excel)</button>
+            <button type="button" class="btn btn-danger btn-sm" style="width:auto;" onclick="openSaleActionsById('${idAttr}')">💳 Borç / Fiş İşlemleri</button>
           </div>
         </div>
       </details>`;
   }).join('');
 }
+
+// ============================================================
+// SATIŞ SONRASI İŞLEMLER + SATIŞ BORÇ TAKİBİ
+// - Satış bitince açılan pencere: A5 fiş kağıdı, fiş yazdır, "Borç Olarak Kaydet"
+// - Borçlar Firebase'de "sale_debts" düğümünde tutulur (satış geçmişi temizlense de silinmez,
+//   ürün listesi kayda gömülü olduğu için A5 kağıdı her zaman yeniden basılabilir).
+// - Soldaki "Borç" bölümünden BAĞIMSIZDIR; o bölüm düzelene kadar borçlar buradan takip edilir.
+// ============================================================
+const dbSaleDebts = dbRoot.child('sale_debts');
+var saleDebtsData = {};
+var saCurrent = null;      // şu an "satış işlemleri" penceresinde açık olan satış
+var sdFilter = 'open';
+
+function sdTrDate(d) {
+  const p = String(d || '').split('-');
+  return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : (d || '');
+}
+function sdRound(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+function sdParseMoney(v) {
+  let s = String(v == null ? '' : v).trim().replace(/[₺\s]/g, '');
+  if (!s) return 0;
+  if (s.indexOf(',') !== -1) s = s.replace(/\./g, '').replace(',', '.');
+  const n = parseFloat(s);
+  return isFinite(n) ? n : NaN;
+}
+function sdPaid(d) {
+  let s = 0;
+  const p = d && d.payments;
+  if (p) Object.keys(p).forEach(k => { s += Number(p[k] && p[k].amount) || 0; });
+  return sdRound(s);
+}
+function sdRemaining(d) { return Math.max(0, sdRound((Number(d && d.total) || 0) - sdPaid(d))); }
+function sdIsOverdue(d) {
+  if (!d || !d.dueDate || sdRemaining(d) <= 0) return false;
+  return d.dueDate < new Date().toISOString().slice(0, 10);
+}
+function sdCanUse() { return currentRole === 'admin' || currentRole === 'staff'; }
+
+// Bir satışın A5 kağıdına basılacak borç bilgisi (borç yoksa null)
+function saleDebtMeta(orderId) {
+  const d = saleDebtsData[orderId];
+  if (!d) return null;
+  return { paid: sdPaid(d), remaining: sdRemaining(d), due: d.dueDate ? sdTrDate(d.dueDate) : '' };
+}
+
+// Geçmiş bir satışı "satış işlemleri" penceresi için hazırlar
+function saleFromPastOrder(orderId) {
+  const t = globalPastOrders[orderId];
+  if (!t || !t.orderData || !Array.isArray(t.orderData.items)) return null;
+  const o = t.orderData;
+  return { orderId: orderId, date: t.date, time: o.time || '', items: o.items, total: Number(o.total) || 0, customer: o.customer || '' };
+}
+function openSaleActionsById(orderId) {
+  const s = saleFromPastOrder(orderId);
+  if (!s) { alert('Bu satışın detayları bulunamadı.'); return; }
+  openSaleActions(s);
+}
+
+// ---------- Satış işlemleri penceresi ----------
+function openSaleActions(sale) {
+  if (!sale) return;
+  saCurrent = sale;
+  const m = document.getElementById('sale-actions-modal');
+  if (!m) return;
+  const form = document.getElementById('sa-debt-form');
+  if (form) form.style.display = 'none';
+  renderSaleActions();
+  m.style.display = 'flex';
+}
+
+function closeSaleActions() {
+  const m = document.getElementById('sale-actions-modal');
+  if (m) m.style.display = 'none';
+}
+
+function renderSaleActions() {
+  const s = saCurrent;
+  if (!s) return;
+  const info = document.getElementById('sa-info');
+  const stat = document.getElementById('sa-debt-status');
+  const btn = document.getElementById('sa-debt-btn');
+  const no = String(s.orderId).replace('SATIŞ-', '').slice(-8);
+  if (info) {
+    info.innerHTML = `
+      <div><span>Müşteri</span><b>${s.customer ? cartEsc(s.customer) : '<i>Girilmedi</i>'}</b></div>
+      <div><span>Tarih</span><b>${cartEsc(sdTrDate(s.date))} ${cartEsc(s.time || '')}</b></div>
+      <div><span>Fiş No</span><b>${cartEsc(no)}</b></div>
+      <div><span>Ürün</span><b>${s.items.length} çeşit</b></div>
+      <div class="sd-info-total"><span>Toplam</span><b>₺${formatMoney(s.total)}</b></div>`;
+  }
+  const d = saleDebtsData[s.orderId];
+  if (stat) {
+    if (d) {
+      const rem = sdRemaining(d);
+      stat.innerHTML = rem > 0
+        ? `<div class="sd-note warn">💳 <b>Borç olarak kayıtlı.</b> Ödenen: ₺${formatMoney(sdPaid(d))} · <b>Kalan: ₺${formatMoney(rem)}</b>${d.dueDate ? ' · Vade: ' + cartEsc(sdTrDate(d.dueDate)) : ''}
+             <div style="margin-top:6px;"><button type="button" class="btn btn-sm btn-dark" onclick="closeSaleActions();openSaleDebts('${cartEsc(s.orderId)}')">Ödeme Al / Borç Detayı</button></div></div>`
+        : `<div class="sd-note ok">✅ Bu satışın borcu tamamen ödendi.</div>`;
+    } else {
+      stat.innerHTML = '';
+    }
+  }
+  if (btn) {
+    btn.style.display = d ? 'none' : '';
+    btn.disabled = !sdCanUse();
+  }
+}
+
+function saPrintA5() {
+  const s = saCurrent;
+  if (!s) return;
+  printSaleForm(s.items, s.total, s.customer || '', {
+    date: sdTrDate(s.date) || undefined,
+    receiptNo: String(s.orderId).replace('SATIŞ-', '').slice(-8),
+    debt: saleDebtMeta(s.orderId)
+  });
+}
+
+function saPrintThermal() {
+  const s = saCurrent;
+  if (!s) return;
+  printThermalReceipt(s.items, s.total, s.customer || '', {
+    date: sdTrDate(s.date) || undefined,
+    time: s.time,
+    receiptNo: String(s.orderId).replace('SATIŞ-', '').slice(-8)
+  });
+}
+
+// ---------- "Borç Olarak Kaydet" formu ----------
+function saToggleDebtForm() {
+  const s = saCurrent;
+  const form = document.getElementById('sa-debt-form');
+  if (!s || !form) return;
+  if (!sdCanUse()) { alert('Borç kaydı için giriş yapmış olmanız gerekir.'); return; }
+  const show = form.style.display === 'none';
+  form.style.display = show ? 'block' : 'none';
+  if (show) {
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    set('sa-d-customer', s.customer || '');
+    set('sa-d-phone', '');
+    set('sa-d-paid', '');
+    set('sa-d-due', '');
+    set('sa-d-note', '');
+    saUpdateDebtPreview();
+    const c = document.getElementById(s.customer ? 'sa-d-paid' : 'sa-d-customer');
+    if (c) c.focus();
+  }
+}
+
+function saSetDue(days) {
+  const el = document.getElementById('sa-d-due');
+  if (!el) return;
+  if (!days) { el.value = ''; return; }
+  const d = new Date(); d.setDate(d.getDate() + days);
+  el.value = d.toISOString().slice(0, 10);
+}
+
+function saUpdateDebtPreview() {
+  const s = saCurrent;
+  const out = document.getElementById('sa-d-preview');
+  const inp = document.getElementById('sa-d-paid');
+  if (!s || !out || !inp) return;
+  const paid = sdParseMoney(inp.value);
+  if (isNaN(paid) || paid < 0) { out.innerHTML = '<span style="color:var(--rust);">Geçerli bir tutar girin.</span>'; return; }
+  if (paid > s.total) { out.innerHTML = '<span style="color:var(--rust);">Peşin tutar toplamdan büyük olamaz.</span>'; return; }
+  out.innerHTML = `Borç olarak yazılacak: <b>₺${formatMoney(sdRound(s.total - paid))}</b>`;
+}
+
+var _saSaving = false;
+function saSaveDebt() {
+  const s = saCurrent;
+  if (!s || _saSaving) return;
+  if (!sdCanUse()) { alert('Borç kaydı için giriş yapmış olmanız gerekir.'); return; }
+  if (saleDebtsData[s.orderId]) { showToast('Bu satış için zaten borç kaydı var.'); return; }
+
+  const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  const customer = val('sa-d-customer');
+  if (!customer) { alert('Borç kaydı için müşteri adı yazmalısınız.'); document.getElementById('sa-d-customer').focus(); return; }
+  const paid = sdParseMoney(val('sa-d-paid'));
+  if (isNaN(paid) || paid < 0 || paid > s.total) { alert('Peşin ödenen tutar geçersiz.'); return; }
+  if (sdRound(s.total - paid) <= 0) { alert('Peşin tutar toplama eşit; borç kalmıyor. Borç kaydı gerekmez.'); return; }
+
+  const now = new Date();
+  const actor = getActorLabel();
+  const record = {
+    orderId: s.orderId,
+    date: s.date,
+    time: s.time || '',
+    customer: customer,
+    phone: val('sa-d-phone'),
+    note: val('sa-d-note'),
+    dueDate: val('sa-d-due'),
+    total: sdRound(s.total),
+    createdBy: actor,
+    createdAt: now.getTime(),
+    // Firebase "undefined" kabul etmez: her alan açıkça dolduruluyor
+    items: s.items.map(i => ({
+      code: String(i.code || ''),
+      name: String(i.name || ''),
+      qty: Number(i.qty) || 0,
+      unit: String(i.unit || 'Adet'),
+      price: Number(i.price) || 0,
+      total: Number(i.total) || 0,
+      returnCode: String(i.returnCode || '')
+    }))
+  };
+  if (paid > 0) {
+    record.payments = {
+      p0: { amount: sdRound(paid), date: now.toISOString().slice(0, 10), time: now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), by: actor, note: 'Peşinat (satış anında)' }
+    };
+  }
+
+  _saSaving = true;
+  dbSaleDebts.child(s.orderId).set(record, err => {
+    _saSaving = false;
+    if (err) {
+      console.error('Borç kaydedilemedi:', err);
+      alert('Borç kaydedilemedi: ' + (err.message || err) + '\n\nNot: Firebase veritabanı kurallarında "sale_debts" yolu için okuma/yazma izni tanımlı olmalıdır.');
+      return;
+    }
+    saleDebtsData[s.orderId] = record; // dinleyici gelene kadar ekranda hemen görünsün
+    s.customer = customer;
+    const form = document.getElementById('sa-debt-form');
+    if (form) form.style.display = 'none';
+    renderSaleActions();
+    renderSaleDebts();
+    sdUpdateBadge();
+    showToast('💳 Borç kaydedildi. A5 kağıdında kalan borç görünecek.');
+  });
+}
+
+// ---------- Satış Borçları paneli ----------
+function openSaleDebts(focusId) {
+  if (!sdCanUse()) { alert('Bu bölüm için giriş yapmış olmanız gerekir.'); return; }
+  const m = document.getElementById('sale-debt-modal');
+  if (!m) return;
+  m.style.display = 'flex';
+  sdFilter = 'open';
+  const sel = document.getElementById('sd-filter'); if (sel) sel.value = 'open';
+  const q = document.getElementById('sd-search'); if (q) q.value = '';
+  renderSaleDebts(focusId);
+}
+function closeSaleDebts() {
+  const m = document.getElementById('sale-debt-modal');
+  if (m) m.style.display = 'none';
+}
+function setSdFilter(v) { sdFilter = v; renderSaleDebts(); }
+
+function sdUpdateBadge() {
+  let total = 0, count = 0;
+  Object.keys(saleDebtsData).forEach(k => { const r = sdRemaining(saleDebtsData[k]); if (r > 0) { total += r; count++; } });
+  const b = document.getElementById('sale-debt-badge');
+  if (b) {
+    b.textContent = count ? `${count} · ₺${formatMoney(sdRound(total))}` : '';
+    b.style.display = count ? 'inline-block' : 'none';
+  }
+}
+
+function renderSaleDebts(focusId) {
+  sdUpdateBadge();
+  const m = document.getElementById('sale-debt-modal');
+  if (!m || m.style.display === 'none') return;
+  const listEl = document.getElementById('sd-list');
+  const sumEl = document.getElementById('sd-summary');
+  const qEl = document.getElementById('sd-search');
+  if (!listEl || !sumEl) return;
+  // Kullanıcı bir ödeme kutusuna yazarken liste yenilenirse yazdığı kaybolmasın
+  const typing = {};
+  listEl.querySelectorAll('input[data-sdid]').forEach(i => { typing[i.getAttribute('data-sdid') + ':' + i.getAttribute('data-f')] = i.value; });
+  const openIds = {};
+  listEl.querySelectorAll('details[open]').forEach(d => { openIds[d.getAttribute('data-id')] = true; });
+  if (focusId) openIds[focusId] = true;
+
+  const q = ((qEl && qEl.value) || '').trim().toLocaleLowerCase('tr-TR');
+  const rows = Object.keys(saleDebtsData).map(id => Object.assign({ id: id }, saleDebtsData[id])).filter(d => {
+    const rem = sdRemaining(d);
+    if (sdFilter === 'open' && rem <= 0) return false;
+    if (sdFilter === 'paid' && rem > 0) return false;
+    if (sdFilter === 'overdue' && !sdIsOverdue(d)) return false;
+    if (!q) return true;
+    return [d.customer, d.phone, d.note].join(' ').toLocaleLowerCase('tr-TR').includes(q);
+  }).sort((a, b) => {
+    // vadesi geçenler, sonra en eski borç üstte
+    const oa = sdIsOverdue(a) ? 0 : 1, ob = sdIsOverdue(b) ? 0 : 1;
+    if (oa !== ob) return oa - ob;
+    return (a.createdAt || 0) - (b.createdAt || 0);
+  });
+
+  let remSum = 0, totSum = 0;
+  rows.forEach(d => { remSum += sdRemaining(d); totSum += Number(d.total) || 0; });
+  sumEl.innerHTML = `${rows.length} kayıt · Satış toplamı ₺${formatMoney(sdRound(totSum))} · <span style="color:var(--rust);">Kalan borç ₺${formatMoney(sdRound(remSum))}</span>`;
+
+  if (!rows.length) {
+    listEl.innerHTML = '<div class="sh-empty">Bu görünümde borç kaydı yok.</div>';
+    return;
+  }
+
+  listEl.innerHTML = rows.map(d => {
+    const rem = sdRemaining(d), paid = sdPaid(d);
+    const overdue = sdIsOverdue(d);
+    const idA = cartEsc(d.id);
+    const items = Array.isArray(d.items) ? d.items : [];
+    const itemRows = items.map(i => `
+      <tr><td>${cartEsc(i.name)}</td><td class="n">${cartEsc(i.qty)} ${cartEsc(i.unit || 'Adet')}</td>
+      <td class="n">₺${formatMoney(Number(i.price) || 0)}</td><td class="n">₺${formatMoney(Number(i.total) || 0)}</td></tr>`).join('');
+    const pays = d.payments ? Object.keys(d.payments).map(k => Object.assign({ k: k }, d.payments[k])).sort((a, b) => String(a.date + a.time).localeCompare(String(b.date + b.time))) : [];
+    const payRows = pays.length ? pays.map(p => `
+      <div class="sd-pay"><span>${cartEsc(sdTrDate(p.date))} ${cartEsc(p.time || '')}${p.note ? ' · ' + cartEsc(p.note) : ''}</span><b>₺${formatMoney(Number(p.amount) || 0)}</b></div>`).join('')
+      : '<div class="sd-pay"><span style="color:var(--steel);">Henüz ödeme alınmadı.</span></div>';
+    const tAmt = typing[d.id + ':amt'] || '', tNote = typing[d.id + ':note'] || '';
+    const status = rem <= 0 ? '<span class="sd-pill ok">ÖDENDİ</span>' : (overdue ? '<span class="sd-pill late">VADESİ GEÇTİ</span>' : '<span class="sd-pill open">AÇIK</span>');
+    return `
+      <details class="sh-card" data-id="${idA}" ${openIds[d.id] ? 'open' : ''}>
+        <summary>
+          <div>
+            <div class="sh-cust">👤 ${cartEsc(d.customer)} ${status}</div>
+            <div class="sh-meta">🗓 ${cartEsc(sdTrDate(d.date))} ${cartEsc(d.time || '')}${d.phone ? ' · 📞 ' + cartEsc(d.phone) : ''}${d.dueDate ? ' · ⏳ Vade: ' + cartEsc(sdTrDate(d.dueDate)) : ''}</div>
+            <div class="sh-meta">Toplam ₺${formatMoney(Number(d.total) || 0)} · Ödenen ₺${formatMoney(paid)}</div>
+          </div>
+          <div class="sh-total" style="color:${rem > 0 ? 'var(--rust)' : 'var(--success)'};">₺${formatMoney(rem)}</div>
+        </summary>
+        <div class="sh-body">
+          ${d.note ? `<div class="sd-note">📝 ${cartEsc(d.note)}</div>` : ''}
+          <table class="sh-table">
+            <thead><tr><th>Ürün</th><th class="n">Miktar</th><th class="n">B.Fiyat</th><th class="n">Tutar</th></tr></thead>
+            <tbody>${itemRows}</tbody>
+          </table>
+          <div class="sd-pays"><div class="sd-pays-title">Ödemeler</div>${payRows}</div>
+          ${rem > 0 ? `
+          <div class="sd-payform">
+            <input type="text" inputmode="decimal" placeholder="Ödenen tutar ₺" data-sdid="${idA}" data-f="amt" value="${cartEsc(tAmt)}">
+            <input type="text" placeholder="Not (opsiyonel)" data-sdid="${idA}" data-f="note" value="${cartEsc(tNote)}">
+            <button type="button" class="btn btn-success btn-sm" onclick="sdAddPayment('${idA}')">💰 Ödeme Al</button>
+            <button type="button" class="btn btn-info btn-sm" onclick="sdPayFull('${idA}')">✅ Kalanın Tamamı Ödendi</button>
+          </div>` : ''}
+          <div class="sh-actions">
+            <button type="button" class="btn btn-warning btn-sm" onclick="sdPrintA5('${idA}')">📄 A5 Fiş Kağıdı</button>
+            ${currentRole === 'admin' ? `<button type="button" class="btn btn-danger btn-sm" onclick="sdDelete('${idA}')">🗑️ Borç Kaydını Sil</button>` : ''}
+          </div>
+        </div>
+      </details>`;
+  }).join('');
+}
+
+function sdPaymentInputs(id) {
+  const q = f => document.querySelector(`#sd-list input[data-sdid="${id}"][data-f="${f}"]`);
+  return { amt: q('amt'), note: q('note') };
+}
+
+function sdPush(id, amount, note) {
+  const d = saleDebtsData[id];
+  if (!d) return;
+  const now = new Date();
+  const pay = {
+    amount: sdRound(amount),
+    date: now.toISOString().slice(0, 10),
+    time: now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+    by: getActorLabel(),
+    note: note || ''
+  };
+  dbSaleDebts.child(id).child('payments').push(pay, err => {
+    if (err) { alert('Ödeme kaydedilemedi: ' + (err.message || err)); return; }
+    showToast(`💰 ₺${formatMoney(pay.amount)} ödeme kaydedildi.`);
+  });
+}
+
+function sdAddPayment(id) {
+  if (!sdCanUse()) return;
+  const d = saleDebtsData[id];
+  if (!d) return;
+  const inp = sdPaymentInputs(id);
+  const amount = sdParseMoney(inp.amt ? inp.amt.value : '');
+  const rem = sdRemaining(d);
+  if (isNaN(amount) || amount <= 0) { alert('Geçerli bir ödeme tutarı girin.'); return; }
+  if (amount > rem + 0.001) { alert(`Ödeme kalan borçtan (₺${formatMoney(rem)}) fazla olamaz.`); return; }
+  sdPush(id, amount, inp.note ? inp.note.value.trim() : '');
+  if (inp.amt) inp.amt.value = '';
+  if (inp.note) inp.note.value = '';
+}
+
+function sdPayFull(id) {
+  if (!sdCanUse()) return;
+  const d = saleDebtsData[id];
+  if (!d) return;
+  const rem = sdRemaining(d);
+  if (rem <= 0) return;
+  if (!confirm(`${d.customer} — kalan ₺${formatMoney(rem)} tamamen ödendi olarak işaretlensin mi?`)) return;
+  const inp = sdPaymentInputs(id);
+  sdPush(id, rem, (inp.note && inp.note.value.trim()) || 'Kalan borcun tamamı ödendi');
+}
+
+function sdDelete(id) {
+  if (currentRole !== 'admin') { alert('Borç kaydını silmek için yönetici yetkisi gerekir.'); return; }
+  const d = saleDebtsData[id];
+  if (!d) return;
+  if (!confirm(`${d.customer} adına ₺${formatMoney(Number(d.total) || 0)} tutarındaki borç kaydı (ödemeleriyle birlikte) silinsin mi? Satışın kendisi silinmez.`)) return;
+  dbSaleDebts.child(id).remove(err => {
+    if (err) { alert('Silinemedi: ' + (err.message || err)); return; }
+    showToast('Borç kaydı silindi.');
+  });
+}
+
+function sdPrintA5(id) {
+  const d = saleDebtsData[id];
+  if (!d || !Array.isArray(d.items)) { alert('Kayıt bulunamadı.'); return; }
+  printSaleForm(d.items, Number(d.total) || 0, d.customer || '', {
+    date: sdTrDate(d.date) || undefined,
+    receiptNo: String(d.orderId || id).replace('SATIŞ-', '').slice(-8),
+    debt: saleDebtMeta(id)
+  });
+}
+
+registerDbListener('private', dbSaleDebts, snapshot => {
+  saleDebtsData = snapshot.val() || {};
+  sdUpdateBadge();
+  renderSaleDebts();
+  if (saCurrent && document.getElementById('sale-actions-modal') && document.getElementById('sale-actions-modal').style.display !== 'none') renderSaleActions();
+  if (typeof renderSalesHistoryPanel === 'function') renderSalesHistoryPanel();
+});
