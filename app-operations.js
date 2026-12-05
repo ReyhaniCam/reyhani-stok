@@ -2208,7 +2208,7 @@ function renderCartProductSuggestions() {
   box.style.display = 'block';
   box.innerHTML = linkHint + results.slice(0, 8).map(p => `
     <div style="padding:8px 10px; cursor:pointer; border-top:1px dashed var(--steel-line); font-size:12px;" onmousedown="selectCartProduct('${p.code}')">
-      <strong>${p.name}</strong> <span style="color:var(--steel); font-family:'IBM Plex Mono';">(${p.code})</span>
+      <strong>${p.name}</strong> <span style="color:var(--steel); font-family:'IBM Plex Mono';">(${p.code})</span>${p.returnCode ? ` <span style="color:var(--steel); font-size:11px;">· 🔁 ${p.returnCode}</span>` : ''}
       <br><small style="color:var(--steel);">Stok: ${p.qty || 0} ${p.unit || 'Adet'} · ₺${formatMoney(p.price || 0)}${p.barcode ? ' · 🔗 ' + p.barcode : ''}</small>
     </div>
   `).join('');
@@ -2598,7 +2598,7 @@ function renderCart() {
         <div class="pos-thumb" data-code="${cartEsc(item.code)}">📦</div>
         <div class="pos-info">
           <div class="pos-name">${cartEsc(item.name)}</div>
-          <div class="pos-code">${cartEsc(item.code)}</div>
+          <div class="pos-code">${cartEsc(item.code)}${getReturnCodeOf(item.code) ? ' · 🔁 İade: ' + getReturnCodeOf(item.code) : ''}</div>
           <div class="pos-unit-price">₺${formatMoney(price)} / ${unit}${vat > 0 ? ' · KDV %' + vat : ''}</div>
           ${lowStock ? `<div class="pos-warn">⚠️ Stokta sadece ${stock} ${unit} var</div>` : ''}
         </div>
@@ -2629,7 +2629,7 @@ function renderCart() {
 
   if (typeof refreshCartIndicators === 'function') refreshCartIndicators();
 
-  ['cart-complete-btn', 'cart-complete-print-btn'].forEach(id => {
+  ['cart-complete-btn', 'cart-complete-print-btn', 'cart-complete-form-btn'].forEach(id => {
     const b = document.getElementById(id);
     if (b) b.disabled = cart.length === 0 || _cartOrderBusy;
   });
@@ -2713,7 +2713,7 @@ async function completeOrder(withReceipt) {
     const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
     const orderId = "SATIŞ-" + now.getTime();
 
-    const items = cart.map(i => Object.assign({}, i, { vat: getCartItemVat(i) }));
+    const items = cart.map(i => Object.assign({}, i, { vat: getCartItemVat(i), returnCode: getReturnCodeOf(i.code) }));
     let grandTotal = 0;
     items.forEach(i => grandTotal += i.total);
     grandTotal = Math.round(grandTotal * 100) / 100;
@@ -2752,7 +2752,9 @@ async function completeOrder(withReceipt) {
       try { await generateOrderExcel(orderData, orderId, dateStr); } catch (xe) { console.error(xe); }
     }
 
-    if (withReceipt) printThermalReceipt(items, grandTotal, customer, { receiptNo: orderId.replace('SATIŞ-', '').slice(-8) });
+    const __rno = orderId.replace('SATIŞ-', '').slice(-8);
+    if (withReceipt === 'form') printSaleForm(items, grandTotal, customer, { receiptNo: __rno });
+    else if (withReceipt) printThermalReceipt(items, grandTotal, customer, { receiptNo: __rno });
 
     cart = [];
     if (customerEl) customerEl.value = '';
@@ -5381,6 +5383,7 @@ function renderProductCard(p, canEdit, isAdmin) {
         <div>
           <div class="tag-title">${p.name}</div>
           <div class="tag-code">${p.code}</div>
+          ${p.returnCode ? `<div class="tag-code" style="margin-top:2px;">🔁 İade Kodu: <b style="color:var(--charcoal); letter-spacing:1px;">${p.returnCode}</b></div>` : ''}
           <div class="tag-code" style="margin-top:2px;">${p.category || 'Belirtilmedi'}${p.brand ? ` • <span style="color:var(--charcoal-soft, var(--charcoal)); font-weight:600;">${p.brand}</span>` : ''}${p.location ? ` <span class="location-badge" onclick="goToLocation('${p.location}')">📍 ${p.location}</span>` : ''}</div>
         </div>
         <div style="display:flex; flex-direction:column; gap:4px; align-items:flex-end; flex-shrink:0;">
@@ -6937,8 +6940,461 @@ function reBulkApply() {
 }
 
 
+
+// ============================================================
+// 4 HANELİ İADE KODLARI
+// Her ürüne benzersiz, 4 haneli bir kod verilir (yönetici oturumunda otomatik).
+// Müşteri iade ederken kağıda sadece bu kodu yazar.
+// ============================================================
+var _rcBusy = false;
+
+function getReturnCodeOf(code) {
+  const p = productsData[code];
+  return (p && p.returnCode) ? String(p.returnCode) : '';
+}
+
+function buildReturnCodeIndex() {
+  const m = {};
+  Object.values(productsData).forEach(p => { if (p && p.returnCode) m[String(p.returnCode)] = p; });
+  return m;
+}
+
+function ensureReturnCodes() {
+  if (currentRole !== 'admin' || _rcBusy) return;
+  const used = new Set();
+  const missing = [];
+  Object.keys(productsData).sort().forEach(k => {
+    const p = productsData[k];
+    if (!p || !p.code) return;
+    const rc = String(p.returnCode || '');
+    if (/^\d{4}$/.test(rc) && !used.has(rc)) used.add(rc); else missing.push(p.code);
+  });
+  if (!missing.length || used.size + missing.length > 9000) return;
+
+  _rcBusy = true;
+  const updates = {};
+  missing.forEach(code => {
+    let n;
+    do { n = String(1000 + Math.floor(Math.random() * 9000)); } while (used.has(n));
+    used.add(n);
+    updates[code + '/returnCode'] = n;
+  });
+
+  const keys = Object.keys(updates);
+  const chunks = [];
+  for (let i = 0; i < keys.length; i += 300) {
+    const part = {};
+    keys.slice(i, i + 300).forEach(k => part[k] = updates[k]);
+    chunks.push(part);
+  }
+  chunks.reduce((p, part) => p.then(() => db.update(part)), Promise.resolve())
+    .then(() => { _rcBusy = false; showToast(`🔁 ${missing.length} ürüne 4 haneli iade kodu atandı.`); })
+    .catch(err => {
+      console.error('İade kodu atanamadı:', err);
+      setTimeout(() => { _rcBusy = false; }, 60000);
+    });
+}
+
+// ============================================================
+// SATIŞ FİŞ KAĞIDI (A5) — iade bölümlü
+// Üstteki sabit bilgileri buradan değiştirebilirsiniz.
+// ============================================================
+var SALE_FORM_INFO = {
+  brand: 'REYHANİ',
+  sub: 'CAM VE İNŞAAT MALZ. TİC.',
+  phones: 'Hüseyin 0532 316 01 33 &nbsp;&nbsp; Edhan 0535 877 72 60',
+  address: 'Gözcüler Mah. Prof İskender Sayek Cad. No: 9 Arsuz/HATAY',
+  footerText: 'Yukarıda kayıtlı malları tamamen sağlam ve eksiksiz teslim aldım.'
+};
+
+function printSaleForm(items, total, customer, meta) {
+  meta = meta || {};
+  const area = document.getElementById('form-print-area');
+  if (!area) { alert('Fiş kağıdı şablonu bulunamadı.'); return; }
+  const esc = cartEsc;
+  const now = new Date();
+  const dateStr = meta.date || now.toLocaleDateString('tr-TR');
+  const no = meta.receiptNo || String(now.getTime()).slice(-8);
+  const MIN_ROWS = 10;
+
+  let grand = 0;
+  const rows = items.map(it => {
+    const qty = Number(it.qty) || 0;
+    const price = Number(it.price) || 0;
+    const line = Math.round(qty * price * 100) / 100;
+    grand += line;
+    const rc = it.returnCode || getReturnCodeOf(it.code);
+    return `<tr>
+      <td><div class="sf-name"><span>${esc(it.name)}</span>${rc ? `<b class="sf-rc">${esc(rc)}</b>` : ''}</div></td>
+      <td class="sf-c">${esc(qty)} ${esc(it.unit || 'Adet')}</td>
+      <td class="sf-r">${formatMoney(price)}</td>
+      <td class="sf-r">${formatMoney(line)}</td></tr>`;
+  });
+  while (rows.length < MIN_ROWS) rows.push('<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>');
+
+  const boxes = '<span class="sf-box"></span>'.repeat(4);
+  const retRow = `<tr><td>${boxes}</td><td class="sf-adet"></td><td>${boxes}</td><td class="sf-adet"></td></tr>`;
+  const shownTotal = (total != null) ? total : Math.round(grand * 100) / 100;
+  const I = SALE_FORM_INFO;
+
+  area.innerHTML = `
+    <div class="sf-page">
+      <div class="sf-head">
+        <div class="sf-logo"></div>
+        <div class="sf-title">
+          <div class="sf-brand">${I.brand}</div>
+          <div class="sf-sub">${I.sub}</div>
+          <div class="sf-contact">${I.phones}</div>
+          <div class="sf-contact">${I.address}</div>
+        </div>
+        <div class="sf-no"><div>SATIŞ FİŞİ</div><div>No: ${esc(no)}</div></div>
+      </div>
+      <div class="sf-meta">
+        <div>Sayın, <span class="sf-line">${esc(customer || '')}</span></div>
+        <div>Tarih: <span class="sf-line sm">${esc(dateStr)}</span></div>
+      </div>
+      <table class="sf-table">
+        <thead><tr><th>C İ N S İ</th><th>MİKTARI</th><th>FİYATI</th><th>TUTARI</th></tr></thead>
+        <tbody>${rows.join('')}</tbody>
+      </table>
+      <div class="sf-total">TOPLAM (KDV dahil): ₺${formatMoney(shownTotal)}</div>
+      <div class="sf-foot">
+        <div style="max-width:52mm;">${I.footerText}</div>
+        <div class="sf-sign"><div>TESLİM EDEN</div><div>TESLİM ALAN</div></div>
+      </div>
+      <div class="sf-return">
+        <h4>İ A D E &nbsp; B Ö L Ü M Ü</h4>
+        <p>İade edilen ürünün yanındaki 4 haneli kodu kutulara, adedini yanındaki kutuya yazınız.</p>
+        <table class="sf-rtable">
+          <thead><tr><th>İade Kodu</th><th>Adet</th><th>İade Kodu</th><th>Adet</th></tr></thead>
+          <tbody>${retRow}${retRow}${retRow}${retRow}</tbody>
+        </table>
+        <div class="sf-rsign"><span>İade Tarihi: ......../......../........</span><span>Teslim Eden (İmza): ................................</span></div>
+      </div>
+    </div>`;
+
+  let st = document.getElementById('dyn-page-size');
+  if (!st) { st = document.createElement('style'); st.id = 'dyn-page-size'; document.head.appendChild(st); }
+  st.textContent = '@page{size:A5 portrait;margin:6mm;}';
+
+  const cleanup = () => {
+    document.body.classList.remove('printing-form');
+    const s2 = document.getElementById('dyn-page-size');
+    if (s2) s2.remove();
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+  document.body.classList.add('printing-form');
+  setTimeout(() => window.print(), 300);
+}
+
+function printOrderFormById(orderId) {
+  const target = globalPastOrders[orderId];
+  if (!target || !target.orderData || !Array.isArray(target.orderData.items)) {
+    alert("Bu satışın detayları bulunamadı.");
+    return;
+  }
+  const o = target.orderData;
+  const parts = String(target.date || '').split('-');
+  const dateTr = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : '';
+  printSaleForm(o.items, o.total, o.customer || '', {
+    date: dateTr || undefined,
+    receiptNo: String(orderId).replace('SATIŞ-', '').slice(-8)
+  });
+}
+
+// ============================================================
+// İADE FİŞİ OKUMA — 4 haneli kod → ürün → müşteri bakiyesinden düş
+// ============================================================
+var retItems = [];
+var retOpenBalance = null;
+var _retBusy = false;
+
+function closeReturnModal() {
+  const m = document.getElementById('return-modal');
+  if (m) m.style.display = 'none';
+}
+
+function openReturnModal() {
+  if (currentRole !== 'admin') { alert('İade işlemi ve müşteri bakiyesi düzeltme için yönetici yetkisi gerekir.'); return; }
+  retItems = [];
+  retOpenBalance = null;
+  const sel = document.getElementById('ret-customer');
+  if (sel) {
+    const list = Object.keys(customersData || {}).map(k => ({ k, name: customersData[k].name || '' }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+    sel.innerHTML = '<option value="">— Müşteri seçin —</option>' + list.map(c => `<option value="${cartEsc(c.k)}">${cartEsc(c.name)}</option>`).join('');
+    sel.value = '';
+  }
+  const hint = document.getElementById('ret-cust-hint'); if (hint) hint.textContent = '';
+  const st = document.getElementById('return-photo-status'); if (st) { st.style.display = 'none'; st.innerHTML = ''; }
+  document.getElementById('return-modal').style.display = 'flex';
+  renderReturnList();
+}
+
+function pushReturnItem(rawCode, qty) {
+  const code = String(rawCode || '').replace(/\s/g, '');
+  const p = /^\d{4}$/.test(code) ? buildReturnCodeIndex()[code] : null;
+  const q = (isFinite(qty) && qty > 0) ? qty : 1;
+  if (p) {
+    const ex = retItems.find(r => r.productCode === p.code);
+    if (ex) { ex.qty = Math.round((ex.qty + q) * 1000) / 1000; return; }
+  }
+  retItems.push({
+    rawCode: code, qty: q, matched: !!p, include: !!p,
+    productCode: p ? p.code : null, name: p ? p.name : '', unit: p ? (p.unit || 'Adet') : '',
+    price: p ? (Number(p.price) || 0) : 0
+  });
+}
+
+function addReturnManual() {
+  const codeEl = document.getElementById('ret-code');
+  const qtyEl = document.getElementById('ret-qty');
+  const code = (codeEl.value || '').trim();
+  if (!/^\d{4}$/.test(code)) { alert('Lütfen 4 haneli kodu girin.'); return; }
+  pushReturnItem(code, parseFloat(String(qtyEl.value).replace(',', '.')) || 1);
+  codeEl.value = ''; qtyEl.value = '1';
+  codeEl.focus();
+  renderReturnList();
+}
+
+function retTotal() {
+  let t = 0;
+  retItems.forEach(r => { if (r.include && r.matched) t += (Number(r.qty) || 0) * (Number(r.price) || 0); });
+  return Math.round(t * 100) / 100;
+}
+
+function renderReturnList() {
+  const box = document.getElementById('ret-list');
+  const sumEl = document.getElementById('ret-summary');
+  const btn = document.getElementById('ret-confirm-btn');
+  if (!box) return;
+
+  if (!retItems.length) {
+    box.innerHTML = '<div class="sh-empty">Henüz iade satırı yok. Fotoğraf yükleyin veya yukarıdan kodu elle ekleyin.</div>';
+  } else {
+    box.innerHTML = retItems.map((r, i) => {
+      const amt = Math.round((Number(r.qty) || 0) * (Number(r.price) || 0) * 100) / 100;
+      if (!r.matched) {
+        return `<div class="ret-row bad">
+          <span></span>
+          <div><span class="ret-code">${cartEsc(r.rawCode || '?')}</span><div class="ret-name" style="color:#B91C1C;">Bu koda ait ürün bulunamadı</div></div>
+          <span class="ret-q"></span><span class="ret-p"></span><span class="ret-amt"></span>
+          <button type="button" class="pos-del" onclick="removeReturnItem(${i})" title="Satırı sil">🗑️</button></div>`;
+      }
+      return `<div class="ret-row">
+        <input type="checkbox" ${r.include ? 'checked' : ''} onchange="toggleReturnItem(${i}, this.checked)">
+        <div><span class="ret-code">🔁 ${cartEsc(r.rawCode)}</span><div class="ret-name">${cartEsc(r.name)}</div></div>
+        <input class="ret-q" type="number" min="0.001" step="any" value="${r.qty}" onchange="setReturnQty(${i}, this.value)" title="Adet (${cartEsc(r.unit)})">
+        <input class="ret-p" type="number" min="0" step="any" value="${r.price}" onchange="setReturnPrice(${i}, this.value)" title="Birim fiyat">
+        <div class="ret-amt">₺${formatMoney(amt)}</div>
+        <button type="button" class="pos-del" onclick="removeReturnItem(${i})" title="Satırı sil">🗑️</button></div>`;
+    }).join('');
+  }
+
+  const total = retTotal();
+  let txt = `İade tutarı: ₺${formatMoney(total)}`;
+  if (retOpenBalance !== null) {
+    txt += ` · Güncel bakiye: ₺${formatMoney(retOpenBalance)} → İade sonrası: ₺${formatMoney(Math.max(0, Math.round((retOpenBalance - total) * 100) / 100))}`;
+    if (total > retOpenBalance + 0.004) txt += ` · ⚠️ Bakiyeyi aşan ₺${formatMoney(Math.round((total - retOpenBalance) * 100) / 100)} bakiyeden düşülemez`;
+  }
+  if (sumEl) sumEl.textContent = txt;
+  const sel = document.getElementById('ret-customer');
+  if (btn) btn.disabled = !(total > 0 && sel && sel.value) || _retBusy;
+}
+
+function toggleReturnItem(i, v) { if (retItems[i]) { retItems[i].include = !!v; renderReturnList(); } }
+function removeReturnItem(i) { retItems.splice(i, 1); renderReturnList(); }
+function setReturnQty(i, v) {
+  const n = parseFloat(String(v).replace(',', '.'));
+  if (retItems[i] && isFinite(n) && n > 0) retItems[i].qty = Math.round(n * 1000) / 1000;
+  renderReturnList();
+}
+function setReturnPrice(i, v) {
+  const n = parseFloat(String(v).replace(',', '.'));
+  if (retItems[i] && isFinite(n) && n >= 0) retItems[i].price = n;
+  renderReturnList();
+}
+
+function onReturnCustomerChange() {
+  const sel = document.getElementById('ret-customer');
+  retOpenBalance = null;
+  if (!sel || !sel.value) { renderReturnList(); return; }
+  const c = customersData[sel.value];
+  if (!c) { renderReturnList(); return; }
+  dbCustomerDebts.once('value', snap => {
+    const debts = snap.val() || {};
+    let sum = 0;
+    Object.keys(debts).forEach(k => {
+      const d = debts[k];
+      if (!matchesCustomer(d, c.name, c.phone) || d.status === 'Kapalı') return;
+      sum += d.remaining != null ? Number(d.remaining) : Number(d.amount) || 0;
+    });
+    if (sel.value) { retOpenBalance = Math.round(sum * 100) / 100; renderReturnList(); }
+  });
+  renderReturnList();
+}
+
+async function processReturnPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (currentRole !== 'admin') { alert('Bu işlem için yönetici yetkisi gerekir.'); event.target.value = ''; return; }
+
+  let apiKey = getGeminiApiKey();
+  if (!apiKey) {
+    apiKey = prompt("Bu özelliği kullanabilmek için Google API Anahtarınızı girmelisiniz:");
+    if (!apiKey) { event.target.value = ''; return; }
+    saveGeminiApiKey(apiKey);
+  }
+
+  const statusEl = document.getElementById('return-photo-status');
+  statusEl.style.display = 'block';
+  statusEl.style.color = '#F59E0B';
+  statusEl.innerHTML = '⏳ İade bölümü okunuyor...';
+
+  try {
+    const base64Data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = e => reject(e);
+    });
+    const pureBase64 = base64Data.split(',')[1];
+
+    const prompt1 = "Görsel, bir cam/inşaat malzemeleri mağazasının SATIŞ FİŞİ kağıdıdır. Kağıdın alt kısmında 'İADE BÖLÜMÜ' başlıklı bir kutu vardır; müşteri iade ettiği ürünleri burada, her satıra 4 haneli bir ürün KODU (kutucuklara veya düz yazı) ve yanına ADET yazarak belirtir. " +
+      "SADECE İADE BÖLÜMÜNDEKİ el yazısı satırları oku; yukarıdaki satış kalemlerini ve ürün adlarının yanındaki BASILI kodları ASLA alma. Ayrıca kağıdın üstündeki 'Sayın' satırındaki müşteri adını oku. " +
+      "Cevabı SADECE şu JSON olarak ver, başka hiçbir açıklama yazma: {\"customer\":\"müşteri adı veya boş\",\"returns\":[{\"code\":\"4821\",\"qty\":1}]}. " +
+      "code mutlaka 4 karakter olsun; okuyamadığın bir rakam yerine ? yaz. Adet yazılmamışsa qty 1 olsun. İade bölümü boşsa returns boş dizi olsun.";
+
+    const apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(apiKey.trim());
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt1 }, { inlineData: { mimeType: file.type || "image/jpeg", data: pureBase64 } }] }] })
+    });
+    const data = await response.json();
+    if (data.error) throw new Error(data.error.message);
+    if (!data.candidates || !data.candidates[0]?.content?.parts[0]?.text) throw new Error("Yapay zeka görselden veri okuyamadı.");
+
+    const textResult = data.candidates[0].content.parts[0].text.replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
+    const parsed = JSON.parse(textResult);
+    const rets = Array.isArray(parsed.returns) ? parsed.returns : [];
+    if (!rets.length) throw new Error("İade bölümünde yazılı kod bulunamadı.");
+
+    retItems = [];
+    rets.forEach(r => pushReturnItem(String(r.code || ''), parseFloat(r.qty) || 1));
+
+    // Slipteki müşteri adını kayıtlı müşterilerle eşleştirmeye çalış
+    const hint = document.getElementById('ret-cust-hint');
+    const sel = document.getElementById('ret-customer');
+    const readName = String(parsed.customer || '').trim();
+    let guessed = false;
+    if (readName && sel) {
+      let bestKey = null, bestS = 0;
+      Object.keys(customersData || {}).forEach(k => {
+        const s = custNameSimilarity(readName, customersData[k].name);
+        if (s > bestS) { bestS = s; bestKey = k; }
+      });
+      if (bestKey && bestS >= 0.75) { sel.value = bestKey; guessed = true; onReturnCustomerChange(); }
+    }
+    if (hint) {
+      hint.textContent = readName
+        ? (guessed ? `Kağıtta okunan isim: "${readName}" — eşleşen müşteri seçildi, lütfen doğrulayın.` : `Kağıtta okunan isim: "${readName}" — kayıtlı müşterilerle eşleşmedi, listeden seçin.`)
+        : 'Kağıtta müşteri adı okunamadı, listeden seçin.';
+    }
+
+    renderReturnList();
+    const okCount = retItems.filter(r => r.matched).length;
+    statusEl.style.color = '#10B981';
+    statusEl.innerHTML = `✅ ${retItems.length} iade satırı okundu (${okCount} ürünle eşleşti${retItems.length - okCount ? `, ${retItems.length - okCount} kod bulunamadı` : ''}). Onaylamadan önce kontrol edin!`;
+  } catch (err) {
+    statusEl.style.color = '#EF4444';
+    statusEl.innerHTML = '❌ İade okunamadı: ' + (typeof friendlyAIErrorMessage === 'function' ? friendlyAIErrorMessage(err) : err.message);
+  } finally {
+    event.target.value = '';
+  }
+}
+
+async function confirmReturn() {
+  if (currentRole !== 'admin' || _retBusy) return;
+  const sel = document.getElementById('ret-customer');
+  const key = sel ? sel.value : '';
+  const c = key ? customersData[key] : null;
+  const chosen = retItems.filter(r => r.include && r.matched && r.qty > 0);
+  if (!c) { alert('Lütfen müşteriyi seçin.'); return; }
+  if (!chosen.length) { alert('İade edilecek en az bir ürün seçili olmalı.'); return; }
+  const total = retTotal();
+  if (total <= 0) { alert('İade tutarı 0 görünüyor, fiyatları kontrol edin.'); return; }
+
+  const snap = await dbCustomerDebts.once('value');
+  const debts = snap.val() || {};
+  const remOf = x => x.remaining != null ? Number(x.remaining) : Number(x.amount) || 0;
+  const open = Object.keys(debts)
+    .filter(k => matchesCustomer(debts[k], c.name, c.phone) && debts[k].status !== 'Kapalı' && remOf(debts[k]) > 0.004)
+    .map(k => ({ k, d: debts[k] }))
+    .sort((a, b) => (a.d.createdAt || '').localeCompare(b.d.createdAt || ''));
+  const totalOpen = Math.round(open.reduce((s, x) => s + remOf(x.d), 0) * 100) / 100;
+  const applied = Math.min(total, totalOpen);
+  const leftover = Math.round((total - applied) * 100) / 100;
+  const restock = document.getElementById('ret-restock').checked;
+
+  let msg = `${c.name}\n\nİade tutarı: ₺${formatMoney(total)}\nGüncel bakiye: ₺${formatMoney(totalOpen)} → ₺${formatMoney(totalOpen - applied)}`;
+  if (leftover > 0.004) msg += `\n\n⚠️ Bakiyeyi aşan ₺${formatMoney(leftover)} bakiyeden düşülemez (müşteriye ayrıca ödenmeli).`;
+  msg += restock ? '\n\nÜrünler stoğa geri eklenecek.' : '\n\nÜrünler stoğa eklenmeyecek.';
+  msg += '\n\nOnaylıyor musunuz?';
+  if (!confirm(msg)) return;
+
+  _retBusy = true;
+  renderReturnList();
+  try {
+    const now = new Date();
+    const itemsSummary = chosen.map(r => ({ code: String(r.productCode), rc: String(r.rawCode), name: String(r.name), qty: Number(r.qty), price: Number(r.price) }));
+    const noteText = '↩️ İADE: ' + chosen.map(r => `${r.name} x${r.qty} (${r.rawCode})`).join(', ');
+
+    let left = applied;
+    for (const x of open) {
+      if (left <= 0.004) break;
+      const rem = remOf(x.d);
+      const use = Math.min(rem, left);
+      const newRem = Math.round((rem - use) * 100) / 100;
+      await dbCustomerDebts.child(x.k).update({ remaining: newRem <= 0.004 ? 0 : newRem, status: newRem <= 0.004 ? 'Kapalı' : 'Kısmi', lastUpdatedBy: getActorLabel() });
+      await dbCustomerDebts.child(x.k).child('payments').push({
+        amount: Math.round(use * 100) / 100,
+        date: now.toISOString().slice(0, 10),
+        time: now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+        createdAt: now.toISOString(),
+        by: getActorLabel(),
+        note: noteText,
+        kind: 'iade',
+        returnItems: itemsSummary
+      });
+      left = Math.round((left - use) * 100) / 100;
+    }
+
+    let stockMsg = '';
+    if (restock) {
+      const res = await adjustStockBatch(
+        chosen.map(r => ({ code: r.productCode, name: r.name, delta: Number(r.qty) })),
+        { reason: 'MÜŞTERİ İADESİ: ' + c.name }
+      );
+      if (!res || !res.ok) stockMsg = ' (Dikkat: stok güncellenemedi' + (res && res.message ? ': ' + res.message : '') + ')';
+    }
+
+    showToast(`↩️ ₺${formatMoney(applied)} iade ${c.name} bakiyesinden düşüldü.${stockMsg}`);
+    closeReturnModal();
+    if (typeof renderCustomerDebts === 'function') renderCustomerDebts();
+    if (typeof renderCustomerAccounts === 'function') renderCustomerAccounts();
+  } catch (e) {
+    console.error(e);
+    alert('İade işlenirken hata oluştu: ' + ((e && e.message) || e) + '\nLütfen müşteri ekstresini kontrol edin.');
+  } finally {
+    _retBusy = false;
+    renderReturnList();
+  }
+}
+
 // Stok listesi her yeniden çizildiğinde kartlardaki sepet durumunu tazele
-(function(){ const _rg = renderGrid; renderGrid = function(){ const r = _rg.apply(this, arguments); try { refreshCartIndicators(); } catch(e){} return r; }; })();
+(function(){ const _rg = renderGrid; renderGrid = function(){ const r = _rg.apply(this, arguments); try { refreshCartIndicators(); } catch(e){} try { ensureReturnCodes(); } catch(e){} return r; }; })();
 
 // ============================================================
 // SATIŞ GEÇMİŞİ PANELİ — kim adına, kim yaptı, ne kadar
@@ -7027,6 +7483,7 @@ function renderSalesHistoryPanel() {
           </table>
           <div class="sh-actions">
             <button type="button" class="btn btn-dark btn-sm" style="width:auto;" onclick="printOrderReceiptById('${idAttr}')">🧾 Fiş Yazdır</button>
+            <button type="button" class="btn btn-warning btn-sm" style="width:auto;" onclick="printOrderFormById('${idAttr}')">📄 Fiş Kağıdı (A5)</button>
             <button type="button" class="btn btn-info btn-sm" style="width:auto;" onclick="downloadOrderById('${idAttr}')">İndir (Excel)</button>
           </div>
         </div>
