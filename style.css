@@ -880,3 +880,20 @@ header{background:linear-gradient(90deg,#4A1330 0%,#651C43 55%,#7B2252 100%)!imp
 @media print{
   body.printing-form .modal-overlay, body.printing-receipt .modal-overlay{display:none!important;}
 }
+
+/* ===== Mobil: üstteki mor (bordo) başlık şeridini daralt ===== */
+@media (max-width:640px){
+  header{padding:6px 10px!important;gap:6px!important;position:static!important;box-shadow:none!important;}
+  .brand{gap:8px!important;}
+  .brand::before{width:30px!important;height:30px!important;border-radius:7px!important;}
+  .brand h1{font-size:14px!important;line-height:1.15!important;}
+  .auth-status{gap:5px!important;row-gap:5px!important;}
+  .cmdk-trigger-kbd,#device-badge{display:none!important;}
+  .cmdk-trigger-btn{padding:4px 9px!important;font-size:12px!important;min-height:30px!important;}
+  header .btn{min-height:30px!important;padding:4px 10px!important;font-size:11px!important;box-shadow:none!important;}
+  header .admin-badge,header .conn-badge{font-size:10px!important;padding:3px 8px!important;}
+  /* Menü şeridi başlık kaybolunca ekranın en üstüne yapışsın, daha az yer kaplasın */
+  .nav-tabs{top:0!important;}
+  .tab-btn{min-height:42px!important;padding:8px 10px!important;font-size:12px!important;}
+  main{padding:10px!important;}
+}
