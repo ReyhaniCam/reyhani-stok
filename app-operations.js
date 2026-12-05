@@ -6939,3 +6939,97 @@ function reBulkApply() {
 
 // Stok listesi her yeniden çizildiğinde kartlardaki sepet durumunu tazele
 (function(){ const _rg = renderGrid; renderGrid = function(){ const r = _rg.apply(this, arguments); try { refreshCartIndicators(); } catch(e){} return r; }; })();
+
+// ============================================================
+// SATIŞ GEÇMİŞİ PANELİ — kim adına, kim yaptı, ne kadar
+// ============================================================
+var salesHistRange = 'today';
+
+function openSalesHistory() {
+  const m = document.getElementById('sales-history-modal');
+  if (!m) return;
+  m.style.display = 'flex';
+  const sel = document.getElementById('sales-hist-range');
+  if (sel) sel.value = salesHistRange;
+  renderSalesHistoryPanel();
+}
+
+function closeSalesHistory() {
+  const m = document.getElementById('sales-history-modal');
+  if (m) m.style.display = 'none';
+}
+
+function setSalesHistRange(v) {
+  salesHistRange = v;
+  renderSalesHistoryPanel();
+}
+
+function renderSalesHistoryPanel() {
+  const m = document.getElementById('sales-history-modal');
+  if (!m || m.style.display === 'none') return;
+  const listEl = document.getElementById('sales-hist-list');
+  const sumEl = document.getElementById('sales-hist-summary');
+  const searchEl = document.getElementById('sales-hist-search');
+  if (!listEl || !sumEl) return;
+
+  const q = ((searchEl && searchEl.value) || '').trim().toLocaleLowerCase('tr-TR');
+  const todayStr = new Date().toISOString().slice(0, 10);
+  let minDate = '';
+  if (salesHistRange === 'today') minDate = todayStr;
+  else if (salesHistRange === '7') minDate = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+
+  const cleanBy = s => String(s || '').replace(/\s*\[IP:[^\]]*\]/, '').trim();
+  const trDate = d => { const p = String(d || '').split('-'); return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : d; };
+
+  const rows = Object.keys(globalPastOrders || {}).map(id => ({
+    id, date: globalPastOrders[id].date, o: globalPastOrders[id].orderData || {}
+  })).filter(r => {
+    if (minDate && r.date < minDate) return false;
+    if (!q) return true;
+    const hay = [r.o.customer, r.o.processedBy, ...(Array.isArray(r.o.items) ? r.o.items.map(i => i.name) : [])]
+      .join(' ').toLocaleLowerCase('tr-TR');
+    return hay.includes(q);
+  }).sort((a, b) => (parseInt(String(b.id).replace(/\D/g, ''), 10) || 0) - (parseInt(String(a.id).replace(/\D/g, ''), 10) || 0));
+
+  let sum = 0;
+  rows.forEach(r => sum += Number(r.o.total) || 0);
+  sumEl.textContent = `${rows.length} satış · Toplam ₺${formatMoney(Math.round(sum * 100) / 100)}`;
+
+  if (rows.length === 0) {
+    listEl.innerHTML = '<div class="sh-empty">Bu aralıkta satış bulunamadı.</div>';
+    return;
+  }
+
+  listEl.innerHTML = rows.map(r => {
+    const items = Array.isArray(r.o.items) ? r.o.items : [];
+    const by = cleanBy(r.o.processedBy);
+    const itemRows = items.map(i => `
+      <tr>
+        <td>${cartEsc(i.name)}</td>
+        <td class="n">${cartEsc(i.qty)} ${cartEsc(i.unit || 'Adet')}</td>
+        <td class="n">₺${formatMoney(Number(i.price) || 0)}</td>
+        <td class="n">₺${formatMoney(Number(i.total) || 0)}</td>
+      </tr>`).join('');
+    const idAttr = cartEsc(r.id);
+    return `
+      <details class="sh-card">
+        <summary>
+          <div>
+            <div class="sh-cust">👤 ${r.o.customer ? cartEsc(r.o.customer) : '<i>Müşteri adı girilmedi</i>'}</div>
+            <div class="sh-meta">🗓 ${cartEsc(trDate(r.date))} · 🕒 ${cartEsc(r.o.time || '')} · 📦 ${items.length} çeşit${by ? ' · 🧑‍💼 Satışı yapan: ' + cartEsc(by) : ''}</div>
+          </div>
+          <div class="sh-total">₺${formatMoney(Number(r.o.total) || 0)}</div>
+        </summary>
+        <div class="sh-body">
+          <table class="sh-table">
+            <thead><tr><th>Ürün</th><th class="n">Miktar</th><th class="n">B.Fiyat</th><th class="n">Tutar</th></tr></thead>
+            <tbody>${itemRows}</tbody>
+          </table>
+          <div class="sh-actions">
+            <button type="button" class="btn btn-dark btn-sm" style="width:auto;" onclick="printOrderReceiptById('${idAttr}')">🧾 Fiş Yazdır</button>
+            <button type="button" class="btn btn-info btn-sm" style="width:auto;" onclick="downloadOrderById('${idAttr}')">İndir (Excel)</button>
+          </div>
+        </div>
+      </details>`;
+  }).join('');
+}
