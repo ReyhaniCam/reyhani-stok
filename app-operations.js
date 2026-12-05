@@ -1605,10 +1605,12 @@ function showToast(msg) {
   setTimeout(() => t.style.display = 'none', 2500);
 }
 
-function printThermalReceipt(items, total) {
+function printThermalReceipt(items, total, customer) {
   const now = new Date();
   document.getElementById('t-date').textContent = now.toLocaleDateString('tr-TR');
   document.getElementById('t-time').textContent = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  const custRow = document.getElementById('t-customer-row');
+  if (custRow) { custRow.style.display = customer ? 'block' : 'none'; document.getElementById('t-customer').textContent = customer || ''; }
   
   let itemsHtml = '';
   items.forEach(item => {
@@ -2480,37 +2482,131 @@ function addToCart() {
   inputEl.focus();
 }
 
+var _cartOrderBusy = false;
+
+function cartEsc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// Ürünün KDV oranı: önce stoktaki güncel kayıt, yoksa sepet kaleminde saklı olan.
+function getCartItemVat(item) {
+  const p = productsData[item.code];
+  const v = (p && p.vat != null) ? Number(p.vat) : Number(item.vat);
+  return (isFinite(v) && v > 0) ? v : 0;
+}
+
+function applyCartThumb(el, src) {
+  if (!el || !src) return;
+  el.textContent = '';
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = '';
+  img.onclick = () => { if (typeof openImageModal === 'function') openImageModal(src); };
+  el.appendChild(img);
+}
+
+// Sepet satırındaki ürün fotoğrafı: önbellekte varsa anında, yoksa veritabanından çekip önbelleğe alır.
+function fillCartThumb(el) {
+  const code = el.getAttribute('data-code');
+  if (!code) return;
+  if (Object.prototype.hasOwnProperty.call(imageCache, code)) { applyCartThumb(el, imageCache[code]); return; }
+  if (typeof dbProductImages === 'undefined') return;
+  dbProductImages.child(code).once('value', snap => {
+    const val = snap.val();
+    imageCache[code] = val || null;
+    if (!val) return;
+    // Bu arada sepet yeniden çizilmiş olabilir: güncel satırları bul
+    document.querySelectorAll('#cart-items .pos-thumb').forEach(t => {
+      if (t.getAttribute('data-code') === code) applyCartThumb(t, val);
+    });
+  });
+}
+
 function renderCart() {
   // Sepeti her değişimde tarayıcıya kaydet, böylece sayfa kapansa/yenilense bile kaybolmaz
   localStorage.setItem('reyhani_cart', JSON.stringify(cart));
 
-  const container = document.getElementById('cart-container');
-  const tbody = document.getElementById('cart-items');
-  
-  if(cart.length === 0) { container.style.display = 'none'; return; }
-  
-  container.style.display = 'block';
-  let grandTotal = 0;
-  const __cartParts = [];
-  
+  const list = document.getElementById('cart-items');
+  if (!list) return;
+  const emptyEl = document.getElementById('cart-empty');
+  const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+
+  let grand = 0, net = 0;
+  const parts = [];
+
   cart.forEach((item, index) => {
-    grandTotal += item.total;
-    __cartParts.push(`
-      <tr style="border-bottom:1px dashed var(--steel-line);">
-        <td style="padding:10px 0; line-height:1.3;">
-          <strong>${item.name}</strong><br>
-          <small style="color:var(--steel); font-family:'IBM Plex Mono';">${item.code}</small>
-        </td>
-        <td>₺${formatMoney(item.price)}</td>
-        <td style="font-weight:bold;">${item.qty} ${item.unit}</td>
-        <td style="font-weight:bold; color:var(--rust);">₺${formatMoney(item.total)}</td>
-        <td><button class="btn btn-dark btn-sm" onclick="removeFromCart(${index})">Çıkar</button></td>
-      </tr>
+    const qty = Number(item.qty) || 0;
+    const price = Number(item.price) || 0;
+    item.total = Math.round(qty * price * 100) / 100;
+    const vat = getCartItemVat(item);
+    grand += item.total;
+    net += vat > 0 ? item.total / (1 + vat / 100) : item.total;
+
+    const p = productsData[item.code];
+    const stock = (p && p.qty != null) ? Number(p.qty) : null;
+    const lowStock = stock !== null && isFinite(stock) && qty > stock;
+    const unit = cartEsc(item.unit || 'Adet');
+
+    parts.push(`
+      <div class="pos-line">
+        <div class="pos-thumb" data-code="${cartEsc(item.code)}">📦</div>
+        <div class="pos-info">
+          <div class="pos-name">${cartEsc(item.name)}</div>
+          <div class="pos-code">${cartEsc(item.code)}</div>
+          <div class="pos-unit-price">₺${formatMoney(price)} / ${unit}${vat > 0 ? ' · KDV %' + vat : ''}</div>
+          ${lowStock ? `<div class="pos-warn">⚠️ Stokta sadece ${stock} ${unit} var</div>` : ''}
+        </div>
+        <div class="pos-stepper">
+          <button type="button" onclick="changeCartQty(${index}, -1)" title="Azalt" ${qty <= 1 ? 'disabled' : ''}>−</button>
+          <input type="number" min="0.001" step="any" value="${qty}" onchange="setCartQty(${index}, this.value)">
+          <button type="button" onclick="changeCartQty(${index}, 1)" title="Arttır">+</button>
+        </div>
+        <div class="pos-line-total">₺${formatMoney(item.total)}</div>
+        <button type="button" class="pos-del" onclick="removeFromCart(${index})" title="Sepetten çıkar">🗑️</button>
+      </div>
     `);
   });
-  tbody.innerHTML = __cartParts.join('');
-  
-  document.getElementById('cart-total').textContent = "₺" + formatMoney(grandTotal);
+
+  list.innerHTML = parts.join('');
+  list.querySelectorAll('.pos-thumb').forEach(el => fillCartThumb(el));
+  if (emptyEl) emptyEl.style.display = cart.length ? 'none' : 'block';
+
+  grand = Math.round(grand * 100) / 100;
+  net = Math.round(net * 100) / 100;
+  const vatAmount = Math.round((grand - net) * 100) / 100;
+
+  setText('cart-total', '₺' + formatMoney(grand));
+  setText('cart-sum-net', '₺' + formatMoney(net));
+  setText('cart-sum-vat', '₺' + formatMoney(vatAmount));
+  setText('cart-sum-lines', String(cart.length));
+  setText('cart-count-badge', cart.length + ' çeşit');
+
+  ['cart-complete-btn', 'cart-complete-print-btn'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.disabled = cart.length === 0 || _cartOrderBusy;
+  });
+}
+
+function changeCartQty(index, delta) {
+  const it = cart[index];
+  if (!it) return;
+  const n = Math.round((Number(it.qty) + delta) * 1000) / 1000;
+  if (n <= 0) return;
+  it.qty = n;
+  renderCart();
+}
+
+function setCartQty(index, value) {
+  const it = cart[index];
+  if (!it) return;
+  const n = parseFloat(String(value).replace(',', '.'));
+  if (!isFinite(n) || n <= 0) {
+    showToast('Geçerli bir miktar girin (silmek için çöp kutusunu kullanın).');
+    renderCart();
+    return;
+  }
+  it.qty = Math.round(n * 1000) / 1000;
+  renderCart();
 }
 
 function removeFromCart(index) {
@@ -2518,41 +2614,74 @@ function removeFromCart(index) {
   renderCart();
 }
 
-async function completeOrder() {
-  if(cart.length === 0) return;
-  
-  const dateStr = new Date().toISOString().slice(0, 10);
-  const timeStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-  const orderId = "SATIŞ-" + new Date().getTime();
-  
-  let grandTotal = 0;
-  cart.forEach(i => grandTotal += i.total);
-  
-  // Çakışma korumalı stok düşümü: yetersiz stokta satış İPTAL edilir, hiçbir stok değişmez.
-  const stockRes = await adjustStockBatch(
-    cart.filter(i => productsData[i.code]).map(i => ({ code: i.code, name: i.name, delta: -Number(i.qty) })),
-    { strict: true, reason: 'SATIŞ YAPILDI (SEPET)' }
-  );
-  if (!stockRes.ok) { alert(stockRes.message); return; }
+function clearCart() {
+  if (cart.length === 0) return;
+  if (!confirm('Sepetteki tüm ürünler çıkarılsın mı?')) return;
+  cart = [];
+  renderCart();
+}
 
-  const orderData = { time: timeStr, items: cart, total: grandTotal, processedBy: getActorLabel() };
-  
-  dbOrders.child(dateStr).child(orderId).set(orderData, async (err) => {
-    if(!err) {
-      if(confirm("Satış başarıyla tamamlandı. Bu satış için Excel raporu oluşturulsun ve kaydedilsin mi?")) {
-        await generateOrderExcel(orderData, orderId, dateStr);
-      }
-      
-      if(confirm("Müşteri için termal fiş basılsın mı?")) {
-        printThermalReceipt(cart, grandTotal);
-      }
-      
-      cart = [];
-      renderCart();
-      renderGrid();
-      showToast("Satış ve sepet işlemleri başarıyla tamamlandı!");
+async function completeOrder(withReceipt) {
+  if (cart.length === 0 || _cartOrderBusy) return;
+  _cartOrderBusy = true;
+  renderCart();
+
+  try {
+    const now = new Date();
+    const dateStr = now.toISOString().slice(0, 10);
+    const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    const orderId = "SATIŞ-" + now.getTime();
+
+    const items = cart.map(i => Object.assign({}, i, { vat: getCartItemVat(i) }));
+    let grandTotal = 0;
+    items.forEach(i => grandTotal += i.total);
+    grandTotal = Math.round(grandTotal * 100) / 100;
+
+    const customerEl = document.getElementById('cart-customer');
+    const customer = customerEl ? customerEl.value.trim() : '';
+
+    // Çakışma korumalı stok düşümü: yetersiz stokta satış İPTAL edilir, hiçbir stok değişmez.
+    const stockRes = await adjustStockBatch(
+      items.filter(i => productsData[i.code]).map(i => ({ code: i.code, name: i.name, delta: -Number(i.qty) })),
+      { strict: true, reason: 'SATIŞ YAPILDI (SEPET)' }
+    );
+    if (!stockRes.ok) { alert(stockRes.message); return; }
+
+    const orderData = { time: timeStr, items: items, total: grandTotal, processedBy: getActorLabel() };
+    if (customer) orderData.customer = customer;
+
+    const err = await new Promise(resolve => {
+      dbOrders.child(dateStr).child(orderId).set(orderData, e => resolve(e || null));
+    });
+
+    if (err) {
+      // Satış kaydı yazılamadıysa az önce düşülen stoğu geri ekle
+      try {
+        await adjustStockBatch(
+          items.filter(i => productsData[i.code]).map(i => ({ code: i.code, name: i.name, delta: Number(i.qty) })),
+          { reason: 'SATIŞ KAYDEDİLEMEDİ - STOK İADE' }
+        );
+      } catch (rollbackErr) { console.error(rollbackErr); }
+      alert("Satış kaydedilemedi, stok geri yüklendi: " + (err.message || err));
+      return;
     }
-  });
+
+    const excelCheck = document.getElementById('cart-excel-check');
+    if (excelCheck && excelCheck.checked) {
+      try { await generateOrderExcel(orderData, orderId, dateStr); } catch (xe) { console.error(xe); }
+    }
+
+    if (withReceipt) printThermalReceipt(items, grandTotal, customer);
+
+    cart = [];
+    if (customerEl) customerEl.value = '';
+    renderCart();
+    if (typeof renderGrid === 'function') renderGrid();
+    showToast("Satış başarıyla tamamlandı!");
+  } finally {
+    _cartOrderBusy = false;
+    renderCart();
+  }
 }
 
 async function generateOrderExcel(order, orderId, dateStr) {
@@ -2561,6 +2690,7 @@ async function generateOrderExcel(order, orderId, dateStr) {
     dataRow.push([idx+1, item.code, item.name, item.price, item.qty, item.total]);
   });
   dataRow.push(["", "", "", "", "GENEL TOPLAM:", order.total]);
+  if (order.customer) dataRow.push(["", "", "", "", "MÜŞTERİ:", order.customer]);
 
   const ws = XLSX.utils.aoa_to_sheet(dataRow);
   const wb = XLSX.utils.book_new();
