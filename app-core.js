@@ -1320,6 +1320,7 @@ registerDbListener('public', db, (snapshot) => {
     updateAhLedgerProductList();
     renderLayoutGrid();
     if (typeof renderCart === 'function') renderCart(); // localStorage'dan geri yüklenen sepeti göster
+    if (typeof ensureReturnCodes === 'function') ensureReturnCodes();
     if (typeof renderDashboard === 'function') renderDashboard();
     if(currentRole === 'admin') renderRecentUpdates();
     if (targetCode && productsData[targetCode]) {
