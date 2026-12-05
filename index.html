@@ -880,6 +880,8 @@
             <label class="pos-check"><input type="checkbox" id="cart-excel-check"> Excel raporu da kaydedilsin</label>
             <button type="button" class="btn btn-success pos-btn" id="cart-complete-btn" onclick="completeOrder(false)" disabled>✅ Satışı Tamamla</button>
             <button type="button" class="btn btn-info pos-btn" id="cart-complete-print-btn" onclick="completeOrder(true)" disabled>🧾 Satışı Tamamla + Fiş Yazdır</button>
+            <button type="button" class="btn btn-warning pos-btn" id="cart-complete-form-btn" onclick="completeOrder('form')" disabled>📄 Satışı Tamamla + Fiş Kağıdına Yazdır (A5)</button>
+            <button type="button" class="btn btn-dark pos-btn" onclick="openReturnModal()">↩️ İade Fişi Oku</button>
             <button type="button" class="btn btn-dark pos-btn" onclick="openSalesHistory()">📋 Geçmiş Satışlar</button>
           </div>
         </aside>
@@ -1303,6 +1305,37 @@
     <div id="sales-hist-list"></div>
   </div>
 </div>
+
+<!-- İADE FİŞİ OKUMA PANELİ -->
+<div class="modal-overlay" id="return-modal" style="display:none;" onclick="if(event.target===this) closeReturnModal()">
+  <div class="modal-content sh-modal">
+    <button class="modal-close" onclick="closeReturnModal()">X</button>
+    <h3 style="margin-top:0; font-family:'Oswald';">↩️ İade Fişi Oku</h3>
+    <p class="pos-hint" style="margin:-4px 0 10px;">Satış kağıdının altındaki <b>İADE BÖLÜMÜ</b>'nün fotoğrafını yükleyin. Yapay zeka 4 haneli ürün kodlarını okur, ürünleri bulur ve iade tutarını müşterinin bakiyesinden düşer. Onaylamadan hiçbir şey kaydedilmez.</p>
+    <input type="file" accept="image/*" capture="environment" id="return-photo-input" onchange="processReturnPhoto(event)" style="font-size:12px;">
+    <div id="return-photo-status" style="font-size:12px; margin-top:8px; display:none; font-weight:600;"></div>
+
+    <div class="ret-manual">
+      <input type="text" id="ret-code" maxlength="4" inputmode="numeric" placeholder="4 haneli kod" onkeydown="if(event.key==='Enter'){event.preventDefault(); addReturnManual();}">
+      <input type="number" id="ret-qty" value="1" min="0.1" step="any" placeholder="Adet">
+      <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="addReturnManual()">➕ Kodu Ekle</button>
+    </div>
+
+    <div class="pos-field" style="margin-top:12px;">
+      <label>Müşteri (bakiyesinden düşülecek)</label>
+      <select id="ret-customer" onchange="onReturnCustomerChange()"></select>
+      <div id="ret-cust-hint" class="pos-hint"></div>
+    </div>
+
+    <div id="ret-list"></div>
+    <div class="sh-summary" id="ret-summary" style="margin-top:10px;"></div>
+    <label class="pos-check"><input type="checkbox" id="ret-restock" checked> İade edilen ürünleri stoğa geri ekle</label>
+    <button type="button" class="btn btn-success pos-btn" id="ret-confirm-btn" onclick="confirmReturn()" disabled>✅ İadeyi Onayla ve Bakiyeden Düş</button>
+  </div>
+</div>
+
+<!-- SATIŞ FİŞ KAĞIDI (A5) YAZDIRMA ALANI -->
+<div id="form-print-area"></div>
 
 <!-- TERMAL FİŞ ŞABLONU -->
 <div id="thermal-print-area">
