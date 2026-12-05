@@ -821,62 +821,67 @@
         </div>
       </div>
       <!-- AI SATIŞ ASİSTANI KUTUSU (BİTİŞ) -->
-      <div class="form-card">
-        <h3 style="margin-top:0; font-family:'Oswald';">Satış / Sepet Ekranı</h3>
-        <p style="font-size:12px; color:var(--steel); margin-top:-5px; margin-bottom:12px;">Satış yapılacak ürünleri sepete ekleyerek hem stoktan düşebilir hem de müşteri için fiş kesebilirsiniz.</p>
-        
-        <div class="form-row" style="grid-template-columns: 2fr 1fr;">
-          <div style="position:relative;">
-            <label>Ürün Ara (İsme, Koda veya Barkoda Göre)</label>
-            <input type="text" id="cart-product" placeholder="Yazmaya başlayın veya barkod okutun..." autocomplete="off"
-              oninput="renderCartProductSuggestions()"
-              onfocus="renderCartProductSuggestions()"
-              onkeydown="if(event.key==='Enter'){ event.preventDefault(); addToCart(); }">
-            <div id="cart-product-suggestions" style="display:none; position:absolute; z-index:50; left:0; right:0; background:var(--paper, #fff); border:1px solid var(--steel-line); border-radius:8px; margin-top:4px; max-height:260px; overflow-y:auto; box-shadow:0 8px 20px rgba(0,0,0,0.15);"></div>
-          </div>
-          <div style="display:flex; gap:10px; align-items:flex-end;">
-            <div style="flex:1;">
-               <label>Miktar</label>
-               <input type="number" id="cart-qty" placeholder="1" value="1" min="0.1" step="any">
+      <div class="pos-layout">
+        <div class="pos-main">
+          <div class="form-card pos-card">
+            <div class="pos-head"><h3>🛒 Satış / Sepet</h3><span class="pos-count" id="cart-count-badge">0 çeşit</span></div>
+            <div class="pos-search-row">
+              <div class="pos-search-box">
+                <label>Ürün Ara (İsme, Koda veya Barkoda Göre)</label>
+                <input type="text" id="cart-product" placeholder="Yazmaya başlayın veya barkod okutun..." autocomplete="off"
+                  oninput="renderCartProductSuggestions()"
+                  onfocus="renderCartProductSuggestions()"
+                  onkeydown="if(event.key==='Enter'){ event.preventDefault(); addToCart(); }">
+                <div id="cart-product-suggestions" style="display:none; position:absolute; z-index:50; left:0; right:0; background:var(--paper, #fff); border:1px solid var(--steel-line); border-radius:8px; margin-top:4px; max-height:260px; overflow-y:auto; box-shadow:0 8px 20px rgba(0,0,0,0.15);"></div>
+              </div>
+              <div class="pos-qty-box">
+                <label>Miktar</label>
+                <input type="number" id="cart-qty" placeholder="1" value="1" min="0.1" step="any">
+              </div>
+              <button class="btn btn-primary pos-add-btn" onclick="addToCart()">➕ Sepete Ekle</button>
             </div>
-            <button class="btn btn-primary" style="width:auto; padding:10px 15px;" onclick="addToCart()">Sepete Ekle</button>
+            <p class="pos-hint">💡 Barkod okuyucu kullanıyorsanız imleci bu kutuya bırakıp doğrudan okutabilirsiniz. Tanınmayan bir barkodsa ürünün adını yazıp listeden seçin; barkod o ürüne kalıcı olarak kaydedilir.</p>
+
+            <details class="pos-photo-details">
+              <summary>📷 Borç Kağıdı / Sipariş Notu Fotoğrafından Oku (AI)</summary>
+              <p style="font-size:11px; color:var(--steel); margin:8px 0;">Müşterinin elle yazdığı veya gönderdiği bir not/borç kağıdının fotoğrafını çekin ya da yükleyin — yapay zeka üzerindeki ürünleri okuyup stoktaki karşılıklarını bulur, siz onaylayınca sepete eklenir.</p>
+              <input type="file" accept="image/*" capture="environment" id="cart-photo-input" onchange="processCartPhoto(event)" style="font-size:12px;">
+              <div id="cart-photo-status" style="font-size:12px; margin-top:8px; display:none; font-weight:600;"></div>
+            </details>
+
+            <div id="cart-photo-review" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid var(--steel-line);">
+              <h4 style="margin:0 0 4px; font-family:'Oswald'; font-size:14px;">📋 Fotoğraftan Okunanlar</h4>
+              <p style="font-size:11px; color:var(--steel); margin-top:0; margin-bottom:10px;">Yapay zeka yanlış okuyabilir veya yanlış ürünle eşleştirebilir — sepete eklemeden önce kontrol edin. Eşleşmeyen bir satır için adı düzeltip "Yeniden Ara"yı deneyin.</p>
+              <div id="cart-photo-items"></div>
+              <button type="button" class="btn btn-success" style="margin-top:10px; width:100%;" onclick="confirmCartPhotoItems()">✅ İşaretlileri Sepete Ekle</button>
+            </div>
+          </div>
+
+          <div class="form-card pos-card">
+            <div class="pos-head"><h3>Sepetteki Ürünler</h3><button type="button" class="btn btn-danger btn-sm" style="width:auto;" onclick="clearCart()">🗑️ Sepeti Temizle</button></div>
+            <div id="cart-empty" class="pos-empty">Sepet boş. Yukarıdan ürün arayıp ekleyin.</div>
+            <div id="cart-items" class="pos-lines"></div>
           </div>
         </div>
-        <p style="font-size:11px; color:var(--steel); margin-top:8px; margin-bottom:0;">💡 Barkod okuyucu kullanıyorsanız imleci bu kutuya bırakıp doğrudan okutabilirsiniz. Tanınan bir barkodsa anında sepete eklenir. Tanınmayan bir barkodsa, ürünün adını yazıp listeden seçmeniz istenir — seçtiğiniz anda barkod o ürüne kalıcı olarak kaydedilir ve bir daha okutulduğunda anında tanınır.</p>
 
-        <div style="margin-top:14px; padding:12px; background:rgba(0,0,0,0.03); border-radius:8px; border:1px dashed var(--steel-line);">
-          <label style="font-size:12px; font-weight:700; color:var(--charcoal); display:block;">📷 Borç Kağıdı / Sipariş Notu Fotoğrafından Oku (AI)</label>
-          <p style="font-size:11px; color:var(--steel); margin:4px 0 8px;">Müşterinin elle yazdığı veya gönderdiği bir not/borç kağıdının fotoğrafını çekin ya da yükleyin — yapay zeka üzerindeki ürünleri okuyup stoktaki karşılıklarını bulur, siz onaylayınca sepete eklenir.</p>
-          <input type="file" accept="image/*" capture="environment" id="cart-photo-input" onchange="processCartPhoto(event)" style="font-size:12px;">
-          <div id="cart-photo-status" style="font-size:12px; margin-top:8px; display:none; font-weight:600;"></div>
-        </div>
-
-        <div id="cart-photo-review" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid var(--steel-line);">
-          <h4 style="margin:0 0 4px; font-family:'Oswald'; font-size:14px;">📋 Fotoğraftan Okunanlar</h4>
-          <p style="font-size:11px; color:var(--steel); margin-top:0; margin-bottom:10px;">Yapay zeka yanlış okuyabilir veya yanlış ürünle eşleştirebilir — sepete eklemeden önce kontrol edin. Eşleşmeyen bir satır için adı düzeltip "Yeniden Ara"yı deneyin.</p>
-          <div id="cart-photo-items"></div>
-          <button type="button" class="btn btn-success" style="margin-top:10px; width:100%;" onclick="confirmCartPhotoItems()">✅ İşaretlileri Sepete Ekle</button>
-        </div>
-      </div>
-      
-      <div id="cart-container" class="form-card" style="display:none; padding:12px;">
-        <h3 style="margin-top:0; border-bottom:1px solid var(--steel-line); padding-bottom:10px; font-family:'Oswald';">Sepetteki Ürünler</h3>
-        <div style="overflow-x:auto;">
-          <table style="width:100%; border-collapse:collapse; text-align:left; font-size:13px; min-width:400px;" id="cart-table">
-             <thead><tr style="border-bottom:1px solid var(--steel-line); color:var(--steel);">
-               <th style="padding-bottom:5px;">Ürün Bilgisi</th>
-               <th>B.Fiyat</th>
-               <th>Miktar</th>
-               <th>Ara Toplam</th>
-               <th>İşlem</th>
-             </tr></thead>
-             <tbody id="cart-items"></tbody>
-          </table>
-        </div>
-        <div style="text-align:right; font-size:16px; margin-top:15px; font-family:'IBM Plex Mono'; padding-top:10px; border-top:1px solid var(--steel-line);">
-            Genel Toplam: <span id="cart-total" style="font-size:22px; font-weight:bold; color:var(--charcoal);">₺0,00</span>
-        </div>
-        <button class="btn btn-success" style="margin-top:15px;" onclick="completeOrder()">Satışı Tamamla &amp; Fiş / Excel İşlemi</button>
+        <aside class="pos-side">
+          <div class="form-card pos-card pos-summary">
+            <h3 class="pos-sum-title">Sipariş Özeti</h3>
+            <div class="pos-field">
+              <label>Müşteri Adı <small style="text-transform:none; font-weight:400;">(opsiyonel)</small></label>
+              <input type="text" id="cart-customer" placeholder="Örn: Ahmet Usta" autocomplete="off" maxlength="60">
+            </div>
+            <div class="pos-sum-rows">
+              <div><span>Ürün çeşidi</span><b id="cart-sum-lines">0</b></div>
+              <div><span>Ara toplam (KDV hariç)</span><b id="cart-sum-net">₺0,00</b></div>
+              <div><span>KDV</span><b id="cart-sum-vat">₺0,00</b></div>
+            </div>
+            <div class="pos-total"><span>Toplam (KDV dahil)</span><strong id="cart-total">₺0,00</strong></div>
+            <label class="pos-check"><input type="checkbox" id="cart-excel-check"> Excel raporu da kaydedilsin</label>
+            <button type="button" class="btn btn-success pos-btn" id="cart-complete-btn" onclick="completeOrder(false)" disabled>✅ Satışı Tamamla</button>
+            <button type="button" class="btn btn-info pos-btn" id="cart-complete-print-btn" onclick="completeOrder(true)" disabled>🧾 Satışı Tamamla + Fiş Yazdır</button>
+          </div>
+        </aside>
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:24px; border-bottom:1px solid var(--steel-line); padding-bottom:5px;">
@@ -1291,6 +1296,7 @@
     <div style="margin-bottom:4px;font-size:9px;">
       <p style="margin:2px 0;"><strong>Tarih:</strong> <span id="t-date"></span></p>
       <p style="margin:2px 0;"><strong>Saat:</strong> <span id="t-time"></span></p>
+      <p id="t-customer-row" style="margin:2px 0; display:none;"><strong>Müşteri:</strong> <span id="t-customer"></span></p>
     </div>
     <div style="border-bottom:1px dashed #000;margin:4px 0;"></div>
     <div id="t-items-list" style="margin-bottom:4px;"></div>
