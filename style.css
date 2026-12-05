@@ -770,3 +770,24 @@ header{background:linear-gradient(90deg,#4A1330 0%,#651C43 55%,#7B2252 100%)!imp
 .card-cart-btn.in-cart{background:#10B981;}
 .card-cart-btn:disabled{background:#CBD5E1;color:#64748B;cursor:not-allowed;}
 .cart-nav-badge{margin-left:8px;min-width:20px;padding:1px 7px;border-radius:999px;background:var(--pos-accent,#F0527F);color:#fff;font-size:11px;font-weight:800;text-align:center;}
+
+/* ===== Satış geçmişi paneli ===== */
+.sh-modal{max-width:880px!important;width:94%!important;}
+.sh-filters{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;margin-bottom:12px;}
+.sh-summary{font-size:13px;font-weight:700;color:var(--charcoal);padding:10px 12px;background:var(--bg);border:1px solid var(--steel-line);border-radius:8px;margin-bottom:12px;}
+.sh-card{border:1px solid var(--steel-line);border-radius:10px;background:#fff;margin-bottom:8px;overflow:hidden;}
+.sh-card summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;cursor:pointer;}
+.sh-card summary::-webkit-details-marker{display:none;}
+.sh-card[open] summary{background:var(--bg);border-bottom:1px solid var(--steel-line);}
+.sh-cust{font-weight:700;font-size:14px;}
+.sh-cust i{font-weight:400;color:var(--steel);}
+.sh-meta{font-size:11px;color:var(--steel);margin-top:3px;line-height:1.5;}
+.sh-total{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:16px;white-space:nowrap;}
+.sh-body{padding:12px;}
+.sh-table{width:100%;border-collapse:collapse;font-size:12px;}
+.sh-table th{text-align:left;color:var(--steel);border-bottom:1px solid var(--steel-line);padding:4px 6px;}
+.sh-table td{padding:6px;border-bottom:1px dashed var(--steel-line);}
+.sh-table td.n,.sh-table th.n{text-align:right;font-family:'IBM Plex Mono',monospace;white-space:nowrap;}
+.sh-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.sh-empty{padding:26px 10px;text-align:center;color:var(--steel);font-size:13px;}
+@media (max-width:640px){.sh-filters{grid-template-columns:1fr;}}
