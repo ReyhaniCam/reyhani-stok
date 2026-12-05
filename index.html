@@ -880,6 +880,7 @@
             <label class="pos-check"><input type="checkbox" id="cart-excel-check"> Excel raporu da kaydedilsin</label>
             <button type="button" class="btn btn-success pos-btn" id="cart-complete-btn" onclick="completeOrder(false)" disabled>✅ Satışı Tamamla</button>
             <button type="button" class="btn btn-info pos-btn" id="cart-complete-print-btn" onclick="completeOrder(true)" disabled>🧾 Satışı Tamamla + Fiş Yazdır</button>
+            <button type="button" class="btn btn-dark pos-btn" onclick="openSalesHistory()">📋 Geçmiş Satışlar</button>
           </div>
         </aside>
       </div>
@@ -1284,6 +1285,24 @@
 
 <!-- GİZLİ YAZDIRMA ŞABLON ALANLARI -->
 <div id="print-area"></div>
+
+<!-- SATIŞ GEÇMİŞİ PANELİ -->
+<div class="modal-overlay" id="sales-history-modal" style="display:none;" onclick="if(event.target===this) closeSalesHistory()">
+  <div class="modal-content sh-modal">
+    <button class="modal-close" onclick="closeSalesHistory()">X</button>
+    <h3 style="margin-top:0; font-family:'Oswald';">📋 Satış Geçmişi</h3>
+    <div class="sh-filters">
+      <select id="sales-hist-range" onchange="setSalesHistRange(this.value)">
+        <option value="today">Bugün</option>
+        <option value="7">Son 7 gün</option>
+        <option value="all">Son 40 gün</option>
+      </select>
+      <input type="text" id="sales-hist-search" placeholder="Müşteri, satışı yapan veya ürün ara..." oninput="renderSalesHistoryPanel()" autocomplete="off">
+    </div>
+    <div class="sh-summary" id="sales-hist-summary"></div>
+    <div id="sales-hist-list"></div>
+  </div>
+</div>
 
 <!-- TERMAL FİŞ ŞABLONU -->
 <div id="thermal-print-area">
