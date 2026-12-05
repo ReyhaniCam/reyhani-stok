@@ -1556,7 +1556,7 @@ registerDbListener('private', dbOrdersRecent, snapshot => {
            </div>
            <div style="text-align:right;">
               <div style="font-family:'IBM Plex Mono'; font-weight:bold; font-size:15px; margin-bottom:4px; color:var(--charcoal);">₺${formatMoney(order.total)}</div>
-              <button class="btn btn-info btn-sm" onclick="downloadOrderById('${orderId}')">İndir (Excel)</button>
+              <button class="btn btn-dark btn-sm" style="margin-right:6px;" onclick="printOrderReceiptById('${orderId}')">🧾 Fiş Yazdır</button><button class="btn btn-info btn-sm" onclick="downloadOrderById('${orderId}')">İndir (Excel)</button>
            </div>
         </div>
       `);
