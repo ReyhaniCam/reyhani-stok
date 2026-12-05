@@ -842,3 +842,41 @@ header{background:linear-gradient(90deg,#4A1330 0%,#651C43 55%,#7B2252 100%)!imp
 .sf-box{display:inline-block;width:6mm;height:6.5mm;border:0.3mm solid var(--sf);margin:0 0.6mm;vertical-align:middle;}
 .sf-adet{width:16%;}
 .sf-rsign{display:flex;justify-content:space-between;font-size:8px;font-weight:800;margin-top:2mm;}
+
+/* ===== Satış sonrası işlemler + satış borçları ===== */
+.sd-modal{max-width:520px!important;width:94%!important;}
+.sd-info{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:12px;background:var(--bg);border:1px solid var(--steel-line);border-radius:10px;margin-bottom:12px;font-size:13px;}
+.sd-info div{display:flex;flex-direction:column;gap:2px;}
+.sd-info span{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--steel);font-weight:700;}
+.sd-info i{font-weight:400;color:var(--steel);}
+.sd-info .sd-info-total{grid-column:1 / -1;flex-direction:row;justify-content:space-between;align-items:center;border-top:1px dashed var(--steel-line);padding-top:8px;}
+.sd-info .sd-info-total b{font-family:'IBM Plex Mono',monospace;font-size:20px;}
+.sd-btns{display:flex;flex-direction:column;gap:8px;}
+.sd-btns .btn{width:100%;padding:13px;font-size:14px;}
+.sd-note{font-size:12px;padding:10px 12px;border-radius:8px;background:#F8FAFC;border:1px solid var(--steel-line);margin-bottom:10px;line-height:1.5;}
+.sd-note.warn{background:#FEF2F2;border-color:#FCA5A5;}
+.sd-note.ok{background:#ECFDF5;border-color:#6EE7B7;}
+.sd-form{margin-top:14px;padding-top:12px;border-top:1px dashed var(--steel-line);}
+.sd-form h4{margin:0 0 10px;font-family:'Oswald';}
+.sd-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px;}
+.sd-quick{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px;}
+.sd-preview{margin:10px 0;padding:10px 12px;border-radius:8px;background:#FEF2F2;border:1px solid #FCA5A5;font-size:14px;text-align:center;}
+.sd-badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#fff;color:var(--rust);font-size:11px;font-weight:800;}
+.sd-pill{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:800;vertical-align:middle;}
+.sd-pill.open{background:#FEF3C7;color:#92400E;}
+.sd-pill.late{background:#FEE2E2;color:#B91C1C;}
+.sd-pill.ok{background:#D1FAE5;color:#065F46;}
+.sd-pays{margin-top:12px;}
+.sd-pays-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--steel);margin-bottom:4px;}
+.sd-pay{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:5px 0;border-bottom:1px dashed var(--steel-line);}
+.sd-pay b{font-family:'IBM Plex Mono',monospace;}
+.sd-payform{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;margin-top:12px;}
+.sd-payform input{height:38px;margin:0!important;}
+.sd-payform .btn{width:100%;}
+@media (max-width:640px){.sd-form-grid{grid-template-columns:1fr;}.sd-payform{grid-template-columns:1fr;}}
+/* Fiş kağıdındaki borç satırı */
+.sf-debt{margin:1mm 0 2mm;padding:1.4mm 2mm;border:0.4mm solid var(--sf);border-radius:1mm;text-align:right;font-size:10.5px;font-weight:800;}
+/* Yazdırırken açık pencereler kağıda karışmasın */
+@media print{
+  body.printing-form .modal-overlay, body.printing-receipt .modal-overlay{display:none!important;}
+}
