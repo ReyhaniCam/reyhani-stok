@@ -762,3 +762,11 @@ header{background:linear-gradient(90deg,#4A1330 0%,#651C43 55%,#7B2252 100%)!imp
   .pos-line{grid-template-columns:60px minmax(0,1fr) 36px;grid-template-areas:"thumb info del" "stepper stepper total";}
   .pos-line-total{font-size:16px;}
 }
+
+/* Stok kartında "Sepete Ekle" */
+.card-cart-btn{display:block;width:100%;margin-top:10px;padding:11px 10px;border:none;border-radius:8px;background:#F27A1A;color:#fff;font-weight:700;font-size:13px;cursor:pointer;transition:background .15s,transform .05s;}
+.card-cart-btn:hover:not(:disabled){background:#D9680F;}
+.card-cart-btn:active:not(:disabled){transform:scale(.98);}
+.card-cart-btn.in-cart{background:#10B981;}
+.card-cart-btn:disabled{background:#CBD5E1;color:#64748B;cursor:not-allowed;}
+.cart-nav-badge{margin-left:8px;min-width:20px;padding:1px 7px;border-radius:999px;background:var(--pos-accent,#F0527F);color:#fff;font-size:11px;font-weight:800;text-align:center;}
