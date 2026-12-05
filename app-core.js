@@ -1551,6 +1551,7 @@ registerDbListener('private', dbOrdersRecent, snapshot => {
            <div>
               <div class="tag-title">Satış / Sipariş: ${dateStr}</div>
               <div class="tag-code">🕒 ${order.time} | 📦 ${order.items.length} Çeşit Ürün</div>
+              ${order.customer ? `<div style="font-size:12px; font-weight:600; color:var(--charcoal); margin-top:2px;">👤 ${String(order.customer).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>` : ''}
               ${order.processedBy ? `<div style="font-size:10px; color:var(--info); margin-top:2px;">📱 ${order.processedBy}</div>` : ''}
            </div>
            <div style="text-align:right;">
