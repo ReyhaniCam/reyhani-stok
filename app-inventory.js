@@ -1,4 +1,4 @@
-var APP_BUILD_INVENTORY = '22';
+var APP_BUILD_INVENTORY = '23';
 var fisUndoStack; if (typeof fisUndoStack === 'undefined' || !fisUndoStack) fisUndoStack = []; // geri alma geçmişi (her dosyada güvenli tanım)
 // ============================================================
 // EXCEL İÇE AKTARIM FONKSİYONLARI
@@ -3393,6 +3393,107 @@ async function geminiFetchRetry(apiUrl, init, onStatus) {
   return last;
 }
 
+// ============================================================
+// KATALOG / FİYAT LİSTESİ OKUMA
+// Katalog sayfasındaki ürünleri (barkod, kod, ölçü, fiyat) fiş sepetine ekler.
+// - Katalogda ADET yoktur: kalemler adet 0 ile eklenir, ✏️ Düzenle ile adet girilir.
+// - Fiyat $ / € ise kur sorulur ve ₺'ye çevrilir (son kullanılan kur hatırlanır).
+// - Barkod stokta varsa mevcut ürünle eşleşir (🔴), yoksa barkod ürün kodu olan YENİ ürün olur (🔵).
+// - Toptancı seçiliyse KDV / iskonto / kâr oranları normal fişteki gibi otomatik uygulanır.
+// ============================================================
+function fisGetFxRate(cur) {
+  try { const o = JSON.parse(localStorage.getItem('fis_fx_rates') || '{}'); return Number(o[cur]) || 0; } catch (e) { return 0; }
+}
+function fisSaveFxRate(cur, rate) {
+  try { const o = JSON.parse(localStorage.getItem('fis_fx_rates') || '{}'); o[cur] = rate; localStorage.setItem('fis_fx_rates', JSON.stringify(o)); } catch (e) {}
+}
+
+function importCatalogItems(items, meta, statusMsg) {
+  const cur = String(meta.currency || 'TRY').toUpperCase();
+  let rate = 1;
+  if (cur === 'USD' || cur === 'EUR') {
+    const def = fisGetFxRate(cur);
+    const ans = prompt(
+      `Katalogdaki fiyatlar ${cur === 'USD' ? '$ (Dolar)' : '€ (Euro)'} cinsinden.\n\n1 ${cur} kaç ₺? (örn: 42,50)\n\nİptal ederseniz geliş fiyatları boş kalır, sonra ✏️ Düzenle ile girebilirsiniz.`,
+      def ? String(def).replace('.', ',') : ''
+    );
+    const r = parseTrNumber(ans);
+    rate = (r && r > 0) ? r : 0;
+    if (rate > 0) fisSaveFxRate(cur, rate);
+  }
+
+  const brand = String(meta.brand || '').trim();
+  const round4 = n => Math.round(n * 10000) / 10000;
+  let added = 0, matched = 0, created = 0, noCost = 0, skippedDup = 0;
+
+  pushFisUndo('Katalog okuma');
+  items.forEach(it => {
+    const base = String(it.name || '').trim();
+    const size = String(it.size || '').trim();
+    const model = String(it.modelCode || '').trim();
+    const name = [base, size, model].filter(Boolean).join(' ') || 'Bilinmeyen Ürün';
+
+    let barcode = fisNormBarcode(it.barcode);
+    if (!/^\d{8,14}$/.test(barcode) || fisBarcodeHasBadChars(barcode)) barcode = '';
+
+    // Aynı barkod bu fişte zaten varsa tekrar ekleme (aynı fotoğraf iki kez yüklenirse)
+    if (barcode && goodsReceiptCart.some(x => x.code === barcode)) { skippedDup++; return; }
+
+    const listPrice = parseTrNumber(it.cost);
+    const costTL = (listPrice && listPrice > 0 && rate > 0) ? round4(listPrice * rate) : 0;
+    if (!(costTL > 0)) noCost++;
+
+    let existing = barcode ? fisFindProductByBarcode(barcode) : null;
+    if (!existing) {
+      const m = findBestProductMatch(name);
+      if (m.product && m.score >= FIS_MATCH_THRESHOLD && !barcode) existing = m.product;
+    }
+
+    const receiptItem = {
+      name: existing ? existing.name : name,
+      unit: existing ? (existing.unit || 'Adet') : 'Adet',
+      qty: 0,
+      cost: costTL,
+      total: 0,
+      aiOriginalName: name
+    };
+    if (listPrice && cur !== 'TRY') receiptItem.fxOriginal = { currency: cur, amount: listPrice, rate: rate };
+    if (Number(it.packQty) > 0) receiptItem.packQty = Number(it.packQty);
+    if (Number(it.boxQty) > 0) receiptItem.boxQty = Number(it.boxQty);
+
+    if (existing) {
+      receiptItem.code = existing.code;
+      receiptItem.isNew = false;
+      receiptItem.matched = true;
+      receiptItem.matchScore = 1;
+      matched++;
+    } else {
+      if (barcode) receiptItem.code = barcode;
+      if (brand) receiptItem.brand = brand;
+      receiptItem.isNew = true;
+      receiptItem.matched = false;
+      receiptItem.category = 'Diğer';
+      receiptItem.price = 0;
+      created++;
+    }
+    goodsReceiptCart.push(receiptItem);
+    added++;
+  });
+
+  if (typeof applyFisWholesalerPricing === 'function') applyFisWholesalerPricing();
+  else if (typeof renderGoodsReceiptCart === 'function') renderGoodsReceiptCart();
+
+  if (statusMsg) {
+    statusMsg.style.color = noCost ? '#F59E0B' : '#10B981';
+    let msg = `✅ Katalogtan ${added} ürün eklendi — 🔴 ${matched} tanesi stokta var, 🔵 ${created} tanesi yeni ürün.`;
+    if (cur !== 'TRY') msg += rate > 0 ? ` 💱 Fiyatlar ${cur} → ₺ (kur ${String(rate).replace('.', ',')}) çevrildi.` : ` ⚠️ Kur girilmediği için geliş fiyatları boş.`;
+    msg += ` ✏️ Her ürün için ADET girmeyi unutmayın (katalogda adet yok, 0 olarak eklendi).`;
+    if (noCost && rate > 0) msg += ` ⚠️ ${noCost} üründe fiyat okunamadı.`;
+    if (skippedDup) msg += ` (${skippedDup} tekrar eden barkod atlandı.)`;
+    statusMsg.innerHTML = msg;
+  }
+}
+
 async function processReceiptWithAI(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -3431,7 +3532,7 @@ async function processReceiptWithAI(event) {
       body: JSON.stringify({
         contents: [{
           parts: [
-            { text: "Sen bir toptancı sipariş/malzeme fişi okuma sistemisin. Fiş genellikle EL YAZISIYLA doldurulmuş bir 'Sipariş Fişi'dir (sütunlar: Miktarı, Birim, Cinsi, Fiyatı, Tutarı). Kalemlerin altında çizgiyle ayrılmış toplamlar olabilir: önce bu fişteki malların ara toplamı, sonra ESKİ BAKİYE (önceki borç / devir), en altta GENEL TOPLAM. SADECE geçerli bir JSON nesnesi ver, başka hiçbir şey yazma. Şema: {\"items\": [{\"name\": \"Ürün adı\", \"qty\": 5, \"cost\": 75}], \"itemsSubtotal\": 2115, \"previousBalance\": 38714, \"grandTotal\": 40829}. Kurallar: (1) name = Cinsi sütunundaki ürün adı, el yazısını en makul Türkçe ürün adı olarak oku. (2) qty = Miktarı sütunu. (3) cost = BİRİM FİYAT (Fiyatı sütunu); Tutarı sütununu cost olarak yazma. Birim fiyat okunamıyorsa Tutar / Miktar hesapla. (4) Rakamlarda nokta/virgül binlik ya da ondalık ayracı olabilir: 2.115,00 ve 2,115.00 ikisi de 2115 demektir; sayıları düz sayı olarak ver. (5) itemsSubtotal, previousBalance, grandTotal fişte yoksa null yaz; UYDURMA. Kalem toplamı + eski bakiye = genel toplam olmalı, okuduğun rakamları buna göre kontrol et." },
+            { text: "Sen bir toptancı belgesi okuma sistemisin. Önce görselin TÜRÜNÜ belirle: (A) SİPARİŞ/MALZEME FİŞİ (genellikle el yazısıyla doldurulmuş; sütunlar: Miktarı, Birim, Cinsi, Fiyatı, Tutarı) veya (B) basılı ÜRÜN KATALOĞU / FİYAT LİSTESİ sayfası (sütunlar: Barkod No, Kod No, Ölçü, Paket, Koli, Fiyat; üstünde ürün fotoğrafı ve başlık bulunur). SADECE geçerli bir JSON nesnesi ver, başka hiçbir şey yazma.\n\n(A) FİŞ İÇİN şema: {\"docType\":\"slip\",\"items\": [{\"name\": \"Ürün adı\", \"qty\": 5, \"cost\": 75}], \"itemsSubtotal\": 2115, \"previousBalance\": 38714, \"grandTotal\": 40829}. Kalemlerin altında çizgiyle ayrılmış toplamlar olabilir: önce bu fişteki malların ara toplamı, sonra ESKİ BAKİYE (önceki borç / devir), en altta GENEL TOPLAM. Kurallar: (1) name = Cinsi sütunundaki ürün adı, el yazısını en makul Türkçe ürün adı olarak oku. (2) qty = Miktarı sütunu. (3) cost = BİRİM FİYAT (Fiyatı sütunu); Tutarı sütununu cost olarak yazma. Birim fiyat okunamıyorsa Tutar / Miktar hesapla. (4) Rakamlarda nokta/virgül binlik ya da ondalık ayracı olabilir: 2.115,00 ve 2,115.00 ikisi de 2115 demektir; sayıları düz sayı olarak ver. (5) itemsSubtotal, previousBalance, grandTotal fişte yoksa null yaz; UYDURMA. Kalem toplamı + eski bakiye = genel toplam olmalı, okuduğun rakamları buna göre kontrol et.\n\n(B) KATALOG İÇİN şema: {\"docType\":\"catalog\",\"currency\":\"USD\",\"brand\":\"Bay-Tec\",\"groupName\":\"Tel Fırça Grubu\",\"items\":[{\"name\":\"Burgulu Çanak Fırça\",\"size\":\"65 mm\",\"modelCode\":\"MK1140\",\"barcode\":\"8681128535869\",\"cost\":1.68,\"packQty\":50,\"boxQty\":100}]}. Kurallar: (1) Sayfada birden fazla tablo olabilir; HER tablonun satırlarını ayrı ayrı oku. Her satırın name alanı, kendi tablosunun ürün başlığıdır (ör. 'Burgulu Çanak Fırça'). (2) size = Ölçü sütunu (birimiyle: '65 mm'). (3) modelCode = Kod No sütunu. (4) barcode = Barkod No sütunu, yalnızca rakamlar; okunamıyorsa null. (5) cost = Fiyat sütunundaki sayı; para işaretini ($, €, ₺) yazma, ondalık ayracını nokta yap. (6) currency: fiyat yanında $ varsa USD, € varsa EUR, ₺ veya TL varsa TRY. (7) brand = üründe/sayfada görünen marka yazısı (ör. BAY-TEC), yoksa null. (8) packQty = Paket sütunu, boxQty = Koli sütunu (yoksa null). (9) Sayfa kenarında yarım kesilmiş, barkodu/kodu görünmeyen tabloların satırlarını ATLA; hiçbir değeri UYDURMA." },
             { inlineData: { mimeType: file.type || "image/jpeg", data: pureBase64 } }
           ]
         }],
@@ -3456,7 +3557,13 @@ async function processReceiptWithAI(event) {
     const parsedItems = Array.isArray(parsedRoot) ? parsedRoot : (parsedRoot.items || []);
     const slipMeta = Array.isArray(parsedRoot) ? {} : parsedRoot;
 
-    if (!Array.isArray(parsedItems) || parsedItems.length === 0) throw new Error("Ürün bulunamadı");
+    if (!Array.isArray(parsedItems) || parsedItems.length === 0) throw new Error("Görselde okunabilir ürün/kalem bulunamadı. Fişi ya da katalog tablosunu düz, net ve yakından çekip tekrar deneyin.");
+
+    // Katalog / fiyat listesi sayfası: fişten farklı işlenir (adet yok, barkod + kod + ölçü var, fiyat dövizli olabilir)
+    if (!Array.isArray(parsedRoot) && parsedRoot.docType === 'catalog') {
+      importCatalogItems(parsedItems, parsedRoot, statusMsg);
+      return;
+    }
 
     // Fişin altındaki eski bakiye / ara toplam / genel toplam bilgisi
     const slipPrev = parseTrNumber(slipMeta.previousBalance);
