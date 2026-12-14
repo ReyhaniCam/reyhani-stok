@@ -7402,7 +7402,15 @@ async function confirmReturn() {
 // ============================================================
 // SATIŞ GEÇMİŞİ PANELİ — kim adına, kim yaptı, ne kadar
 // ============================================================
-var salesHistRange = 'today';
+var salesHistRange = 'all';
+var salesHistType = 'all';
+var salesHistCust = '';        // '' = tüm müşteriler, aksi halde müşteri anahtarı
+var shCustDebts = {};          // "Müşteri Borç" sekmesinden (customer_debts) gelen borçlar
+var shOpenRows = {};
+
+function shKey(name) { return String(name || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim(); }
+function shNum(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+function shMk(date, time) { return String(date || '1970-01-01') + 'T' + (/^\d{1,2}:\d{2}/.test(time || '') ? String(time).padStart(5, '0') : '00:00'); }
 
 function openSalesHistory() {
   const m = document.getElementById('sales-history-modal');
@@ -7410,7 +7418,15 @@ function openSalesHistory() {
   m.style.display = 'flex';
   const sel = document.getElementById('sales-hist-range');
   if (sel) sel.value = salesHistRange;
+  const ts = document.getElementById('sales-hist-type');
+  if (ts) ts.value = salesHistType;
   renderSalesHistoryPanel();
+  // Müşteri Borç sekmesindeki borçları da ekstreye kat (yetki yoksa sessizce atla)
+  try {
+    if (typeof dbCustomerDebts !== 'undefined') {
+      dbCustomerDebts.once('value').then(s => { shCustDebts = s.val() || {}; renderSalesHistoryPanel(); }).catch(() => {});
+    }
+  } catch (e) {}
 }
 
 function closeSalesHistory() {
@@ -7418,83 +7434,204 @@ function closeSalesHistory() {
   if (m) m.style.display = 'none';
 }
 
-function setSalesHistRange(v) {
-  salesHistRange = v;
+function setSalesHistRange(v) { salesHistRange = v; renderSalesHistoryPanel(); }
+function setSalesHistType(v) { salesHistType = v; renderSalesHistoryPanel(); }
+
+// Tüm satış + borç + ödeme hareketlerini tek bir kronolojik listeye çevirir
+function shBuildEvents() {
+  const ev = [];
+  let seq = 0;
+  const cleanBy = s => String(s || '').replace(/\s*\[IP:[^\]]*\]/, '').trim();
+  const seen = {};
+
+  Object.keys(globalPastOrders || {}).forEach(id => {
+    const o = globalPastOrders[id].orderData || {};
+    const date = globalPastOrders[id].date;
+    const d = saleDebtsData[id];
+    const cust = (d && d.customer) || o.customer || '';
+    const items = Array.isArray(o.items) ? o.items : [];
+    seen[id] = true;
+    ev.push({
+      seq: seq++, ts: shMk(date, o.time), date: date, time: o.time || '', cust: cust, orderId: id,
+      type: d ? 'borc_satis' : 'satis', items: items, by: cleanBy(o.processedBy),
+      total: shNum(o.total), borc: d ? shNum(d.total != null ? d.total : o.total) : 0, alacak: 0,
+      desc: items.map(i => `${i.name} x${i.qty}`).join(', '), actions: true,
+      dueDate: d && d.dueDate ? d.dueDate : '', note: d && d.note ? d.note : ''
+    });
+    if (d && d.payments) {
+      Object.keys(d.payments).forEach(k => {
+        const p = d.payments[k];
+        ev.push({ seq: seq++, ts: shMk(p.date, p.time) , date: p.date, time: p.time || '', cust: cust, type: 'odeme',
+          items: [], total: 0, borc: 0, alacak: shNum(p.amount), desc: (p.note || 'Ödeme'), orderId: id, by: p.by || '' });
+      });
+    }
+  });
+
+  // Satış geçmişi 40 günle sınırlı: eski satış kayıtları silinse de borç kaydı ekstrede kalsın
+  Object.keys(saleDebtsData || {}).forEach(id => {
+    if (seen[id]) return;
+    const d = saleDebtsData[id];
+    const items = Array.isArray(d.items) ? d.items : [];
+    ev.push({ seq: seq++, ts: shMk(d.date, d.time), date: d.date, time: d.time || '', cust: d.customer || '', orderId: id,
+      type: 'borc_satis', items: items, by: '', total: shNum(d.total), borc: shNum(d.total), alacak: 0,
+      desc: items.map(i => `${i.name} x${i.qty}`).join(', '), actions: false, dueDate: d.dueDate || '', note: d.note || '' });
+    Object.keys(d.payments || {}).forEach(k => {
+      const p = d.payments[k];
+      ev.push({ seq: seq++, ts: shMk(p.date, p.time), date: p.date, time: p.time || '', cust: d.customer || '', type: 'odeme',
+        items: [], total: 0, borc: 0, alacak: shNum(p.amount), desc: (p.note || 'Ödeme'), orderId: id, by: p.by || '' });
+    });
+  });
+
+  // "Müşteri Borç" sekmesinden verilen borçlar (borç satışı dahil)
+  Object.keys(shCustDebts || {}).forEach(k => {
+    const x = shCustDebts[k] || {};
+    const items = Array.isArray(x.items) ? x.items : [];
+    const desc = (x.description || (items.length ? items.map(i => `${i.name} x${i.qty}`).join(', ') : 'Borç')).replace(/^Satış:\s*/, '');
+    ev.push({ seq: seq++, ts: shMk(x.date, x.time), date: x.date, time: x.time || '', cust: x.customer || '', type: 'borc_satis',
+      items: items, by: String(x.lastUpdatedBy || ''), total: shNum(x.amount), borc: shNum(x.amount), alacak: 0, desc: desc,
+      actions: false, dueDate: x.dueDate || '', note: x.note || '', fromDebtTab: true });
+    let logged = 0;
+    Object.keys(x.payments || {}).forEach(pk => {
+      const p = x.payments[pk]; const a = shNum(p.amount); logged += a;
+      ev.push({ seq: seq++, ts: shMk(p.date || x.date, p.time), date: p.date || x.date, time: p.time || '', cust: x.customer || '', type: 'odeme',
+        items: [], total: 0, borc: 0, alacak: a, desc: (p.note || 'Ödeme'), fromDebtTab: true, by: p.by || '' });
+    });
+    const remaining = x.remaining != null ? Number(x.remaining) : Number(x.amount) || 0;
+    const missing = shNum((Number(x.amount) || 0) - remaining - logged);
+    if (missing > 0.004) {
+      ev.push({ seq: seq++, ts: shMk(x.date, x.time) + '~', date: x.date, time: x.time || '', cust: x.customer || '', type: 'odeme',
+        items: [], total: 0, borc: 0, alacak: missing, desc: 'Ödeme / kapatma (tarih kaydı yok)', fromDebtTab: true, by: '' });
+    }
+  });
+
+  ev.sort((a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : a.seq - b.seq);
+  return ev;
+}
+
+function shTypeLabel(t) { return t === 'borc_satis' ? 'Borç Satış' : t === 'odeme' ? 'Ödeme' : 'Satış (Peşin)'; }
+
+function shStep(dir) {
+  const ev = shBuildEvents();
+  const map = {};
+  ev.forEach(e => { const k = shKey(e.cust); if (k && !map[k]) map[k] = e.cust; });
+  const keys = [''].concat(Object.keys(map).sort((a, b) => a.localeCompare(b, 'tr')));
+  let i = keys.indexOf(salesHistCust); if (i < 0) i = 0;
+  i = (i + dir + keys.length) % keys.length;
+  salesHistCust = keys[i];
+  shOpenRows = {};
   renderSalesHistoryPanel();
 }
 
+function shToggleRow(i) { shOpenRows[i] = !shOpenRows[i]; renderSalesHistoryPanel(); }
+
+var _shLastHtml = '';
 function renderSalesHistoryPanel() {
   const m = document.getElementById('sales-history-modal');
   if (!m || m.style.display === 'none') return;
-  const listEl = document.getElementById('sales-hist-list');
+  const bodyEl = document.getElementById('sales-hist-body');
+  const nameEl = document.getElementById('sales-hist-name');
   const sumEl = document.getElementById('sales-hist-summary');
   const searchEl = document.getElementById('sales-hist-search');
-  if (!listEl || !sumEl) return;
+  if (!bodyEl || !sumEl) return;
 
-  const q = ((searchEl && searchEl.value) || '').trim().toLocaleLowerCase('tr-TR');
+  const all = shBuildEvents();
+  const names = {};
+  all.forEach(e => { const k = shKey(e.cust); if (k && !names[k]) names[k] = e.cust; });
+  if (salesHistCust && !names[salesHistCust]) salesHistCust = '';
+  if (nameEl) nameEl.textContent = salesHistCust ? names[salesHistCust].toLocaleUpperCase('tr-TR') : 'TÜM MÜŞTERİLER';
+
+  // Seçili müşterinin yürüyen bakiyesi, filtrelerden bağımsız olarak tüm geçmişten hesaplanır
+  let run = 0;
+  const scoped = all.filter(e => !salesHistCust || shKey(e.cust) === salesHistCust);
+  scoped.forEach(e => { run = shNum(run + e.borc - e.alacak); e.bal = run; });
+
   const todayStr = new Date().toISOString().slice(0, 10);
   let minDate = '';
   if (salesHistRange === 'today') minDate = todayStr;
   else if (salesHistRange === '7') minDate = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+  else if (salesHistRange === '40') minDate = new Date(Date.now() - 39 * 86400000).toISOString().slice(0, 10);
 
-  const cleanBy = s => String(s || '').replace(/\s*\[IP:[^\]]*\]/, '').trim();
-  const trDate = d => { const p = String(d || '').split('-'); return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : d; };
+  const q = ((searchEl && searchEl.value) || '').trim().toLocaleLowerCase('tr-TR');
+  const trDate = d => { const p = String(d || '').split('-'); return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : (d || ''); };
+  const money = n => '₺' + formatMoney(n);
 
-  const rows = Object.keys(globalPastOrders || {}).map(id => ({
-    id, date: globalPastOrders[id].date, o: globalPastOrders[id].orderData || {}
-  })).filter(r => {
-    if (minDate && r.date < minDate) return false;
+  const rows = scoped.filter(e => {
+    if (minDate && String(e.date) < minDate) return false;
+    if (salesHistType === 'satis' && e.type !== 'satis') return false;
+    if (salesHistType === 'borc' && e.type !== 'borc_satis') return false;
+    if (salesHistType === 'odeme' && e.type !== 'odeme') return false;
     if (!q) return true;
-    const hay = [r.o.customer, r.o.processedBy, ...(Array.isArray(r.o.items) ? r.o.items.map(i => i.name) : [])]
-      .join(' ').toLocaleLowerCase('tr-TR');
+    const hay = [trDate(e.date), shTypeLabel(e.type), e.cust, e.desc, e.by, formatMoney(e.total || e.borc || e.alacak), String(e.total || e.borc || e.alacak)]
+      .concat(e.items.map(i => i.name)).join(' ').toLocaleLowerCase('tr-TR');
     return hay.includes(q);
-  }).sort((a, b) => (parseInt(String(b.id).replace(/\D/g, ''), 10) || 0) - (parseInt(String(a.id).replace(/\D/g, ''), 10) || 0));
+  });
 
-  let sum = 0;
-  rows.forEach(r => sum += Number(r.o.total) || 0);
-  sumEl.textContent = `${rows.length} satış · Toplam ₺${formatMoney(Math.round(sum * 100) / 100)}`;
+  let tSatis = 0, tBorc = 0, tAlacak = 0;
+  rows.forEach(e => { if (e.type !== 'odeme') tSatis += e.total; tBorc += e.borc; tAlacak += e.alacak; });
+  tSatis = shNum(tSatis); tBorc = shNum(tBorc); tAlacak = shNum(tAlacak);
+  const bal = shNum(scoped.length ? scoped[scoped.length - 1].bal : 0);
+  const balHtml = !salesHistCust ? '' :
+    (bal > 0 ? `<span style="color:var(--rust);font-weight:800;">${money(bal)} (Borçlu)</span>` :
+     bal < 0 ? `<span style="color:var(--success);font-weight:800;">${money(-bal)} (Alacaklı)</span>` :
+     `<span style="color:var(--success);font-weight:800;">₺0,00</span>`);
+  sumEl.innerHTML = `<span>T. Satış = <b>${money(tSatis)}</b></span><span>T. Borç = <b>${money(tBorc)}</b></span><span>T. Alacak = <b>${money(tAlacak)}</b></span>` +
+    (salesHistCust ? `<span>Bakiye = ${balHtml}</span>` : '') + `<span>Bulunan Kayıt = <b>${rows.length}</b></span>`;
 
-  if (rows.length === 0) {
-    listEl.innerHTML = '<div class="sh-empty">Bu aralıkta satış bulunamadı.</div>';
+  if (!rows.length) {
+    bodyEl.innerHTML = '<tr><td colspan="7" class="sh-empty">Bu görünümde kayıt bulunamadı.</td></tr>';
     return;
   }
 
-  listEl.innerHTML = rows.map(r => {
-    const items = Array.isArray(r.o.items) ? r.o.items : [];
-    const by = cleanBy(r.o.processedBy);
-    const itemRows = items.map(i => `
-      <tr>
-        <td>${cartEsc(i.name)}</td>
-        <td class="n">${cartEsc(i.qty)} ${cartEsc(i.unit || 'Adet')}</td>
-        <td class="n">₺${formatMoney(Number(i.price) || 0)}</td>
-        <td class="n">₺${formatMoney(Number(i.total) || 0)}</td>
-      </tr>`).join('');
-    const idAttr = cartEsc(r.id);
-    const dm = (typeof saleDebtMeta === 'function') ? saleDebtMeta(r.id) : null;
-    const debtTag = dm ? (dm.remaining > 0 ? ` · <b style="color:var(--rust);">💳 Kalan borç ₺${formatMoney(dm.remaining)}</b>` : ' · <b style="color:var(--success);">💳 Borç ödendi</b>') : '';
-    return `
-      <details class="sh-card">
-        <summary>
-          <div>
-            <div class="sh-cust">👤 ${r.o.customer ? cartEsc(r.o.customer) : '<i>Müşteri adı girilmedi</i>'}</div>
-            <div class="sh-meta">🗓 ${cartEsc(trDate(r.date))} · 🕒 ${cartEsc(r.o.time || '')} · 📦 ${items.length} çeşit${by ? ' · 🧑‍💼 Satışı yapan: ' + cartEsc(by) : ''}${debtTag}</div>
-          </div>
-          <div class="sh-total">₺${formatMoney(Number(r.o.total) || 0)}</div>
-        </summary>
-        <div class="sh-body">
-          <table class="sh-table">
-            <thead><tr><th>Ürün</th><th class="n">Miktar</th><th class="n">B.Fiyat</th><th class="n">Tutar</th></tr></thead>
-            <tbody>${itemRows}</tbody>
-          </table>
-          <div class="sh-actions">
-            <button type="button" class="btn btn-dark btn-sm" style="width:auto;" onclick="printOrderReceiptById('${idAttr}')">🧾 Fiş Yazdır</button>
-            <button type="button" class="btn btn-warning btn-sm" style="width:auto;" onclick="printOrderFormById('${idAttr}')">📄 Fiş Kağıdı (A5)</button>
-            <button type="button" class="btn btn-info btn-sm" style="width:auto;" onclick="downloadOrderById('${idAttr}')">İndir (Excel)</button>
-            <button type="button" class="btn btn-danger btn-sm" style="width:auto;" onclick="openSaleActionsById('${idAttr}')">💳 Borç / Fiş İşlemleri</button>
-          </div>
-        </div>
-      </details>`;
+  const showBal = !!salesHistCust;
+  bodyEl.innerHTML = rows.map((e, idx) => {
+    const idAttr = cartEsc(e.orderId || '');
+    const open = !!shOpenRows[e.ts + '|' + e.seq];
+    const custTag = !salesHistCust && e.cust ? `<b>${cartEsc(e.cust)}</b> — ` : (!salesHistCust ? '<i style="color:var(--steel)">Müşteri adı yok</i> — ' : '');
+    const balCell = !showBal ? '' : (e.bal > 0 ? `${formatMoney(e.bal)} TL` : e.bal < 0 ? `${formatMoney(-e.bal)} TL (Alacak)` : '0,00 TL');
+    const tcls = e.type === 'borc_satis' ? 'sh-t-borc' : e.type === 'odeme' ? 'sh-t-odeme' : 'sh-t-satis';
+    let main = `
+      <tr class="sh-row ${tcls}" onclick="shToggleRow('${cartEsc(e.ts + '|' + e.seq)}')" title="Detay için tıklayın">
+        <td>${cartEsc(trDate(e.date))}</td>
+        <td>${cartEsc(shTypeLabel(e.type))}</td>
+        <td class="sh-desc">${custTag}${cartEsc(e.desc)}</td>
+        <td class="n">${e.type === 'satis' ? formatMoney(e.total) + ' TL' : ''}</td>
+        <td class="n">${e.borc ? formatMoney(e.borc) + ' TL' : ''}</td>
+        <td class="n">${e.alacak ? formatMoney(e.alacak) + ' TL' : ''}</td>
+        <td class="n">${balCell}</td>
+      </tr>`;
+    if (open) {
+      const itemRows = e.items.map(i => `
+        <tr><td>${cartEsc(i.name)}</td><td class="n">${cartEsc(i.qty)} ${cartEsc(i.unit || 'Adet')}</td>
+        <td class="n">₺${formatMoney(Number(i.price) || 0)}</td><td class="n">₺${formatMoney(Number(i.total) || 0)}</td></tr>`).join('');
+      main += `
+      <tr class="sh-detail"><td colspan="7">
+        <div class="sh-meta">🕒 ${cartEsc(e.time || '')}${e.by ? ' · 🧑‍💼 ' + cartEsc(String(e.by)) : ''}${e.dueDate ? ' · ⏳ Vade: ' + cartEsc(trDate(e.dueDate)) : ''}${e.note ? ' · 📝 ' + cartEsc(e.note) : ''}</div>
+        ${itemRows ? `<table class="sh-table"><thead><tr><th>Ürün</th><th class="n">Miktar</th><th class="n">B.Fiyat</th><th class="n">Tutar</th></tr></thead><tbody>${itemRows}</tbody></table>` : ''}
+        ${e.actions ? `<div class="sh-actions">
+          <button type="button" class="btn btn-dark btn-sm" style="width:auto;" onclick="event.stopPropagation();printOrderReceiptById('${idAttr}')">🧾 Fiş Yazdır</button>
+          <button type="button" class="btn btn-warning btn-sm" style="width:auto;" onclick="event.stopPropagation();printOrderFormById('${idAttr}')">📄 Fiş Kağıdı (A5)</button>
+          <button type="button" class="btn btn-info btn-sm" style="width:auto;" onclick="event.stopPropagation();downloadOrderById('${idAttr}')">İndir (Excel)</button>
+          <button type="button" class="btn btn-danger btn-sm" style="width:auto;" onclick="event.stopPropagation();openSaleActionsById('${idAttr}')">💳 Borç / Fiş İşlemleri</button>
+        </div>` : ''}
+      </td></tr>`;
+    }
+    return main;
   }).join('');
+  _shLastHtml = bodyEl.parentNode.outerHTML;
+}
+
+function printSalesHistory() {
+  const title = (document.getElementById('sales-hist-name') || {}).textContent || 'Satış Geçmişi';
+  const w = window.open('', '_blank');
+  if (!w) { alert('Yazdırma penceresi engellendi. Lütfen açılır pencerelere izin verin.'); return; }
+  const sum = (document.getElementById('sales-hist-summary') || {}).innerHTML || '';
+  const tbl = (document.getElementById('sales-hist-table') || {}).outerHTML || '';
+  w.document.write(`<html><head><meta charset="utf-8"><title>Satış Geçmişi — ${title}</title>
+    <style>body{font-family:Arial,sans-serif;font-size:12px;padding:16px}h2{margin:0 0 10px}table{width:100%;border-collapse:collapse}
+    th,td{border-bottom:1px solid #ccc;padding:5px 6px;text-align:left}td.n,th.n{text-align:right;white-space:nowrap}
+    .sh-summary span{margin-right:18px}.sh-detail{display:none}</style></head>
+    <body><h2>Satış Geçmişi — ${title}</h2><div class="sh-summary">${sum}</div><br>${tbl}</body></html>`);
+  w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
 }
 
 // ============================================================

@@ -897,3 +897,22 @@ header{background:linear-gradient(90deg,#4A1330 0%,#651C43 55%,#7B2252 100%)!imp
   .tab-btn{min-height:42px!important;padding:8px 10px!important;font-size:12px!important;}
   main{padding:10px!important;}
 }
+
+/* ===== Satış geçmişi — ekstre görünümü ===== */
+.sh-modal{max-width:1100px!important;}
+.sh-nav{display:flex;gap:10px;align-items:stretch;margin-bottom:12px;}
+.sh-nav-name{flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--steel-line);border-radius:8px;font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;letter-spacing:1px;padding:8px;text-align:center;}
+.sh-filters{grid-template-columns:minmax(0,1fr) 150px 150px auto!important;align-items:center;}
+.sh-tablewrap{max-height:48vh;overflow:auto;border:1px solid var(--steel-line);border-radius:8px;margin-bottom:12px;}
+.sh-ledger{width:100%;border-collapse:collapse;font-size:13px;min-width:760px;}
+.sh-ledger thead th{position:sticky;top:0;background:#7B1E4F;color:#fff;text-align:left;padding:9px 8px;z-index:1;}
+.sh-ledger td{padding:8px;border-bottom:1px solid var(--steel-line);vertical-align:top;}
+.sh-ledger td.n,.sh-ledger th.n{text-align:right;font-family:'IBM Plex Mono',monospace;white-space:nowrap;}
+.sh-ledger .sh-desc{line-height:1.4;max-width:380px;}
+.sh-row{cursor:pointer;}
+.sh-row:hover{background:var(--bg);}
+.sh-t-borc td:nth-child(5){color:var(--rust);font-weight:700;}
+.sh-t-odeme td:nth-child(6){color:var(--success);font-weight:700;}
+.sh-detail td{background:var(--bg);padding:10px 12px;}
+.sh-summary{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:space-between;}
+@media (max-width:760px){.sh-filters{grid-template-columns:1fr!important;}.sh-nav-name{font-size:16px;}}

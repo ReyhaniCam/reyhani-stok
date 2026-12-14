@@ -1293,17 +1293,35 @@
 <div class="modal-overlay" id="sales-history-modal" style="display:none;" onclick="if(event.target===this) closeSalesHistory()">
   <div class="modal-content sh-modal">
     <button class="modal-close" onclick="closeSalesHistory()">X</button>
-    <h3 style="margin-top:0; font-family:'Oswald';">📋 Satış Geçmişi</h3>
+    <h3 style="margin-top:0; font-family:'Oswald';">Satış Geçmişi Ekstresi</h3>
+    <div class="sh-nav">
+      <button type="button" class="btn btn-primary" style="width:auto;" onclick="shStep(-1)">◀ ÖNCEKİ</button>
+      <div class="sh-nav-name" id="sales-hist-name">TÜM MÜŞTERİLER</div>
+      <button type="button" class="btn btn-primary" style="width:auto;" onclick="shStep(1)">SONRAKİ ▶</button>
+    </div>
     <div class="sh-filters">
+      <input type="text" id="sales-hist-search" placeholder="Sorgula: müşteri, ürün, tutar veya tarih yazın..." oninput="renderSalesHistoryPanel()" autocomplete="off">
+      <select id="sales-hist-type" onchange="setSalesHistType(this.value)">
+        <option value="all">Tümü</option>
+        <option value="satis">Peşin satışlar</option>
+        <option value="borc">Borçlu satışlar</option>
+        <option value="odeme">Ödemeler</option>
+      </select>
       <select id="sales-hist-range" onchange="setSalesHistRange(this.value)">
+        <option value="all">Tüm kayıtlar</option>
         <option value="today">Bugün</option>
         <option value="7">Son 7 gün</option>
-        <option value="all">Son 40 gün</option>
+        <option value="40">Son 40 gün</option>
       </select>
-      <input type="text" id="sales-hist-search" placeholder="Müşteri, satışı yapan veya ürün ara..." oninput="renderSalesHistoryPanel()" autocomplete="off">
+      <button type="button" class="btn btn-dark" style="width:auto;" onclick="printSalesHistory()">🖨️ YAZDIR</button>
+    </div>
+    <div class="sh-tablewrap">
+      <table class="sh-ledger" id="sales-hist-table">
+        <thead><tr><th>Tarih</th><th>Tür</th><th>Açıklama</th><th class="n">Peşin Satış</th><th class="n">Borç</th><th class="n">Alacak</th><th class="n">Toplam Borç</th></tr></thead>
+        <tbody id="sales-hist-body"></tbody>
+      </table>
     </div>
     <div class="sh-summary" id="sales-hist-summary"></div>
-    <div id="sales-hist-list"></div>
   </div>
 </div>
 
