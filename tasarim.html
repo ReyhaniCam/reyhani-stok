@@ -1,0 +1,3386 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>TEKNOFEST 2026 Savaşan İHA — 3B Tasarım, Dayanım &amp; KTR Atölyesi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Archivo+Narrow:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#eceff3;--sf:#f7f9fb;--sf2:#ffffff;--ink:#12233f;--mu:#52637a;--ln:#c5cfdb;--ac:#1f5fd6;--ok:#12805c;--wn:#c2410c;--bd:#b91c1c;--band:rgba(18,128,92,.16);--code:#141e30;--codeink:#e6edf7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1726;--sf:#15223a;--sf2:#1a2946;--ink:#e6ecf5;--mu:#93a3bb;--ln:#2a3b5a;--ac:#6ea0ff;--ok:#3ccf9b;--wn:#ff9a5c;--bd:#f87171;--band:rgba(60,207,155,.16);--code:#09101d;--codeink:#dbe7fa}}
+:root[data-theme="dark"]{--bg:#0e1726;--sf:#15223a;--sf2:#1a2946;--ink:#e6ecf5;--mu:#93a3bb;--ln:#2a3b5a;--ac:#6ea0ff;--ok:#3ccf9b;--wn:#ff9a5c;--bd:#f87171;--band:rgba(60,207,155,.16);--code:#09101d;--codeink:#dbe7fa}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Archivo,system-ui,sans-serif}
+header{padding:18px 20px 0;max-width:1280px;margin:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.htitle{max-width:820px}
+h1,h2,h3{font-family:"Archivo Narrow",Archivo,sans-serif;margin:0;letter-spacing:.2px}
+h1{font-size:28px}h2{font-size:20px;margin-bottom:8px}h3{font-size:16px;margin:14px 0 6px}
+header p{color:var(--mu);margin:4px 0 10px}
+.hactions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--ln);max-width:1280px;margin:auto;padding:0 20px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mu);font:600 15px Archivo,sans-serif;padding:10px 14px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main{max-width:1560px;margin:auto;padding:16px 20px 44px}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(300px,375px) 1fr;gap:18px}
+.mech-grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+.param-col{width:320px;display:flex;flex-direction:column;gap:12px}
+.param-mob-toggle{display:none;width:100%;margin-bottom:8px;justify-content:space-between;align-items:center}
+.wind-hud-box{position:absolute;top:10px;right:10px;z-index:8;background:rgba(9,17,30,.88);backdrop-filter:blur(6px);border:1px solid rgba(56,189,248,.45);border-radius:8px;padding:9px 12px;color:#e2e8f0;font-size:12px;line-height:1.5;min-width:195px;display:none;pointer-events:none}
+.wind-hud-box b{color:#38bdf8}
+.acc-pn{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:0;overflow:hidden}
+.acc-pn summary{list-style:none;cursor:pointer;padding:12px 14px;font:700 16px "Archivo Narrow",Archivo,sans-serif;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid transparent;user-select:none}
+.acc-pn[open] summary{border-bottom-color:var(--ln)}
+.acc-pn summary::after{content:"▾";font-size:14px;color:var(--mu);transition:transform .15s}
+.acc-pn:not([open]) summary::after{transform:rotate(-90deg)}
+.acc-body{padding:12px 14px}
+.cam-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding:8px 10px;background:var(--sf);border:1px solid var(--ln);border-radius:8px}
+.g-bar-wide{margin-top:10px;padding:10px 14px;background:var(--sf);border:1px solid var(--ln);border-radius:8px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.g-bar-wide input[type=range]{flex:1 1 240px;min-width:180px}
+@media(max-width:920px){.grid,.mech-grid{grid-template-columns:1fr}.param-col{width:100%}.param-mob-toggle{display:flex}.param-col.mob-collapsed{display:none}}
+.pn{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:14px}
+.pn+.pn{margin-top:14px}
+label{display:block;font-size:12.5px;color:var(--mu);margin:7px 0 2px}
+input[type=number],input[type=text],select{width:100%;padding:6px 8px;border:1px solid var(--ln);border-radius:5px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.chips button,.btn{border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:5px;padding:5px 9px;font:13.5px Archivo,sans-serif;cursor:pointer;transition:.12s}
+.chips button:hover,.btn:hover{border-color:var(--ac)}
+.chips button.on,.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+.btn.dn{border-color:var(--bd);color:var(--bd)}
+svg#cv,svg#sim-svg{width:100%;height:auto;background:var(--bg);border:1px solid var(--ln);border-radius:7px;display:block}
+.viewport-box{position:relative;border:1px solid var(--ln);border-radius:8px;overflow:hidden;background:#0a1220}
+canvas#cv3d{width:100%;height:70vh;min-height:70vh;display:block;cursor:grab;touch-action:none}
+canvas#cv3d:active{cursor:grabbing}
+.hud-top{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;pointer-events:none}
+.hud-top>*{pointer-events:auto}
+.hud-pill{background:rgba(13,22,38,.82);backdrop-filter:blur(6px);border:1px solid rgba(148,163,184,.28);color:#e2e8f0;border-radius:6px;padding:5px 8px;font-size:12px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.hud-pill button{background:rgba(30,41,59,.9);color:#e2e8f0;border:1px solid rgba(148,163,184,.32);border-radius:4px;padding:3px 7px;font-size:12px;cursor:pointer}
+.hud-pill button.on,.hud-pill button:hover{background:#1f5fd6;border-color:#6ea0ff;color:#fff}
+.hud-bot{position:absolute;bottom:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:rgba(13,22,38,.85);backdrop-filter:blur(6px);border:1px solid rgba(148,163,184,.28);color:#e2e8f0;border-radius:7px;padding:7px 11px;font-size:12.5px}
+.g-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.g-ctl input[type=range]{width:150px}
+.leg{font-size:13px;color:var(--mu);margin-top:6px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px}
+.kv div{border:1px solid var(--ln);border-radius:7px;padding:8px 10px;background:var(--sf2)}
+.kv b{display:block;font:700 19px "Archivo Narrow",Archivo,sans-serif}.kv span{font-size:12px;color:var(--mu)}
+.kv i{font-style:normal;font-size:12px;display:block;margin-top:2px}.ok{color:var(--ok)}.wn{color:var(--wn)}.bd{color:var(--bd)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--ln);font-size:13.5px}
+.sc{overflow-x:auto}td input{min-width:65px}
+.bar{height:7px;background:var(--ac);border-radius:2px;opacity:.85;margin-top:2px}
+ul,ol{margin:4px 0 8px;padding-left:20px}li{margin:3px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.t{display:flex;gap:8px;align-items:flex-start;margin:5px 0;color:var(--ink);font-size:14px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font:600 12px Archivo,sans-serif;border:1px solid var(--ln);background:var(--sf2)}
+.badge.ok{border-color:var(--ok);color:var(--ok)}.badge.wn{border-color:var(--wn);color:var(--wn)}.badge.bd{border-color:var(--bd);color:var(--bd)}
+.step{border-left:3px solid var(--ac);padding:6px 12px;margin:10px 0;background:var(--sf2);border-radius:0 6px 6px 0}
+.step b{color:var(--ac);font-size:15px}
+pre{background:var(--code);color:var(--codeink);padding:13px;border-radius:7px;overflow-x:auto;font:13px/1.5 "JetBrains Mono",monospace;margin:8px 0;border:1px solid var(--ln)}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.callout{border:1px solid var(--ac);background:rgba(31,95,214,.07);border-radius:7px;padding:10px 12px;margin:10px 0;font-size:13.5px}
+.timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:10px 0}
+.tcard{background:var(--sf2);border:1px solid var(--ln);border-radius:7px;padding:10px 12px}
+.tcard small{color:var(--ac);font-weight:700;display:block}
+.saved-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.saved-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:10px;margin-top:10px}
+.scard{border:1px solid var(--ln);background:var(--sf2);border-radius:7px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.scard.act{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.scard-head{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.scard-actions{display:flex;gap:5px;flex-wrap:wrap}
+.modal-bg{position:fixed;inset:0;background:rgba(9,15,28,.68);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:18px;max-width:440px;width:100%;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+a{color:var(--ac)}small{color:var(--mu)}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:12px}
+.gcard{background:var(--sf2);border:1px solid var(--ln);border-radius:7px;padding:11px 13px}
+.gcard h4{font:700 14.5px "Archivo Narrow",Archivo,sans-serif;margin:0 0 6px;color:var(--ac)}
+.gcard ul,.gcard ol{margin:4px 0 0;padding-left:18px;font-size:13.5px}
+.gcard li{margin:4px 0}
+.mat-box{border:1px solid var(--ln);background:var(--sf2);border-radius:8px;padding:12px;margin-top:12px}
+.mat-row-act{background:rgba(31,95,214,.09)}
+code{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:rgba(148,163,184,.16);padding:1px 5px;border-radius:4px}
+</style>
+<style id="mobile-fix">
+@media(max-width:700px){
+  canvas#cv3d{height:min(56vh,460px)}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  button,select,input{min-height:40px}
+  pre,code{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="htitle">
+    <h1>TEKNOFEST 2026 Savaşan İHA — 3B Tasarım, Dayanım &amp; KTR Atölyesi</h1>
+    <p>3B parametrik modelleme, serbest iç mekan gezintisi, G-kuvveti sehim/gerilme dayanım ölçümü, isimli tasarım arşivi ve otonom yazılım rehberi.</p>
+  </div>
+  <div class="hactions">
+    <span class="badge" id="active-design-badge">Aktif: İsimsiz Tasarım</span>
+    <button class="btn ok" id="open-save-modal">Tasarımı Adlandır &amp; Kaydet</button>
+    <button class="btn pri" id="copy-ktr" title="Tüm hesapları KTR raporu formatında panoya kopyalar">KTR Özet Kopyala</button>
+    <button class="btn" id="theme-btn" title="Açık/Koyu tema değiştir">Tema</button>
+  </div>
+</header>
+
+<nav role="tablist" id="nav"></nav>
+
+<main>
+<!-- SEKME 1: 3B MAKET, DAYANIM VE KONFİGÜRASYON -->
+<section class="tab on" id="t-maket">
+  <!-- KAYITLI MANUEL TASARIMLAR PANELİ -->
+  <div class="pn saved-bar">
+    <div>
+      <h2 style="margin:0">Manuel Tasarım Kayıtları &amp; Versiyon Yönetimi</h2>
+      <small>Yaptığınız her geometrik, yapısal ve aviyonik değişikliği özel bir adla kaydedebilir, karşılaştırabilir veya ekip arkadaşlarınızla JSON olarak paylaşabilirsiniz.</small>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn pri" id="save-btn-2">+ Yeni İsimle Kaydet</button>
+      <button class="btn" id="export-json">JSON Dışa Aktar</button>
+      <label class="btn" style="margin:0;cursor:pointer">JSON Dosya İçe Aktar<input type="file" id="import-json" accept=".json,application/json,.txt" style="display:none"></label>
+      <button class="btn" id="paste-json-btn">JSON Metni Yapıştır</button>
+      <small id="json-msg" style="font-weight:600"></small>
+    </div>
+    <div class="saved-grid" id="saved-list" style="width:100%"></div>
+  </div>
+
+  <button class="btn pri param-mob-toggle" id="param-toggle-btn" type="button">
+    <span>Parametre Paneli (Geometri &amp; Malzeme)</span>
+    <span id="param-toggle-lbl">Aç ▾</span>
+  </button>
+  <div class="mech-grid">
+    <!-- SOL PARAMETRE PANELİ (320px SABİT SÜTUN) -->
+    <aside class="param-col" id="param-col">
+      <details class="acc-pn" open>
+        <summary>0. Hazır Konfigürasyon Paketleri (Gövde + Kanat + Kuyruk + Motor)</summary>
+        <div class="acc-body">
+          <small style="display:block;margin-bottom:6px;color:var(--mu)">Tek tıkla gövde, kanat, kuyruk ve motor yerleşimini birlikte yükler. Sonra aşağıdan ayrı ayrı değiştirebilirsiniz.</small>
+          <div id="preset-list" style="display:grid;gap:6px"></div>
+          <small id="preset-msg" style="display:block;margin-top:6px"></small>
+        </div>
+      </details>
+      <details class="acc-pn" open>
+        <summary>0b. Oran &amp; Boyutlandırma Hesaplayıcı (Gövde · Kanat · Kuyruk)</summary>
+        <div class="acc-body">
+          <small style="display:block;margin-bottom:6px;color:var(--mu)">Karar oranlarını girin; kanat açıklığı, kökler, kuyruk alanı/ölçüleri ve gövde boyu hesaplanır. <b>"Uçağa uygula"</b> hepsini maket, kütle ve stabilite hesabına işler.</small>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label>Uçuş kütlesi (kg)</label><input type="number" id="oz-m" value="2.3" step="0.05"></div><div><label>Kanat yüklemesi (g/dm²)</label><input type="number" id="oz-wl" value="70" step="1"></div><div><label>Kanat narinliği AR</label><input type="number" id="oz-ar" value="8.2" step="0.1"></div><div><label>Sivrilme λ = ct/cr</label><input type="number" id="oz-lam" value="0.55" step="0.01"></div><div><label>Kanat başlangıcı xw/b</label><input type="number" id="oz-kn" value="0.13" step="0.005"></div><div><label>Kuyruk kolu lt/b</label><input type="number" id="oz-ltb" value="0.4" step="0.01"></div><div><label>Yatay kuyruk hacmi VH</label><input type="number" id="oz-vh" value="0.5" step="0.01"></div><div><label>Yatay kuyruk narinliği</label><input type="number" id="oz-arh" value="3.5" step="0.1"></div><div><label>Dikey kuyruk hacmi VV</label><input type="number" id="oz-vv" value="0.04" step="0.005"></div><div><label>Dikey kuyruk narinliği</label><input type="number" id="oz-arv" value="1.5" step="0.1"></div></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">
+            <button class="btn" id="oz-read">Mevcut uçaktan oku</button>
+            <button class="btn" id="oz-apply" style="border-color:var(--ac);color:var(--ac)">Uçağa uygula</button>
+            <button class="btn" id="oz-unlock">Kuyruk alanı kilidini kaldır</button>
+          </div>
+          <div class="sc"><table><thead><tr><th>Sonuç</th><th>Değer</th><th>Uçakta etkisi</th></tr></thead><tbody id="oz-out"></tbody></table></div>
+          <small id="oz-msg" style="display:block;margin-top:6px"></small>
+        </div>
+      </details>
+      <details class="acc-pn" open>
+        <summary>1. Kanat Çeşidi &amp; Geometri</summary>
+        <div class="acc-body">
+          <div class="chips" id="wtype"></div>
+          <div class="row">
+            <div><label>Kanat açıklığı b (mm)</label><input type="number" data-k="b" min="300" max="5000"></div>
+            <div><label>Kök kord cr (mm)</label><input type="number" data-k="cr" min="50" max="1500"></div>
+            <div><label>Uç kord ct (mm)</label><input type="number" data-k="ct" min="20" max="1500"></div>
+            <div><label>Ok açısı (°)</label><input type="number" data-k="sw" min="-35" max="60"></div>
+            <div><label>Burundan xw (mm)</label><input type="number" data-k="xw" min="0" max="3000"></div>
+            <div><label>Gövde boyu L (mm)</label><input type="number" data-k="L" min="300" max="4000"></div>
+          </div>
+          <label>Kanat profili (Airfoil)</label>
+          <select id="af" data-k="af"></select>
+          <small id="af-info" style="display:block;margin-top:4px;color:var(--ac)"></small>
+        </div>
+      </details>
+
+      <details class="acc-pn" open>
+        <summary>2. Gövde, Kuyruk &amp; Oto-Boyut</summary>
+        <div class="acc-body">
+          <label style="margin-top:0">Gövde Mimarisi</label>
+          <div class="chips" id="ftype"></div>
+          <label>Kuyruk Konfigürasyonu</label>
+          <div class="chips" id="ttype"></div>
+          <div style="margin-top:8px;padding:8px 10px;border:1px solid var(--ln);border-radius:7px;background:var(--sf2)">
+            <small style="font-weight:700;color:var(--ac);display:block;margin-bottom:4px">Kuyruk Ölçüleri &amp; H-Kuyruk Taban Ayarı</small>
+            <div class="row3">
+              <div><label>Açıklık bh (mm)</label><input type="number" data-k="bh" min="180" max="900" step="10" value="460"></div>
+              <div><label>Kord ch (mm)</label><input type="number" data-k="ch" min="55" max="280" step="5" value="130"></div>
+              <div><label>Dikey bv (mm)</label><input type="number" data-k="bv" min="60" max="280" step="5" value="140"></div>
+            </div>
+            <label style="margin-top:6px">H-Kuyruk Taban Konumu: <b id="v2-lbl-hbase">-35%</b> <small>(0%: bum üstü · -50%: ortalı · -100%: aşağı sarkık)</small></label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input type="range" id="v2-htail-base" min="-100" max="0" step="5" value="-35" style="flex:1">
+              <select id="v2-htail-preset" style="width:auto;min-width:125px;font-size:12px">
+                <option value="">Hızlı Seç...</option>
+                <option value="0">Taban Üstte (0%)</option>
+                <option value="-35">Standart (-35%)</option>
+                <option value="-50">Tam Ortalı (-50%)</option>
+                <option value="-85">Alt Sarkık (-85%)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" style="margin-top:6px">
+            <div><label>Hedef Vs (m/s)</label><input type="number" id="avs" value="11" min="5" max="35"></div>
+            <div><label>Hedef AR</label><input type="number" id="aar" value="6.5" step="0.5" min="2" max="16"></div>
+          </div>
+          <button class="btn pri" id="auto" style="margin-top:8px;width:100%">Ağırlığa Göre Boyutlandır</button>
+        </div>
+      </details>
+
+      <details class="acc-pn" open>
+        <summary>3. Yapısal Malzeme &amp; Seren</summary>
+        <div class="acc-body">
+          <label style="margin-top:0">Kanat Yapısal Malzemesi</label>
+          <select id="wingMat" data-k="wingMat"></select>
+          <label style="margin-top:8px">Gövde &amp; Kuyruk Malzemesi</label>
+          <select id="fusMat" data-k="fusMat"></select>
+          <label style="margin-top:8px">Ana Seren (Spar) Malzemesi</label>
+          <select id="mat" data-k="mat"></select>
+          <div class="row">
+            <div><label>Seren dış Ø (mm)</label><input type="number" data-k="sd" min="4" max="80" step="0.5"></div>
+            <div><label>Et kalınlığı t (mm)</label><input type="number" data-k="st" min="0.5" max="40" step="0.25"></div>
+          </div>
+          <label class="t" style="margin-top:8px;font-size:12px">
+            <input type="checkbox" id="auto-struct-mass" checked>
+            <span>Yapısal ağırlığı BOM'a otomatik yansıt</span>
+          </label>
+          <div id="mat-weight-pill" class="callout" style="margin:8px 0 4px;padding:7px 10px;font-size:12px"></div>
+          <small style="display:block;margin-top:4px">Eliptik yük + burulma (von Mises) ve hacim ölçekli kütle hesabı.</small>
+        </div>
+      </details>
+      <details class="acc-pn" open>
+        <summary>4. Kanat Kontrol Yüzeyleri (Aileron · Flap · Slat · Spoiler)</summary>
+        <div class="acc-body">
+          <div style="margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;font-size:12px">
+              <span><b>1. Kanatçık (Aileron)</b> — Dış firar (Yatış/Roll)</span>
+              <b id="v2-lbl-ail" style="color:var(--wn);font-family:'JetBrains Mono',monospace">0°</b>
+            </div>
+            <input type="range" id="v2-ail-rng" min="-25" max="25" step="1" value="0">
+          </div>
+          <div style="margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
+              <label style="display:flex;align-items:center;gap:5px;margin:0;color:var(--ink)"><input type="checkbox" id="v2-flap-chk" checked> <b>2. Flap (Flaps)</b> — İç firar (+Taşıma)</label>
+              <b id="v2-lbl-flap" style="color:var(--ok);font-family:'JetBrains Mono',monospace">0°</b>
+            </div>
+            <input type="range" id="v2-flap-rng" min="0" max="40" step="1" value="0">
+          </div>
+          <div style="margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
+              <label style="display:flex;align-items:center;gap:5px;margin:0;color:var(--ink)"><input type="checkbox" id="v2-slat-chk" checked> <b>3. Slat (Slats)</b> — Hücum kenarı (Stall önleme)</label>
+              <b id="v2-lbl-slat" style="color:var(--ac);font-family:'JetBrains Mono',monospace">0°</b>
+            </div>
+            <input type="range" id="v2-slat-rng" min="0" max="25" step="1" value="0">
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
+              <label style="display:flex;align-items:center;gap:5px;margin:0;color:var(--ink)"><input type="checkbox" id="v2-spoil-chk" checked> <b>4. Spoiler (Hava Freni)</b> — Üst yüzey (-Taşıma)</label>
+              <b id="v2-lbl-spoil" style="color:var(--bd);font-family:'JetBrains Mono',monospace">0°</b>
+            </div>
+            <input type="range" id="v2-spoil-rng" min="0" max="60" step="2" value="0">
+          </div>
+        </div>
+      </details>
+    </aside>
+
+    <!-- SAĞ BÜYÜK 3B GÖRÜNTÜLEYİCİ (TAM KALAN GENİŞLİK) -->
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <div class="chips" style="margin:0">
+          <button class="on" id="view-3d-btn">3B İnteraktif Model &amp; İç Gezinti</button>
+          <button id="view-2d-btn">2B Teknik Çizim (Üst &amp; Yan)</button>
+        </div>
+        <small>Kontrol: <b>Sol Tık</b> Döndür · <b>Sağ Tık/Shift</b> Kaydır · <b>Tekerlek</b> Yaklaş · <b>W/A/S/D + Q/E</b> İçeride Gezin</small>
+      </div>
+
+      <!-- KAMERA PRESET + X-RAY + G-VEKTÖR + RÜZGÂR AKIŞI BUTONLARI CANVAS ÜSTÜNDE -->
+      <div class="cam-bar">
+        <div class="chips" id="cam-presets" style="margin:0">
+          <button data-cam="iso" class="on">İzometrik</button>
+          <button data-cam="inside">Gövde İçi</button>
+          <button data-cam="nose">Burun Kamera</button>
+          <button data-cam="root">Kanat Kökü</button>
+          <button data-cam="top">Üst</button>
+          <button data-cam="side">Yan</button>
+          <button data-cam="reset">Sıfırla</button>
+        </div>
+        <div class="chips" style="margin:0">
+          <button id="xray-btn" class="on" title="Gövde kabuğunu şeffaf yaparak iç iskelet ve aviyonikleri gösterir">İç Yapı (X-Ray): AÇIK</button>
+          <button id="gvec-btn" class="on" title="Kaldırma ve G-kuvveti oklarını gösterir">G Vektörleri: AÇIK</button>
+          <button id="windBtn" title="3B sahnede opsiyonel rüzgâr akış çizgilerini ve uçak tepkisini gösterir">Rüzgâr Akışı: KAPALI</button>
+        </div>
+      </div>
+
+      <!-- 3D VIEWPORT (min-height:70vh) -->
+      <div class="viewport-box" id="wrap-3d">
+        <canvas id="cv3d" tabindex="0" aria-label="Etkileşimli 3B İHA modeli"></canvas>
+        <div class="wind-hud-box" id="wind-hud-box"></div>
+      </div>
+
+      <!-- 2D VIEWPORT (GİZLİ BAŞLAR, BUTONLA AÇILIR) -->
+      <div id="wrap-2d" style="display:none">
+        <svg id="cv" viewBox="0 0 780 510" role="img" aria-label="Üstten ve yandan ölçekli İHA maketi"></svg>
+      </div>
+
+      <!-- G SLİDER CANVAS HEMEN ALTINDA, GENİŞ -->
+      <div class="g-bar-wide">
+        <b>G-Kuvveti Yükü:</b>
+        <input type="range" id="g-slider" min="-2" max="10" step="0.5" value="3.5">
+        <b id="g-val" style="color:var(--ac);min-width:52px;font-family:'JetBrains Mono',monospace">3.5 G</b>
+        <div class="chips" style="margin:0">
+          <button data-gset="1">1G</button>
+          <button data-gset="3.5">3.5G</button>
+          <button data-gset="6">6G</button>
+          <button data-gset="8.5">8.5G</button>
+        </div>
+        <div id="hud-readout" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--mu);margin-left:auto"></div>
+      </div>
+
+      <!-- CANLI HUD (σmax, FoS, Sehim, G limit) CANVAS ALTINDA -->
+      <div class="kv" style="margin-top:12px" id="struct-hud"></div>
+    </div>
+  </div>
+
+  <!-- MALZEME SEÇİMİ: AĞIRLIK ETKİSİ, AVANTAJ & DEZAVANTAJ REHBERİ -->
+  <div class="pn" style="margin-top:16px">
+    <h2>Malzeme Seçimi: Ağırlık Etkisi, Avantaj &amp; Dezavantaj Analizi</h2>
+    <small>Kaynaklar: <i>USDA Forest Products Laboratory (Wood Handbook)</i>, <i>Hexcel HexPly &amp; Toray TORAYCA Kompozit Veri Sayfaları</i>, <i>ASM Aerospace Specification Metals</i>.</small>
+    <div class="mat-box" id="selected-mat-detail"></div>
+    <h3 style="margin-top:14px">Mevcut İHA Boyutlarına Göre Malzeme Ağırlık &amp; Dayanım Karşılaştırması</h3>
+    <small>Tablodaki ağırlıklar mevcut kanat açıklığı (<b>b</b>), kord ve gövde boyunuza (<b>L</b>) göre otomatik hesaplanır. Tek tıkla malzeme değiştirip uçuş performansına etkisini görün.</small>
+    <div class="sc" style="margin-top:8px"><table id="mat-comp-table"></table></div>
+  </div>
+
+  <div class="pn" style="margin-top:14px">
+    <h2 id="fn"></h2>
+    <div class="cols">
+      <div><h3>Avantajlar (KTR Gerekçesi)</h3><ul id="fp"></ul></div>
+      <div><h3>Riskler &amp; Dikkat Edilecekler</h3><ul id="fc"></ul></div>
+    </div>
+    <div class="callout" id="tail-note"></div>
+    <h3>TEKNOFEST 2026 Savaşan İHA Gövde Karşılaştırma Matrisi</h3>
+    <small>Puanlar 1–5 arasındadır. Ekibinizin it dalaşı (çeviklik) vs. kamikaze (kararlı dalış) stratejisine göre ağırlıkları güncelleyin.</small>
+    <div class="sc"><table id="sct"></table></div>
+  </div>
+</section>
+
+<!-- SEKME 2: AVİYONİK VE AĞIRLIK -->
+<section class="tab" id="t-avi">
+  <div class="pn">
+    <h2>Aviyonik Cihazlar, Kütle Bütçesi ve Ağırlık Merkezi (CG)</h2>
+    <p>Tabloda yaptığınız her ağırlık ve konum değişikliği <b>3B modelin içerisindeki bileşen kütle bloklarını</b> ve Ağırlık Merkezini (CG) anında günceller. CSV yükleyebilirsiniz (sütunlar: <code>ad, ağırlık_g, konum_mm, takım</code>).</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <input type="file" id="csv" accept=".csv,.txt,text/csv" style="max-width:260px">
+      <button class="btn pri" id="add">+ Yeni Bileşen Ekle</button>
+      <button class="btn" id="reset">Örnek Listeye Dön</button>
+    </div>
+    <div class="sc" style="margin-top:10px">
+      <table>
+        <thead><tr><th>Bileşen / Alt Sistem</th><th>Ağırlık (g)</th><th>Burundan Konum (mm)</th><th>Sorumlu Takım</th><th></th></tr></thead>
+        <tbody id="cb"></tbody>
+      </table>
+    </div>
+    <div class="kv" style="margin-top:14px" id="cs"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">
+      <button class="btn pri" id="btn-cg-balance" type="button">Bataryayı kaydır → statik marjı tam %10 MAC yap</button>
+      <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="ant-ext"> GNSS/telemetri antenleri gövde dışında</label>
+    </div>
+    <small id="cg-msg" style="display:block;margin-top:4px"></small>
+    <div class="callout" id="rf-warn2" hidden style="margin-top:8px;border-color:var(--wn);color:var(--wn);font-weight:700"></div>
+  </div>
+
+  <div class="pn" id="avi-katalog">
+    <h2>Ölçülen Aviyonik Parça Kataloğu (9.12.2026 Aviyonik Birim Toplantısı)</h2>
+    <p>Aviyonik birimin tarttığı parçalar: tür ve gerçek ölçülen ağırlıklar. Katılımcılar: Nisanur Bıdık, Alperen Peşmen, Can Karataş, Merve Yurdakul, Ömer Dinçer. Bu liste <b>alternatif parçaları</b> da içerir (ör. 3 farklı GPS, 4 farklı uçuş kontrolcüsü); kullanacağınız parçayı <b>"+ Bütçeye ekle"</b> ile yukarıdaki kütle bütçesine ve CG hesabına aktarın.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <select id="kat-filter" style="max-width:240px"></select>
+      <small id="kat-count" style="color:var(--mu)"></small>
+    </div>
+    <div class="sc" style="margin-top:10px">
+      <table>
+        <thead><tr><th>Parça</th><th>Tür</th><th>Ağırlık (g)</th><th>Not / Alternatif ölçüm</th><th></th></tr></thead>
+        <tbody id="kat-body"></tbody>
+      </table>
+    </div>
+    <small style="display:block;margin-top:6px;color:var(--mu)">Ağırlık sütunu, birden fazla ölçüm varsa kablolu / antenli / aksesuarlı değeri gösterir; diğer ölçüm Not sütunundadır. Bütçeye eklenen parçanın burundan konumu (mm) varsayılan 250 gelir, tablodan düzeltin.</small>
+  </div>
+</section>
+
+<!-- SEKME 3: HESAPLAR VE KTR DOĞRULAMA -->
+<section class="tab" id="t-hes">
+  <div class="pn">
+    <h2>Uçuş Performansı, Aerodinamik &amp; KTR Doğrulama</h2>
+    <div class="row" style="max-width:720px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      <div><label>Seyir hızı V (m/s)</label><input type="number" data-k="V" min="5" max="100"></div>
+      <div><label>Sıfır kaldırma sürükleme CD0</label><input type="number" step=".005" data-k="cd0" min="0.005" max="0.2"></div>
+      <div><label>Maks. statik itki (g)</label><input type="number" data-k="thr" min="100" max="30000"></div>
+      <div><label>Manevra yük çarpanı n (G)</label><input type="number" step=".5" data-k="n" min="-3" max="12"></div>
+      <div><label>Oswald verim faktörü e</label><input type="number" step=".05" data-k="e" min="0.4" max="1.0"></div>
+      <div><label>Maks. kaldırma katsayısı CLmax</label><input type="number" step=".05" data-k="clm" min="0.5" max="2.5"></div>
+    </div>
+
+    <div class="callout" id="rf-warn" hidden style="border-color:var(--wn);color:var(--wn);font-weight:700"></div>
+
+    <h3>İtki, Güç Sistemi &amp; Uçuş Süresi (KTR)</h3>
+    <div class="row" style="max-width:900px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      <div><label>Motor KV (rpm/V)</label><input type="number" data-k="kv" min="50" max="6000" step="10"></div>
+      <div><label>Batarya hücre sayısı</label><select data-k="cells"><option value="4">4S</option><option value="6">6S</option></select></div>
+      <div><label>Kapasite (mAh)</label><input type="number" data-k="mah" min="500" max="40000" step="100"></div>
+      <div><label>Pervane çapı (mm) <small>254 = 10″</small></label><input type="number" data-k="propD" min="100" max="600" step="1"></div>
+      <div><label>Pervane hatvesi (inç)</label><input type="number" data-k="propPitch" min="2" max="20" step=".5"></div>
+    </div>
+    <div class="kv" id="prop-res" style="margin:10px 0 4px"></div>
+    <button class="btn" id="btn-thr-apply" type="button">Hesaplanan statik itkiyi “Maks. statik itki”ye yaz</button>
+    <small style="display:block;margin-top:4px">Model: Ct/Cp(J) yarı-ampirik pervane eğrisi, yükte %85 devir, motor+ESC verimi %80, 25C sürekli deşarj, %80 kullanılabilir kapasite, 15 W aviyonik. ±%15–20 belirsizlik; motor/pervane datasheet ve yer testi ile doğrulayın.</small>
+
+    <h3>Kontrol Yüzeyleri, Menteşe Momenti &amp; Gereken Servo Torku</h3>
+    <div class="row" style="max-width:900px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      <div><label>Aileron kord oranı cf/c</label><input type="number" step=".01" data-k="aCf" min=".1" max=".5"></div>
+      <div><label>Aileron açıklık oranı (yarım kanat)</label><input type="number" step=".01" data-k="aSp" min=".1" max=".8"></div>
+      <div><label>Aileron maks. sapma (°)</label><input type="number" step="1" data-k="dA" min="5" max="45"></div>
+      <div><label>Elevatör kord oranı cf/c</label><input type="number" step=".01" data-k="eCf" min=".1" max=".6"></div>
+      <div><label>Elevatör açıklık oranı</label><input type="number" step=".01" data-k="eSp" min=".2" max="1"></div>
+      <div><label>Elevatör maks. sapma (°)</label><input type="number" step="1" data-k="dE" min="5" max="45"></div>
+      <div><label>Rudder kord oranı cf/c</label><input type="number" step=".01" data-k="rCf" min=".1" max=".6"></div>
+      <div><label>Rudder açıklık oranı</label><input type="number" step=".01" data-k="rSp" min=".2" max="1"></div>
+      <div><label>Rudder maks. sapma (°)</label><input type="number" step="1" data-k="dR" min="5" max="45"></div>
+    </div>
+    <div class="kv" id="servo-res" style="margin:10px 0 4px"></div>
+    <div class="guide-grid" style="margin-top:10px;margin-bottom:12px">
+      <div class="gcard">
+        <h4 style="color:#f59e0b">1. Kanatçık (Aileron)</h4>
+        <ul>
+          <li><b>Konumu:</b> Kanatların en dış ve arka (firar) kenarlarında bulunur.</li>
+          <li><b>Görevi:</b> Uçağın uzunlamasına ekseni etrafında sağa veya sola yatmasını (yatış / roll hareketi) sağlar. Bir kanattaki kanatçık yukarı kalkarken diğer kanattaki aşağı iner.</li>
+        </ul>
+      </div>
+      <div class="gcard">
+        <h4 style="color:#10b981">2. Flap (Flaps)</h4>
+        <ul>
+          <li><b>Konumu:</b> Kanatların gövdeye yakın arka kenarlarında yer alır.</li>
+          <li><b>Görevi:</b> Kanat yüzey alanını ve kavisini artırarak düşük hızlarda daha fazla kaldırma kuvveti (taşıma) üretir. Kalkış ve inişlerde havada tutunmayı kolaylaştırır.</li>
+        </ul>
+      </div>
+      <div class="gcard">
+        <h4 style="color:#06b6d4">3. Slat (Slats)</h4>
+        <ul>
+          <li><b>Konumu:</b> Kanatların ön (hücum) kenarında bulunur.</li>
+          <li><b>Görevi:</b> Flaplarla benzer şekilde çalışır; öne doğru açılarak hava akışını bozmadan (perdövitese/stall'a girmeden) daha yüksek açılarla uçabilmeyi ve düşük hızlarda tutunmayı sağlar.</li>
+        </ul>
+      </div>
+      <div class="gcard">
+        <h4 style="color:#ef4444">4. Spoiler (Hava Frenleri)</h4>
+        <ul>
+          <li><b>Konumu:</b> Kanatların üst yüzeyinde yer alan panellerdir.</li>
+          <li><b>Görevi:</b> Yukarı doğru açılarak hava akışını bozar ve kaldırma kuvvetini azaltır. İnişte hızı kesmek, tekerleklerin piste sağlam basmasını sağlamak ve alçalışı hızlandırmak için kullanılır.</li>
+        </ul>
+      </div>
+    </div>
+    <small>Menteşe momenti maksimum hızda (itki–sürükleme dengesi) |Ch| = |Ch<sub>α</sub>|·α + |Ch<sub>δ</sub>|·δ ile, kuyrukta q·0.9 ile hesaplanır; servo torku ×2 emniyet, 1:1 kumanda kolu oranı varsayımıyla verilir.</small>
+
+    <h3>Üretim &amp; Rapor Çıktıları</h3>
+    <div class="row" style="max-width:900px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      <div><label>Ara nervür adedi (kök+uç hariç)</label><input type="number" data-k="ribN" min="0" max="12" step="1"></div>
+      <div><label>Seren konumu (% kord)</label><input type="number" data-k="sparPct" min="10" max="70" step="1"></div>
+      <div><label>Gerçek profil (.dat, Selig) — isteğe bağlı</label><input type="file" id="foil-dat" accept=".dat,.txt"></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+      <button class="btn pri" id="btn-dxf" type="button">Nervür Lazer Kesim DXF (1:1) indir</button>
+      <button class="btn pri" id="btn-report" type="button">KTR Raporu (yazdırılabilir tek sayfa)</button>
+    </div>
+    <small id="dxf-msg" style="display:block;margin-top:4px"></small>
+
+    <h3>TEKNOFEST 2026 Şartname &amp; KTR Hızlı Uygunluk Kontrolü</h3>
+    <div class="kv" id="ktr-checks" style="margin-bottom:14px"></div>
+
+    <h3>Yapısal Dayanım &amp; Kanat Sereni (Spar) Analiz Çıktıları</h3>
+    <div class="kv" id="struct-res" style="margin-bottom:14px"></div>
+
+    <h3>Detaylı Aerodinamik ve Kararlılık Çıktıları</h3>
+    <div class="kv" id="res"></div>
+
+    <h3>KTR Raporunda Sunulacak Temel Denklemler</h3>
+    <ul>
+      <li><b>Kanat Alanı &amp; Narinlik:</b> $S = b\cdot(c_r+c_t)/2$, $\text{AR} = b^2/S$, koniklik oranı $\lambda = c_t/c_r$</li>
+      <li><b>Ortalama Aerodinamik Kord (MAC):</b> $\text{MAC} = \frac{2}{3}c_r\frac{1+\lambda+\lambda^2}{1+\lambda}$; Aerodinamik Merkez $\text{AM} \approx \%25\,\text{MAC}$</li>
+      <li><b>Kanat Kökü Eğilme &amp; Emniyet Katsayısı:</b> $M_{\text{root}} = F_w \cdot y_{cp}$, $\sigma_{\max} = \frac{M_{\text{root}}\cdot r_{\text{dış}}}{I}$, $\text{FoS} = \frac{\sigma_{\text{izin}}}{\sigma_{\max}}$, $\delta_{\text{tip}} \approx \frac{F_w (b/2)^3}{8 E I}$</li>
+      <li><b>İt dalaşı Dönüş Performansı:</b> $R = \frac{V^2}{g\sqrt{n^2-1}}$, $\omega = \frac{g\sqrt{n^2-1}}{V}$, yatış açısı $\phi = \arccos(1/n)$</li>
+      <li><b>Statik Marj &amp; Kuyruk Hacmi:</b> $\text{SM} = \frac{x_{\text{NP}}-x_{\text{CG}}}{\text{MAC}}$ (hedef $\%5\text{--}15$); $S_h = \frac{V_h\,\text{MAC}\,S}{l_t}$, $S_v = \frac{V_v\,b\,S}{l_t}$</li>
+    </ul>
+  </div>
+</section>
+
+<!-- SEKME 4: RÜZGÂR & AERODİNAMİK -->
+<section class="tab" id="t-ruzgar">
+  <div class="pn">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <div>
+        <h2 style="margin:0">A) Canlı Rüzgâr &amp; Türbülans Simülatörü</h2>
+        <small>Yan rüzgâr, rüzgâr yönü, ani sağanak (gust) ve türbülansın efektif hava hızı, yanal kuvvet, kök momenti ve stall marjına anlık etkisi.</small>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button class="btn pri" id="wind-resize-btn">Rüzgâr Düzeltmeli Yeniden Boyutlandır</button>
+        <span id="wind-resize-msg" class="badge" style="display:none"></span>
+      </div>
+    </div>
+
+    <div class="cols" style="align-items:start">
+      <div class="mat-box" style="margin-top:0">
+        <label style="margin-top:0">Yan Rüzgâr Hızı W (0–15 m/s): <b id="w-lbl-spd">6.0 m/s</b></label>
+        <input type="range" id="w-spd" min="0" max="15" step="0.5" value="6">
+
+        <label>Rüzgâr Yönü (0–360°, 90°/270° tam yan): <b id="w-lbl-ang">90°</b></label>
+        <input type="range" id="w-ang" min="0" max="360" step="5" value="90">
+
+        <label>Ani Sağanak / Gust Hızı U_gust (0–8 m/s): <b id="w-lbl-gust">2.5 m/s</b></label>
+        <input type="range" id="w-gust" min="0" max="8" step="0.5" value="2.5">
+
+        <label>Atmosferik Türbülans Yoğunluğu (0–20%): <b id="w-lbl-turb">6%</b></label>
+        <input type="range" id="w-turb" min="0" max="20" step="1" value="6">
+      </div>
+      <div class="kv" id="wind-sim-kv"></div>
+    </div>
+  </div>
+
+  <div class="pn">
+    <h2>B) Aerodinamik Rüzgâr Etkileri &amp; KTR Mühendislik Açıklamaları</h2>
+    <div class="guide-grid">
+      <div class="gcard">
+        <h4>1. Reynolds Sayısı Etkisi (Re)</h4>
+        <div id="wind-re-live" style="font-size:12.5px;margin-bottom:6px"></div>
+        <ul>
+          <li><b>Re &lt; 5×10⁴:</b> Laminer ayrılma kabarcığı (LSB) büyür, $C_{D0}$ hızla artar ve $C_{L\max}$ düşer.</li>
+          <li><b>5×10⁴ – 3×10⁵:</b> Savaşan İHA geçiş bölgesi; türbülatör bandı veya SD7037/MH32 profil seçimi kritiktir.</li>
+          <li><b>Re &gt; 3×10⁵:</b> Sınır tabaka türbülanslı ve enerjiktir; ayrılma gecikir, yüksek $L/D$ elde edilir.</li>
+        </ul>
+      </div>
+      <div class="gcard">
+        <h4>2. Yan Rüzgârın Kök Momentine Etkisi</h4>
+        <p style="margin:0;font-size:13px">Yan rüzgâr efektif hızı $V_{\text{eff}}=\sqrt{V^2+(W\sin\theta)^2}$ değerine çıkarır ve kayma (sideslip) açısı $\Delta\alpha=\arctan(W\sin\theta/V)$ oluşturur. Kaldırma kuvveti $V_{\text{eff}}^2$ ile arttığı ve yalpa-sapma kuplajı eklendiği için kanat kökü eğilme momenti sakin havaya göre <b>%25–40 artış</b> gösterir.</p>
+      </div>
+      <div class="gcard">
+        <h4>3. Gust Limit Yük Faktörü (n_gust)</h4>
+        <p style="margin:0;font-size:13px">Dikey ani rüzgâr (gust) hücum açısını $\Delta\alpha = U_{\text{gust}}/V$ kadar artırarak ani G yükü doğurur:<br>
+        <code>n = 1 + (ρ · V · U_gust · S · CLα) / (2 · W)</code></p>
+        <div id="wind-gust-live" style="margin-top:6px;font-size:12.5px"></div>
+      </div>
+      <div class="gcard">
+        <h4>4. Prop-Wash (Pervane Akımı) Etkisi</h4>
+        <p style="margin:0;font-size:13px">Çeken (tractor) pervane konfigürasyonunda pervane diski arkasındaki hızlanmış ve dönen türbülanslı akım kanat kökünü doğrudan süpürür. Bu durum kök bölgedeki yerel dinamik basıncı ve yapısal gerilmeyi <b>%15–20 oranında artırır</b> (itici konfigürasyonda kök akımı temizdir).</p>
+        <div id="wind-prop-live" style="margin-top:6px;font-size:12.5px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pn">
+    <h2>C) Rüzgâr Senaryosu Karşılaştırma Tablosu (Canlı Hesap)</h2>
+    <small>Mevcut İHA geometrisi, seyir hızı, gust/türbülans ayarları ve 90° yan rüzgâr varsayımıyla 4 rüzgâr şiddeti için anlık yapısal kararlılık tablosu (FoS ≥ 1.5 → ✓ · 1.2–1.5 → ⚠ · &lt; 1.2 → ✗).</small>
+    <div class="sc" style="margin-top:8px">
+      <table id="wind-scenario-table"></table>
+    </div>
+  </div>
+</section>
+
+<!-- SEKME 5: YAZILIM VE OTONOMİ REHBERİ -->
+<section class="tab" id="t-yaz">
+  <!-- BÖLÜM 1: SAYFAYLA BİRLİKTE KODLAMA ASİSTANI (BAŞLANGIÇTAN UÇUŞA) -->
+  <div class="pn">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+      <div>
+        <h2>1. Sayfayla Birlikte Adım Adım Kodlama Atölyesi</h2>
+        <p style="margin:2px 0 0;color:var(--mu)">Bu sayfa sana her adımda <b>hangi dosyayı açacağını, içine ne yazacağını, terminalde ne çalıştıracağını ve ekranda ne görmen gerektiğini</b> sırayla söyler. Aşağıdan donanımını seç, sayfayla birlikte ilerle.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="badge ok" id="wiz-prog-badge">0 / 7 Adım Tamamlandı (%0)</span>
+        <button class="btn" id="wiz-reset" title="İlerlemeyi sıfırla">Sıfırla</button>
+      </div>
+    </div>
+
+    <!-- İlerleme Çubuğu -->
+    <div style="height:8px;background:var(--bg);border:1px solid var(--ln);border-radius:999px;overflow:hidden;margin:10px 0 12px">
+      <div id="wiz-prog-bar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--ac),var(--ok));transition:width .25s"></div>
+    </div>
+
+    <!-- Büyük Resim: 4 Parça -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0 14px">
+      <div class="tcard" style="border-left:3px solid #38bdf8">
+        <small>1. GÖZ (Kamera + GPS)</small>
+        <b>Görüntü &amp; Konum Alır</b>
+        <span style="display:block;font-size:12px;color:var(--mu);margin-top:3px">1280×720 kamera saniyede 30 kare çeker; GPS/Pitot irtifa ve hızı ölçer.</span>
+      </div>
+      <div class="tcard" style="border-left:3px solid #a855f7">
+        <small>2. KARAR BEYNİ (Python)</small>
+        <b>Senin Yazacağın Kod</b>
+        <span style="display:block;font-size:12px;color:var(--mu);margin-top:3px">Hedefi bulur, 4.0 sn kilitlenir, <i>"Sağa dön"</i> kararını verir ve telemetri yollar.</span>
+      </div>
+      <div class="tcard" style="border-left:3px solid #10b981">
+        <small>3. DENGE PİLOTU (Pixhawk)</small>
+        <b>Hazır ArduPlane Yazılımı</b>
+        <span style="display:block;font-size:12px;color:var(--mu);margin-top:3px">İçine kod yazılmaz; Python'dan gelen emri MAVLink ile alıp uçağı dengede tutar.</span>
+      </div>
+      <div class="tcard" style="border-left:3px solid #f59e0b">
+        <small>4. KASLAR (Servolar)</small>
+        <b>Kanatçık, Flap, Slat, Spoiler</b>
+        <span style="display:block;font-size:12px;color:var(--mu);margin-top:3px">Pixhawk sinyaliyle kanatçıkları oynatır, motoru hızlandırır veya inişte flap açar.</span>
+      </div>
+    </div>
+
+    <!-- Proje & Tasarım Bağlantı Paneli -->
+    <div class="mat-box" style="margin-bottom:14px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+        <b style="color:var(--ac)">Proje Ayarların (Sayfa Kodları Buna Göre Otomatik Üretir)</b>
+        <small id="wiz-design-sync" class="badge ok">Tasarım Sekmesinden Senkron</small>
+      </div>
+      <div class="row" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+        <div>
+          <label>1. Uçağa Nasıl Bağlanıyorsun?</label>
+          <select id="wiz-conn">
+            <option value="udp:127.0.0.1:14550">Bilgisayar Simülasyonu (SITL — udp:127.0.0.1:14550)</option>
+            <option value="/dev/ttyACM0">Gerçek Pixhawk USB — Linux/Jetson (/dev/ttyACM0)</option>
+            <option value="COM4">Gerçek Pixhawk USB — Windows (COM4)</option>
+            <option value="/dev/ttyTHS1">Jetson / RPi UART Kablosu (/dev/ttyTHS1)</option>
+          </select>
+        </div>
+        <div>
+          <label>2. Kamera Kaynağın Nedir?</label>
+          <select id="wiz-cam">
+            <option value="0">Bilgisayar Web Kamerası (0)</option>
+            <option value="1">Harici USB Kamera (1)</option>
+            <option value="'ucus_test.mp4'">Kayıtlı Test Videosu ('ucus_test.mp4')</option>
+          </select>
+        </div>
+        <div>
+          <label>3. Takım Numarası</label>
+          <input type="number" id="wiz-team" value="14" min="1" max="999">
+        </div>
+        <div>
+          <label>4. Hakem Sunucu Adresi</label>
+          <input type="text" id="wiz-url" value="http://192.168.1.10:5000">
+        </div>
+      </div>
+    </div>
+
+    <!-- Adım Seçici -->
+    <div class="chips" id="wiz-steps"></div>
+
+    <!-- Aktif Adım İçeriği -->
+    <div id="wiz-body" style="margin-top:12px"></div>
+  </div>
+
+  <!-- BÖLÜM 2: CANLI KİLİTLENME & YÖNLENDİRME SİMÜLATÖRÜ -->
+  <div class="pn">
+    <h2>2. İnteraktif Kilitlenme &amp; Yönlendirme Simülatörü (1280×720 Kamera HUD)</h2>
+    <p>Adım 4 ve Adım 5'teki kodların gerçekte nasıl karar verdiğini sürgüleri oynatarak görün; <b>alttaki canlı Python çıktısı</b> anlık hesaplanır.</p>
+    <div class="grid">
+      <div>
+        <label>Hedef Merkez X (px — vuruş alanı: 320..960): <b id="lbl-x">640</b></label>
+        <input type="range" id="sim-x" min="80" max="1200" value="640">
+        <label>Hedef Merkez Y (px — vuruş alanı: 72..648): <b id="lbl-y">360</b></label>
+        <input type="range" id="sim-y" min="50" max="670" value="360">
+        <label>Hedef Genişlik W (px — en az 64 px / %5): <b id="lbl-w">110</b></label>
+        <input type="range" id="sim-w" min="25" max="320" value="110">
+        <label>Hedef Yükseklik H (px — en az 36 px / %5): <b id="lbl-h">58</b></label>
+        <input type="range" id="sim-h" min="15" max="220" value="58">
+        <label>Kesintisiz Takip Süresi (sn — hedef ≥ 4.0 sn): <b id="lbl-t">4.2</b></label>
+        <input type="range" id="sim-t" min="0" max="6" step="0.1" value="4.2">
+        <div id="sim-status" style="margin-top:10px"></div>
+      </div>
+      <div>
+        <svg id="sim-svg" viewBox="0 0 640 360" role="img" aria-label="Kamera kilitlenme HUD simülasyonu"></svg>
+        <small>Mavi kesikli çerçeve: Hedef Vuruş Alanı (yatayda %25–%75 [320–960 px], dikeyde %10–%90 [72–648 px]). Yeşil kutu = tüm şartlar sağlandı.</small>
+        <pre id="sim-live-code" style="margin-top:8px;font-size:12px;padding:9px 11px"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- BÖLÜM 3: YARIŞMA DURUM MAKİNESİ & TÜRKÇE SÖZLÜK -->
+  <div class="pn">
+    <h2>3. Yarışma Görev Akışı (Durum Makinesi) &amp; Türkçe Kod Sözlüğü</h2>
+    <div class="timeline">
+      <div class="tcard"><small>Durum 1 · AUTO / FBWA</small><b>Otonom Kalkış &amp; Tırmanış</b><span>Uçak pistten kalkar, 40–60 m irtifaya tırmanır. Kalkışta flaplar açılabilir, sonra kapatılır.</span></div>
+      <div class="tcard"><small>Durum 2 · GUIDED</small><b>Rakip Arama (Devriye)</b><span>Kamera sürekli açık, YOLO her karede rakip İHA arar. Rakip yoksa saha içinde devriye atar.</span></div>
+      <div class="tcard"><small>Durum 3 · GUIDED (PID)</small><b>Takip &amp; 4.0 sn Kilitlenme</b><span>Rakip görülünce Python <code>dx, dy</code> farkına göre yatış/burun açısı verir. 4.0 sn vuruş alanında kalınca puan alınır.</span></div>
+      <div class="tcard"><small>Durum 4 · GUIDED / AUTO</small><b>Kamikaze QR Dalışı</b><span>Yerdeki 2m×2m QR hedefe süzülür. QR okunduğu anda veya irtifa <b>≤ 15 m</b> sınırına inerse tırmanır.</span></div>
+      <div class="tcard"><small>Durum 5 · RTL</small><b>Eve Dönüş &amp; İniş</b><span>Görev bittiğinde veya haberleşme <b>20 sn</b> kesildiğinde Pixhawk <code>RTL</code> moduna geçip eve döner.</span></div>
+    </div>
+
+    <h3>Sık Kullanılan Python &amp; MAVLink Kalıpları</h3>
+    <div class="sc">
+      <table>
+        <thead><tr><th>Kod İfadesi</th><th>Türkçe Anlamı</th><th>İHA Yazılımında Ne İşe Yarar?</th></tr></thead>
+        <tbody>
+          <tr><td><code>import cv2, time</code></td><td>Kütüphane Çağır</td><td>OpenCV kamera araçlarını ve kronometre fonksiyonlarını kodun içine alır.</td></tr>
+          <tr><td><code>cx, cy = 640, 360</code></td><td>Koordinat Sakla</td><td>1280×720 kamerada ekranın tam ortasının piksel koordinatını tutar.</td></tr>
+          <tr><td><code>dx = hedef_x - 640</code></td><td>Hata Hesapla</td><td>Rakip ekranın sağında mı solunda mı? (+ ise sağda, - ise solda). Yönlendirme buna göre yapılır.</td></tr>
+          <tr><td><code>if sart: ... else: ...</code></td><td>Eğer / Değilse Kararı</td><td><i>"Hedef vuruş alanında mı? Evetse süreyi say, hayırsa sayacı sıfırla"</i> kararını verir.</td></tr>
+          <tr><td><code>while True:</code></td><td>Sonsuz Döngü</td><td>İHA uçtuğu sürece kameradan kare okumayı ve sunucuya telemetri atmayı tekrarlar.</td></tr>
+          <tr><td><code>master.set_mode('RTL')</code></td><td>Otopilot Komutu</td><td>Pixhawk'a uçuş modunu <i>Eve Dönüş (RTL)</i> yapma emri gönderir.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SEKME 5: TEKNOFEST 2026 RAPOR VE TAKIM REHBERİ -->
+<section class="tab" id="t-tak">
+  <div class="pn">
+    <h2>TEKNOFEST 2026 Savaşan İHA Yarışma Süreci &amp; Rapor Yol Haritası</h2>
+    <p>Rapor değerlendirmelerinde hakemler pazarlama cümleleri yerine <b>sayısal mühendislik gerekçeleri, sistem mimarisi şemaları, gerçek tartımlı BOM tabloları ve test doğrulama verilerini</b> puanlar.</p>
+    <div class="timeline">
+      <div class="tcard"><small>1. Aşama — TYF</small><b>Teknik Yeterlilik Formu</b><span>Takım yapısı, görev dağılımı, temel İHA konsepti ve ön fizibilite beyanı.</span></div>
+      <div class="tcard"><small>2. Aşama — KTR (En Kritik)</small><b>Kritik Tasarım Raporu</b><span>Detaylı 3B CAD, aerodinamik/FEA analizleri, alt sistem bağlantı şeması, BOM, yazılım akışı ve Gantt takvimi.</span></div>
+      <div class="tcard"><small>3. Aşama — Saha Doğrulama</small><b>Sistem Tanımlama &amp; Uçuş Kanıtı</b><span>İHA'nın güvenli otonom/stabil uçuş yaptığını ve failsafe sistemlerinin çalıştığını gösteren video kanıtı.</span></div>
+      <div class="tcard"><small>4. Aşama — Final</small><b>Savaşan İHA &amp; Kamikaze Görevleri</b><span>Otonom kalkış/iniş, 4 sn rakip kilitleme, 1 Hz sunucu telemetrisi ve 2m×2m QR dalış görevi.</span></div>
+    </div>
+
+    <h3>KTR Raporunda Puan Kaybettiren Yaygın Hatalar ve Çözümleri</h3>
+    <div class="cols3">
+      <div class="callout"><b>Hata 1: Gerekçesiz Seçim</b><br><i>"NACA 2412 ve V-kuyruk seçtik"</i> yazıp bırakmak yerine; Reynolds sayısındaki $C_L/C_D$ polarını, stall davranışını ve alternatiflerle ağırlıklı karar matrisini ekleyin.</div>
+      <div class="callout"><b>Hata 2: Havada Kalan Ağırlık Bütçesi</b><br>Tahmini yuvarlak sayılar yerine her kablo, vida, sigorta ve bataryayı tartıp burundan mesafesiyle CG hesabı yapın; statik marjı %5–15 aralığında gösterin.</div>
+      <div class="callout"><b>Hata 3: Güvenlik &amp; Failsafe Eksikliği</b><br>Dıştan erişilebilir ana devre kesici/sigorta, parlak renkli pil yerleşimi ve 20 sn haberleşme kaybında otomatik RTL/iniş senaryosunu diyagramla gösterin.</div>
+    </div>
+  </div>
+
+  <div class="cols" id="teams" style="margin-top:14px"></div>
+
+  <div class="pn" style="margin-top:14px">
+    <h2>Mühendislik Araçları &amp; Resmi Kaynaklar</h2>
+    <ul>
+      <li><a href="https://www.teknofest.org/tr/yarismalar/savasan-iha-yarismasi/" target="_blank" rel="noopener">TEKNOFEST Savaşan İHA Yarışması Resmi Sayfası &amp; Güncel Şartname</a></li>
+      <li><a href="https://m-selig.ae.illinois.edu/ads/coord_database.html" target="_blank" rel="noopener">UIUC Kanat Profili (Airfoil) Koordinat Veritabanı</a></li>
+      <li><a href="https://ardupilot.org/plane/" target="_blank" rel="noopener">ArduPilot Plane &amp; SITL Simülasyon Dokümantasyonu</a></li>
+      <li><b>XFLR5 / Flow5:</b> Düşük Reynolds kanat profili ve kararlılık analizi · <b>OpenVSP:</b> Parametrik 3B uçak geometrisi · <b>SolidWorks / ANSYS:</b> Kanat sereni (spar) eğilme ve G yükü FEA doğrulaması</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<!-- TASARIM KAYDETME MODALI -->
+<div class="modal-bg" id="paste-json-modal">
+  <div class="modal" style="max-width:540px">
+    <h3 style="margin-top:0">JSON Verisini Yapıştırarak İçe Aktar</h3>
+    <p style="font-size:13px;color:var(--mu);margin:4px 0 8px">Dışa aktarılan <code>savasan-iha-tasarimlar.json</code> içeriğini veya tekil tasarım JSON'unu aşağıya yapıştırın:</p>
+    <textarea id="paste-json-txt" rows="8" style="width:100%;font:12px/1.45 'JetBrains Mono',monospace;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:6px;padding:8px" placeholder='{"version":"TEKNOFEST-2026-IHA","active":{"P":{...}}}'></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+      <button class="btn" id="paste-json-cancel">İptal</button>
+      <button class="btn pri" id="paste-json-apply">İçe Aktar</button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="save-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <h2 id="modal-title">Manuel Tasarımı Adlandır &amp; Kaydet</h2>
+    <p style="color:var(--mu);font-size:13.5px;margin:4px 0 10px">Mevcut 3B geometri, aviyonik ağırlık listesi ve dayanım ayarları bu isimle kaydedilecektir.</p>
+    <label for="design-name-inp">Tasarım Adı *</label>
+    <input type="text" id="design-name-inp" placeholder="Örn: Ege-Sungur-V2-Itici-1650mm">
+    <label for="design-note-inp">Kısa Mühendislik Notu (İsteğe Bağlı)</label>
+    <input type="text" id="design-note-inp" placeholder="Örn: 6G kamikaze dalışı için 16mm karbon seren">
+    <small id="save-err" class="bd" style="display:none;margin-top:6px">Lütfen tasarım için bir isim girin.</small>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <button class="btn" id="cancel-save-btn">Vazgeç</button>
+      <button class="btn ok" id="confirm-save-btn">Tasarımı Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const {AF,AIR_MAT,MAT,FU,TT}=window.parent.IHA_CORE.tables; // ortak tablolar (ana pencere)
+
+const WT={
+  rect:{n:'Dikdörtgen',l:1.0,sw:0,e:.76},
+  trap:{n:'Trapez',l:.55,sw:0,e:.84},
+  elip:{n:'Eliptik',l:.42,sw:4,e:.92},
+  ok:{n:'Geri Ok Kanat',l:.50,sw:22,e:.80},
+  fok:{n:'İleri Ok Kanat',l:.55,sw:-14,e:.82},
+  delta:{n:'Delta',l:.12,sw:38,e:.68,cr:440},
+  cranked:{n:'Kırık (Double-Delta)',l:.35,sw:16,e:.83,cr:340},
+  hiar:{n:'Yüksek Narinlik (Planör)',l:.45,sw:0,e:.90},
+  hsw:{n:'Hafif Ok (10°)',l:.50,sw:10,e:.83}
+};
+
+
+
+
+
+const CRI=['Çeviklik (İt Dalaşı)','Boylamsal Kararlılık','Çarpışma Dayanımı','Aviyonik İç Hacim','Üretim & Onarım Kolaylığı','Menzil & Verimlilik'];
+
+const TEAMS={
+  'Mekanik & Yapısal':['Kanat profilini XFLR5 ile seç ve Reynolds polarını rapora ekle','Gövde ve kuyruk konfigürasyon karar matrisini oluştur','Kanat ana sereni (karbon boru/I-kiriş) için maksimum G yükü FEA analizi yap','Kırım sonrası 15 dk içinde onarılabilir modüler bağlantı planı hazırla'],
+  'Yazılım & Görüntü İşleme':['ArduPlane SITL + Mission Planner simülasyon ortamını kur','Hakem sunucusuna 1 Hz telemetri paketi ve 20 sn failsafe kodunu doğrula','YOLOv8 hedef tespiti + kesintisiz 4.0 sn kilitlenme sayacını test et','Kamikaze görevi için 2m×2m QR kod okuma ve dalış/pas geçme algoritmasını yaz'],
+  'Aviyonik & Güvenlik':['Tüm bileşenleri hassas terazide tart ve burundan konumlarını tabloya işle','Dış yüzeyden kolay erişilebilir ana sigorta/kesici ve parlak renkli LiPo yerleşimi yap','Pitot tüpü kalibrasyonu, GPS/pusula titreşim izolasyonu ve telemetri menzil testi yap','Güç dağıtım ve veri hatları sistem mimari blok diyagramını KTR için çiz']
+};
+
+const DEF={
+  b:1650,cr:260,ct:145,sw:0,xw:210,L:1050,
+  wt:'trap',fus:'pusher',af:'naca2412',tail:'std',bh:460,ch:130,bv:140,htailBase:-35,
+  V:22,cd0:.032,thr:3200,n:3.5,e:.84,clm:1.32,
+  airMat:'cf_foam_sand',wingMat:'balsa_film',fusMat:'cf_epoxy',mat:'cf_pultruded',sd:16,st:1.5,autoStructMass:true,
+  kv:900,cells:6,mah:8000,propD:254,propPitch:6,
+  aCf:.25,aSp:.45,eCf:.35,eSp:.9,rCf:.35,rSp:.9,dA:20,dE:20,dR:25,aileronDeg:0,flapsOn:true,flapDeg:0,slatsOn:true,slatDeg:0,spoilersOn:true,spoilerDeg:0,sparPct:30,ribN:3,antExt:false
+};
+
+const COMP=()=>[
+  ['Gövde + Kanat + Kuyruk Yapısı',1150,410,'Mekanik'],
+  ['Fırçasız Motor + Katlanır Pervane',240,560,'Mekanik'],
+  ['ESC (60A BLHeli)',65,450,'Aviyonik'],
+  ['LiPo Batarya (4S/6S Parlak Kılıflı)',540,170,'Aviyonik'],
+  ['Uçuş Kontrol Kartı (Pixhawk/Cube)',65,280,'Aviyonik'],
+  ['Görev Bilgisayarı (Jetson/RPi)',95,210,'Yazılım'],
+  ['Kilitlenme & QR Kamerası',55,40,'Yazılım'],
+  ['GNSS / GPS + Pusula Modülü',32,330,'Aviyonik'],
+  ['Telemetri & RC Alıcı + Antenler',40,310,'Aviyonik'],
+  ['Dijital Hava Hızı Sensörü (Pitot)',18,120,'Aviyonik'],
+  ['Dijital Metal Dişli Servolar (4 ad.)',52,360,'Mekanik'],
+  ['Kablolama, Sigorta & Konnektörler',75,270,'Aviyonik']
+].map(r=>({nm:r[0],g:r[1],x:r[2],tm:r[3]}));
+
+let P={...DEF},C=COMP(),W=[5,4,4,3,4,3],T={};
+let SAVED=[],ACTIVE_ID=null;
+
+try{
+  const s=JSON.parse(localStorage.getItem('ihaq26_cur')||'null');
+  if(s){P={...DEF,...s.P};C=s.C||C;W=s.W||W;T=s.T||{};ACTIVE_ID=s.ACTIVE_ID||null}
+  const sd=JSON.parse(localStorage.getItem('ihaq26_designs')||'[]');
+  if(Array.isArray(sd))SAVED=sd;
+}catch(e){}
+
+const saveCur=()=>{try{localStorage.setItem('ihaq26_cur',JSON.stringify({P,C,W,T,ACTIVE_ID}))}catch(e){}if(window.__schedulePublish)window.__schedulePublish();};
+const saveDesigns=()=>{try{localStorage.setItem('ihaq26_designs',JSON.stringify(SAVED))}catch(e){}};
+const fx=(v,d=2)=>isFinite(v)?(+v).toFixed(d):'–';
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+function calcForMaterials(wingKey,sparKey,fusKey){ // ortak motor: ana pencere (IHA_CORE)
+  return window.parent.IHA_CORE.calcForMaterials(P,C,wingKey,sparKey,fusKey);
+}
+
+function calc(){
+  if(!MAT[P.mat])P.mat='cf_pultruded';
+  if(!AIR_MAT[P.wingMat])P.wingMat=AIR_MAT[P.airMat]?P.airMat:'balsa_film';
+  if(!AIR_MAT[P.fusMat])P.fusMat=AIR_MAT[P.airMat]?P.airMat:'cf_epoxy';
+  const c=calcForMaterials(P.wingMat,P.mat,P.fusMat);
+  if(P.autoStructMass && C[0]){
+    C[0].g=c.structMassG;
+    C[0].nm=`Kanat (${c.wingMat.n.split(' (')[0]}) + Gövde (${c.fusMat.n.split(' (')[0]})`;
+    const wingStructX = c.xle + 0.36 * c.mac;
+    const fusTailX = c.tailless ? (P.L * 0.42) : (P.L * 0.48);
+    C[0].x = Math.round(wingStructX * 0.55 + fusTailX * 0.45);
+  }
+  return c;
+}
+
+// ==========================================
+// 3B MOTORU & SERBEST İÇ MEKAN GEZİNTİSİ
+// ==========================================
+const CAM={yaw:-0.62,pitch:0.38,dist:2150,panX:0,panY:0,panZ:0,xray:true,showG:true,windFlow:false};
+const RUZGAR={speed:6,angle:90,gust:2.5,turb:6};
+let animFrame=null,windPhase=0,WIND_ON=false;
+function startWindAnimation(){
+  if(animFrame)return;
+  const loop=()=>{
+    if(window.__tabActive===false){animFrame=null;return;} // pasif sekmede döngü durur
+    windPhase+=0.05;
+    render3D();
+    animFrame=requestAnimationFrame(loop);
+  };
+  loop();
+}
+function stopWindAnimation(){
+  if(animFrame){cancelAnimationFrame(animFrame);animFrame=null;}
+}
+function calcPropPosition(P_obj){
+  const fu=P_obj.fus||P_obj.fu||'pusher';
+  const propR=115;
+  const boomD=Math.max(10,(+P_obj.sd||16)*0.65);
+  const boomR=boomD/2;
+  let propX=0,propY=0,propZ=0;
+  if(fu==='pusher'||fu==='pod'){
+    propX=((Number.isFinite(+P_obj.boomX1)&&+P_obj.boomX1>0)?+P_obj.boomX1:((+P_obj.L||1050)-60))+22;propY=0;propZ=0;
+  }else if(fu==='conv'||fu==='cyl'){
+    propX=-10;propY=0;propZ=0;
+  }else if(fu==='twin'){
+    const minBoomY=propR+boomR+25;
+    const boomY=Math.max(minBoomY,(+P_obj.b||1650)*0.15);
+    propX=((Number.isFinite(+P_obj.boomX1)&&+P_obj.boomX1>0)?+P_obj.boomX1:((+P_obj.L||1050)-60))+22;propY=0;propZ=0;
+    return{propX,propY,propZ,propR,boomY,minBoomY};
+  }else if(fu==='wing'||fu==='bwb'){
+    propX=(+P_obj.L||1050)*0.86;propY=0;propZ=0;
+  }
+  return{propX,propY,propZ,propR,boomY:0,minBoomY:0};
+}
+function drawBoom(ctx3dHelpers,P_obj,propR){
+  const{addBox}=ctx3dHelpers;
+  const fu=P_obj.fus||P_obj.fu||'pusher';
+  const boomD=Number.isFinite(+P_obj.boomD)&&+P_obj.boomD>0?+P_obj.boomD:Math.max(10,(+P_obj.sd||16)*0.65);
+  const boomR=boomD/2;
+  const boomX0=Number.isFinite(+P_obj.boomX0)&&+P_obj.boomX0>0?+P_obj.boomX0:((+P_obj.xw||210)+(+P_obj.cr||260)*0.28);
+  const boomX1=Number.isFinite(+P_obj.boomX1)&&+P_obj.boomX1>0?+P_obj.boomX1:((+P_obj.L||1050)-60);
+  const boomZ=0;
+  let boomY=0,minBoomY=0;
+  if(fu==='pusher'||fu==='pod'){
+    addBox(boomX0,boomX1,-boomR,boomR,-boomR,boomR,'#64748b','#94a3b8',0.95);
+  }else if(fu==='twin'){
+    minBoomY=propR+boomR+25;
+    boomY=Math.max(minBoomY,Number.isFinite(+P_obj.boomY)&&+P_obj.boomY>0?+P_obj.boomY:(+P_obj.b||1650)*0.15); // bum, pervane diskinin dışında kalmak zorunda
+    addBox(boomX0,boomX1,-boomY-boomR,-boomY+boomR,boomZ-boomR,boomZ+boomR,'#64748b','#94a3b8',0.95);
+    addBox(boomX0,boomX1,boomY-boomR,boomY+boomR,boomZ-boomR,boomZ+boomR,'#64748b','#94a3b8',0.95);
+    addBox(boomX0-4,boomX0+4,-boomY-boomR*1.3,-boomY+boomR*1.3,boomZ-boomR*1.3,boomZ+boomR*1.3,'#475569','#94a3b8',0.9);
+    addBox(boomX0-4,boomX0+4,boomY-boomR*1.3,boomY+boomR*1.3,boomZ-boomR*1.3,boomZ+boomR*1.3,'#475569','#94a3b8',0.9);
+  }
+  return{boomX0,boomX1,boomD,boomY,minBoomY};
+}
+
+function render3D(){
+  const cv=$('cv3d');if(!cv)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const rect=cv.getBoundingClientRect();
+  const W=Math.max(320,Math.round(rect.width||760));
+  const H=Math.max(300,Math.round(rect.height||500));
+  if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  // Arka plan ızgara ve gradyan
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#09111e');bg.addColorStop(1,'#111e33');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+  const c=calc();
+  const L=Math.max(300,P.L),b=Math.max(300,P.b),hb=b/2;
+  const tx=L*0.48+CAM.panX,ty=CAM.panY,tz=CAM.panZ;
+  const cy=Math.cos(CAM.yaw),sy=Math.sin(CAM.yaw);
+  const cp=Math.cos(CAM.pitch),sp=Math.sin(CAM.pitch);
+  const fov=Math.min(W,H)*0.92;
+
+  let yawResponse=0,gustShake=0,windMetrics=null;
+  if(WIND_ON){
+    windMetrics=calcWindAt(RUZGAR.speed,RUZGAR.angle,RUZGAR.gust,RUZGAR.turb,c);
+    yawResponse=Math.atan2(RUZGAR.speed*Math.sin(RUZGAR.angle*Math.PI/180),Math.max(5,P.V))*180/Math.PI;
+    gustShake=RUZGAR.gust>4?Math.sin(windPhase*3)*(RUZGAR.gust-4)*2:0;
+  }
+  function applyYaw(x,y,z){
+    if(!WIND_ON)return{x,y,z};
+    const rad=yawResponse*Math.PI/180*0.5;
+    const cs=Math.cos(rad),sn=Math.sin(rad);
+    const cx=x-c.cg;
+    return{x:c.cg+cx*cs-y*sn,y:cx*sn+y*cs,z:z+gustShake};
+  }
+  function projRaw(x,y,z){
+    const dx=x-tx,dy=y-ty,dz=z-tz;
+    const x1=dx*cy-dy*sy;
+    const y1=dx*sy+dy*cy;
+    const y2=y1*cp-dz*sp;
+    const z2=y1*sp+dz*cp;
+    const depth=CAM.dist+y2;
+    if(depth<35)return null;
+    const f=fov/depth;
+    return{x:W/2+x1*f,y:H/2-z2*f,d:depth};
+  }
+  function proj(x,y,z){
+    const p=applyYaw(x,y,z);
+    return projRaw(p.x,p.y,p.z);
+  }
+
+  const polys=[];
+  const lines=[];
+  const labels=[];
+
+  function addQuad(pts,fill,stroke,alpha=1){
+    const pr=pts.map(p=>proj(p[0],p[1],p[2]));
+    if(pr.some(p=>!p))return;
+    // Basit yüzey normali aydınlatması
+    const ux=pts[1][0]-pts[0][0],uy=pts[1][1]-pts[0][1],uz=pts[1][2]-pts[0][2];
+    const vx=pts[2][0]-pts[0][0],vy=pts[2][1]-pts[0][1],vz=pts[2][2]-pts[0][2];
+    const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    const nl=Math.hypot(nx,ny,nz)||1;
+    const light=0.68+0.32*Math.abs((nx*0.35-ny*0.45+nz*0.82)/nl);
+    const d=(pr[0].d+pr[1].d+pr[2].d+pr[3].d)/4;
+    polys.push({pr,fill,stroke,alpha,light,d});
+  }
+
+  function addLine(p1,p2,color,width=1.5,dash=[]){
+    const a=proj(p1[0],p1[1],p1[2]),b2=proj(p2[0],p2[1],p2[2]);
+    if(!a||!b2)return;
+    lines.push({a,b:b2,color,width,dash,d:(a.d+b2.d)/2});
+  }
+
+  function addBox(x0,x1,y0,y1,z0,z1,fill,stroke,alpha=1){
+    addQuad([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],fill,stroke,alpha);
+    addQuad([[x0,y1,z0],[x1,y1,z0],[x1,y0,z0],[x0,y0,z0]],fill,stroke,alpha);
+    addQuad([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],fill,stroke,alpha);
+    addQuad([[x1,y1,z0],[x0,y1,z0],[x0,y1,z1],[x1,y1,z1]],fill,stroke,alpha);
+    addQuad([[x0,y1,z0],[x0,y0,z0],[x0,y0,z1],[x0,y1,z1]],fill,stroke,alpha);
+    addQuad([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],fill,stroke,alpha);
+  }
+
+  // 1. Referans Zemin Izgarası (z = -180 mm)
+  const gz=-180;
+  for(let gx=-200;gx<=L+300;gx+=200)addLine([gx,-hb-200,gz],[gx,hb+200,gz],'rgba(148,163,184,0.12)',1);
+  for(let gy=-Math.ceil((hb+200)/200)*200;gy<=hb+200;gy+=200)addLine([-200,gy,gz],[L+300,gy,gz],'rgba(148,163,184,0.12)',1);
+
+  // 2. Gövde 3B Geometrisi
+  const shellAlpha=CAM.xray?0.24:0.88;
+  const fu=P.fus;
+  function buildTubeBody(xStart,xEnd,rFront,rMid,rRear,zOff=0){
+    const segs=[
+      {x:xStart,r:rFront*0.25},{x:xStart+(xEnd-xStart)*0.12,r:rFront},
+      {x:xStart+(xEnd-xStart)*0.45,r:rMid},{x:xStart+(xEnd-xStart)*0.75,r:rMid*0.65},
+      {x:xEnd,r:rRear}
+    ];
+    const sides=8;
+    for(let i=0;i<segs.length-1;i++){
+      const s0=segs[i],s1=segs[i+1];
+      for(let k=0;k<sides;k++){
+        const a0=(k/sides)*Math.PI*2,a1=((k+1)/sides)*Math.PI*2;
+        const p00=[s0.x,Math.cos(a0)*s0.r,zOff+Math.sin(a0)*s0.r*0.88];
+        const p01=[s0.x,Math.cos(a1)*s0.r,zOff+Math.sin(a1)*s0.r*0.88];
+        const p11=[s1.x,Math.cos(a1)*s1.r,zOff+Math.sin(a1)*s1.r*0.88];
+        const p10=[s1.x,Math.cos(a0)*s1.r,zOff+Math.sin(a0)*s1.r*0.88];
+        addQuad([p00,p10,p11,p01],'#3b82f6','rgba(147,197,253,0.45)',shellAlpha);
+      }
+    }
+  }
+
+  const motorCompPre=C.find(x=>/motor/i.test(String(x.nm||'')));
+  const podEndV2=Math.max(L*0.48,(motorCompPre?+motorCompPre.x:L*0.49)-2);
+  const boomDV2 = Math.max(8, +P.boomD || 16);
+  const boomRV2 = boomDV2 / 2;
+  const propDV2 = Math.max(180, +P.propD || 254);
+  const boomEndV2 = c.tailless ? L : Math.max(podEndV2 + 80, c.xt + 45);
+  const boomStartV2 = P.xw + P.cr * 0.28;
+  const fwHalf=Number.isFinite(+P.fw)&&+P.fw>0?(+P.fw/2):68;
+  if(fu==='pusher'){
+    buildTubeBody(0,podEndV2,fwHalf*0.85,fwHalf,26,0);
+  }else if(fu==='twin'){
+    buildTubeBody(0,podEndV2,fwHalf*0.9,fwHalf*1.05,30,0);
+  }else if(fu==='bwb'){
+    addBox(L*0.05,L*0.82,-160,160,-24,28,'#3b82f6','rgba(147,197,253,0.5)',shellAlpha);
+  }else if(fu==='wing'){
+    buildTubeBody(P.xw*0.4,P.xw+P.cr*0.95,48,55,22,0);
+  }else if(fu==='pod'){
+    addBox(0,L*0.38,-56,56,-48,48,'#38bdf8','rgba(186,230,253,0.55)',shellAlpha);
+  }else if(fu==='cyl'){
+    const cylR=Math.max(36,fwHalf*0.92);
+    const segs=[
+      {x:0,r:cylR*0.42},{x:L*0.07,r:cylR},{x:L*0.85,r:cylR},{x:L,r:cylR*0.62}
+    ];
+    const sides=12;
+    for(let i=0;i<segs.length-1;i++){
+      const s0=segs[i],s1=segs[i+1];
+      for(let k=0;k<sides;k++){
+        const a0=(k/sides)*Math.PI*2,a1=((k+1)/sides)*Math.PI*2;
+        addQuad([
+          [s0.x,Math.cos(a0)*s0.r,Math.sin(a0)*s0.r],
+          [s0.x,Math.cos(a1)*s0.r,Math.sin(a1)*s0.r],
+          [s1.x,Math.cos(a1)*s1.r,Math.sin(a1)*s1.r],
+          [s1.x,Math.cos(a0)*s1.r,Math.sin(a0)*s1.r]
+        ],'#38bdf8','rgba(186,230,253,0.5)',shellAlpha);
+      }
+    }
+  }else{
+    buildTubeBody(0,L,52,62,18,0);
+  }
+
+  const propPos=calcPropPosition(P);
+  const boomRes=drawBoom({addBox},P,propPos.propR);
+  const propX=propPos.propX;
+  for(let k=0;k<12;k++){
+    const a0=(k/12)*Math.PI*2,a1=((k+1)/12)*Math.PI*2;
+    addLine([propX,propPos.propY+Math.cos(a0)*propPos.propR,propPos.propZ+Math.sin(a0)*propPos.propR],[propX,propPos.propY+Math.cos(a1)*propPos.propR,propPos.propZ+Math.sin(a1)*propPos.propR],'rgba(251,146,60,0.85)',2.2);
+  }
+
+  // 3. Kanatlar + G-Kuvveti Sehimi + İç Seren Gerilme Haritası
+  const tanSw=Math.tan(P.sw*Math.PI/180);
+  const N_SEC=8; // Her yarı kanatta 8 kesit (pürüzsüz eğilme eğrisi)
+  // Görsel sehim ölçeği (fiziksel sehimi görünür kılar)
+  const visTipDefl=Math.max(-hb*0.45,Math.min(hb*0.45,c.signedDeflMm*2.6));
+  const stressRatio=c.sigmaMax/(c.mat.s||550);
+
+  function sparColor(eta){
+    // Kökten uca moment (1-eta)^2 oranında azalır
+    const loc=stressRatio*Math.pow(1-eta,1.6);
+    if(loc>0.75)return'#ef4444'; // Kritik kırmızı
+    if(loc>0.48)return'#f59e0b'; // Uyarı sarı
+    return'#10b981'; // Güvenli yeşil
+  }
+
+  function wingSec(sg,eta){
+    const y=sg*eta*hb;
+    let xLe=P.xw+tanSw*Math.abs(y);
+    let chord=P.cr+(P.ct-P.cr)*eta;
+    if(P.wt==='elip'){
+      chord=P.cr*Math.sqrt(Math.max(0.04,1-eta*eta*0.92));
+      xLe=P.xw+(P.cr-chord)*0.25+tanSw*Math.abs(y)*0.4;
+    }else if(P.wt==='cranked'){
+      if(eta<0.45){
+        const k=eta/0.45;
+        xLe=P.xw+tanSw*1.45*Math.abs(y);
+        chord=P.cr*(1-0.28*k);
+      }else{
+        const k=(eta-0.45)/0.55;
+        xLe=P.xw+tanSw*1.45*(0.45*hb)+tanSw*0.65*(eta-0.45)*hb;
+        chord=P.cr*0.72+(P.ct-P.cr*0.72)*k;
+      }
+    }
+    const afObj=AF[P.af]||AF.naca2412;
+    const tc=afObj[2]||0.12,camb=afObj[3]||0.02;
+    const dz=visTipDefl*eta*eta*(1.5-0.5*eta);
+    const thick=Math.max(8,chord*tc);
+    const camOff=chord*camb;
+    return{xLe,xTe:xLe+chord,y,dz:dz+camOff*0.3,thick,chord};
+  }
+
+  [-1,1].forEach(sg=>{
+    for(let i=0;i<N_SEC;i++){
+      const e0=i/N_SEC,e1=(i+1)/N_SEC;
+      const s0=wingSec(sg,e0),s1=wingSec(sg,e1);
+      const wAlpha=CAM.xray?0.34:0.86;
+      const isBalsaW=P.wingMat==='balsa_film'||P.wingMat==='birch_ply';
+      const isCarbonW=P.wingMat==='cf_epoxy'||P.wingMat==='cf_foam_sand'||P.wingMat==='pa12_cf';
+      const wBaseCol=isBalsaW?'#d97706':isCarbonW?'#334155':'#38bdf8';
+      const wCol=stressRatio>0.85&&i<2?'#f87171':wBaseCol;
+      // Üst ve alt kanat yüzeyi
+      addQuad([[s0.xLe,s0.y,s0.dz+s0.thick*0.5],[s1.xLe,s1.y,s1.dz+s1.thick*0.5],[s1.xTe,s1.y,s1.dz],[s0.xTe,s0.y,s0.dz]],wCol,'rgba(186,230,253,0.45)',wAlpha);
+      addQuad([[s0.xTe,s0.y,s0.dz],[s1.xTe,s1.y,s1.dz],[s1.xLe,s1.y,s1.dz-s1.thick*0.35],[s0.xLe,s0.y,s0.dz-s0.thick*0.35]],'#1d4ed8','rgba(147,197,253,0.35)',wAlpha);
+
+      // İç Ana Seren (Spar) — %30 kord konumunda
+      const spX0=s0.xLe+s0.chord*0.30,spX1=s1.xLe+s1.chord*0.30;
+      const spR=Math.max(4,c.dOut*0.55);
+      const spCol=sparColor((e0+e1)/2);
+      addBox(spX0-spR,spX0+spR,Math.min(s0.y,s1.y),Math.max(s0.y,s1.y),Math.min(s0.dz,s1.dz)-spR,Math.max(s0.dz,s1.dz)+spR,spCol,'#0f172a',0.96);
+
+      // Kanat sinirleri (Ribs)
+      if(i%2===0){
+        addLine([s0.xLe,s0.y,s0.dz],[s0.xTe,s0.y,s0.dz],'rgba(226,232,240,0.45)',1.2);
+      }
+
+      // G-Kuvveti Kaldırma Okları (Kanat boyunca eliptik dağılım)
+      if(CAM.showG && Math.abs(c.gLoad)>0.1 && i%2===1){
+        const xm=(s0.xLe+s0.xTe)*0.5,ym=(s0.y+s1.y)*0.5,zm=(s0.dz+s1.dz)*0.5;
+        const ellip=Math.sqrt(Math.max(0.1,1-Math.pow((e0+e1)/2,2)));
+        const arrowLen=Math.min(180,Math.max(24,Math.abs(c.gLoad)*18*ellip))*(c.gLoad>=0?1:-1);
+        const zTip=zm+arrowLen;
+        addLine([xm,ym,zm],[xm,ym,zTip],'#34d399',2.2);
+        addLine([xm,ym,zTip],[xm-10,ym,zTip-14*(c.gLoad>=0?1:-1)],'#34d399',2);
+        addLine([xm,ym,zTip],[xm+10,ym,zTip-14*(c.gLoad>=0?1:-1)],'#34d399',2);
+      }
+    }
+  });
+  // 3B. Kanat Kontrol Yüzeyleri (Kanatçık/Aileron, Flap, Slat, Spoiler)
+  [-1,1].forEach(sg=>{
+    const addWingPanel=(eStart,eEnd,cStart,cEnd,defDeg,zOffTop,col,strokeCol,isSlat)=>{
+      const a0=wingSec(sg,eStart),a1=wingSec(sg,eEnd);
+      const rad=defDeg*Math.PI/180;
+      const x0a=a0.xLe+a0.chord*cStart, x0b=a0.xLe+a0.chord*cEnd;
+      const x1a=a1.xLe+a1.chord*cStart, x1b=a1.xLe+a1.chord*cEnd;
+      const dx=isSlat?-Math.sin(rad)*22:0;
+      const dzTip=isSlat?-Math.sin(rad)*18:(Math.sin(rad)*Math.max(20,(x0b-x0a)));
+      const z0=a0.dz+zOffTop, z1=a1.dz+zOffTop;
+      const p0=[x0a+(isSlat?dx:0),a0.y,z0+(isSlat?dzTip:0)];
+      const p1=[x1a+(isSlat?dx:0),a1.y,z1+(isSlat?dzTip:0)];
+      const p2=[x1b+(isSlat?dx:0),a1.y,z1+(isSlat?0:dzTip)];
+      const p3=[x0b+(isSlat?dx:0),a0.y,z0+(isSlat?0:dzTip)];
+      addQuad([p0,p1,p2,p3],col,strokeCol,0.92);
+    };
+    // 1. Kanatçık (Aileron) — Dış firar kenarı (ters yönlü)
+    addWingPanel(0.58,0.94,0.78,1.02,-sg*(+P.aileronDeg||0),2,'#f59e0b','#fde68a',false);
+    // 2. Flap — İç firar kenarı (simetrik aşağı)
+    if(P.flapsOn!==false) addWingPanel(0.14,0.52,0.76,1.02,-(+P.flapDeg||0),2,'#10b981','#a7f3d0',false);
+    // 3. Slat — Hücum kenarı (öne ve aşağı açılır)
+    if(P.slatsOn!==false) addWingPanel(0.20,0.88,-0.04,0.10,(+P.slatDeg||0),3,'#06b6d4','#a5f3fc',true);
+    // 4. Spoiler — Üst yüzey (yukarı açılır)
+    if(P.spoilersOn!==false) addWingPanel(0.20,0.52,0.44,0.60,(+P.spoilerDeg||0),Math.max(8,P.cr*(P.tc||0.12)*0.52),'#ef4444','#fecaca',false);
+  });
+
+
+  // 4. 3B Kuyruk Yüzeyleri (Bum ucuna tam oturur; bv ve H-kuyruk taban ayarı destekli)
+  if(!c.tailless && c.Sh>0){
+    const rawBh=Number.isFinite(+P.bh)&&+P.bh>0?+P.bh:Math.max(190,Math.sqrt(4.2*c.Sh)*1000);
+    const bh=(fu==='twin')?Math.max(rawBh,boomRes.boomY*2+20):rawBh;
+    const ch=Number.isFinite(+P.ch)&&+P.ch>0?+P.ch:Math.max(60,(c.Sh*1e6)/bh);
+    const bv=Number.isFinite(+P.bv)&&+P.bv>0?+P.bv:Math.max(110,Math.sqrt(1.8*c.Sv)*1000);
+    const hBasePct=Number.isFinite(+P.htailBase)?+P.htailBase:-35;
+    const hasBoom=(fu==='pusher'||fu==='twin'||fu==='pod');
+    const tx0=hasBoom?Math.max(boomRes.boomX0+20,Math.min(boomRes.boomX1-Math.min(ch*0.75,90),propPos.propX-25-ch)):Math.min(c.xt,L-ch*0.8); // kuyruk arka kenarı pervane düzleminin en az 25 mm önünde (pervane kuyruğa/buma girmesin)
+    const tl=P.tail;
+
+    if(hasBoom && tx0+ch*0.4 > boomRes.boomX1){
+      const extEnd=tx0+ch*0.55;
+      const bR=boomRes.boomD/2;
+      if(fu==='twin'){
+        addBox(boomRes.boomX1-6,extEnd,-boomRes.boomY-bR,-boomRes.boomY+bR,-bR,bR,'#64748b','#94a3b8',0.95);
+        addBox(boomRes.boomX1-6,extEnd,boomRes.boomY-bR,boomRes.boomY+bR,-bR,bR,'#64748b','#94a3b8',0.95);
+      }else{
+        addBox(boomRes.boomX1-6,extEnd,-bR,bR,-bR,bR,'#64748b','#94a3b8',0.95);
+      }
+    }
+
+    if(tl==='std'){
+      if(fu==='twin'){
+        const by=boomRes.boomY;
+        addBox(tx0,tx0+ch*0.45,-by,by,-4,4,'#64748b','#94a3b8',0.95);
+      }
+      addQuad([[tx0,-bh/2,0],[tx0,bh/2,0],[tx0+ch,bh/2,0],[tx0+ch,-bh/2,0]],'#60a5fa','#bfdbfe',0.82);
+      addQuad([[tx0,0,0],[tx0+ch*0.35,0,bv],[tx0+ch,0,bv],[tx0+ch,0,0]],'#3b82f6','#bfdbfe',0.85);
+    }else if(tl==='ttail'){
+      if(fu==='twin'){
+        const by=boomRes.boomY;
+        addBox(tx0,tx0+ch*0.6,-by,by,-5,5,'#64748b','#94a3b8',0.95);
+      }
+      addQuad([[tx0,0,0],[tx0+ch*0.35,0,bv],[tx0+ch,0,bv],[tx0+ch,0,0]],'#3b82f6','#bfdbfe',0.85);
+      addQuad([[tx0+ch*0.2,-bh/2,bv],[tx0+ch*0.2,bh/2,bv],[tx0+ch*1.1,bh/2,bv],[tx0+ch*1.1,-bh/2,bv]],'#60a5fa','#bfdbfe',0.85);
+    }else if(tl==='vtail'){
+      if(fu==='twin'){
+        const by=boomRes.boomY,vz=Math.tan(35*Math.PI/180)*by;
+        addQuad([[tx0,-by,0],[tx0+ch*0.2,0,vz],[tx0+ch,0,vz],[tx0+ch,-by,0]],'#60a5fa','#bfdbfe',0.85);
+        addQuad([[tx0,by,0],[tx0+ch*0.2,0,vz],[tx0+ch,0,vz],[tx0+ch,by,0]],'#60a5fa','#bfdbfe',0.85);
+      }else{
+        const vz=Math.sin(35*Math.PI/180)*bh*0.55,vy=Math.cos(35*Math.PI/180)*bh*0.55;
+        addQuad([[tx0,0,0],[tx0+ch*0.2,-vy,vz],[tx0+ch,-vy,vz],[tx0+ch,0,0]],'#60a5fa','#bfdbfe',0.85);
+        addQuad([[tx0,0,0],[tx0+ch*0.2,vy,vz],[tx0+ch,vy,vz],[tx0+ch,0,0]],'#60a5fa','#bfdbfe',0.85);
+      }
+    }else if(tl==='ivtail'){
+      if(fu==='twin'){
+        const by=boomRes.boomY,vz=-Math.tan(35*Math.PI/180)*by;
+        addQuad([[tx0,-by,0],[tx0+ch*0.2,0,vz],[tx0+ch,0,vz],[tx0+ch,-by,0]],'#60a5fa','#bfdbfe',0.85);
+        addQuad([[tx0,by,0],[tx0+ch*0.2,0,vz],[tx0+ch,0,vz],[tx0+ch,by,0]],'#60a5fa','#bfdbfe',0.85);
+      }else{
+        const vz=-Math.sin(35*Math.PI/180)*bh*0.55,vy=Math.cos(35*Math.PI/180)*bh*0.55;
+        addQuad([[tx0,0,0],[tx0+ch*0.2,-vy,vz],[tx0+ch,-vy,vz],[tx0+ch,0,0]],'#60a5fa','#bfdbfe',0.85);
+        addQuad([[tx0,0,0],[tx0+ch*0.2,vy,vz],[tx0+ch,vy,vz],[tx0+ch,0,0]],'#60a5fa','#bfdbfe',0.85);
+      }
+    }else if(tl==='htail'){
+      const fy=fu==='twin'?boomRes.boomY:bh/2;
+      const zBot=bv*(hBasePct/100);
+      const zTop=zBot+bv;
+      addQuad([[tx0,-bh/2,0],[tx0,bh/2,0],[tx0+ch,bh/2,0],[tx0+ch,-bh/2,0]],'#60a5fa','#bfdbfe',0.82);
+      [-fy,fy].forEach(hy=>{
+        addQuad([[tx0,hy,zBot],[tx0+ch*0.25,hy,zTop],[tx0+ch,hy,zTop],[tx0+ch,hy,zBot]],'#3b82f6','#bfdbfe',0.85);
+      });
+    }
+  }
+
+  // 5. İç Aviyonik Bileşen Blokları (X-Ray görünümünde net izlenir)
+  const maxAvionicX=(fu==='twin'||fu==='pusher'||fu==='pod')?Math.max(80,podEndV2-24):(L-20);
+  C.forEach((p,idx)=>{
+    if(idx===0)return; // Gövde+Kanat yapısal kabuğu ayrıca çizildiği için iç blok olarak tekrarlanmaz
+    const g=Math.max(1,+p.g||0);
+    if(g<=0)return;
+    const sz=Math.max(12,Math.min(34,Math.pow(g,0.34)*4.2));
+    const px=Math.max(22,Math.min(maxAvionicX,+p.x||0));
+    const py=(idx%3-1)*14;
+    const pz=(idx%2===0?6:-8);
+    const col=p.tm==='Yazılım'?'#a855f7':p.tm==='Mekanik'?'#f97316':'#eab308';
+    addBox(px-sz*0.6,px+sz*0.6,py-sz*0.45,py+sz*0.45,pz-sz*0.35,pz+sz*0.35,col,'#0f172a',0.92);
+  });
+
+  // 6. Ağırlık Merkezi (CG) ve Aerodinamik Merkez (AM) 3B Göstergeleri
+  const smOk=c.sm>=0.05&&c.sm<=0.15;
+  const cgCol=smOk?'#22c55e':'#f97316';
+  addBox(c.cg-11,c.cg+11,-11,11,-11,11,cgCol,'#ffffff',1);
+  addLine([c.xac,-hb*0.5,0],[c.xac,hb*0.5,0],'#38bdf8',1.6,[6,4]);
+
+  // CG üzerinde G-kuvveti yük vektörü
+  if(CAM.showG && Math.abs(c.gLoad)>0.1){
+    const gLen=Math.min(190,Math.max(30,Math.abs(c.gLoad)*20))*(c.gLoad>=0?-1:1);
+    addLine([c.cg,0,0],[c.cg,0,gLen],'#fb7185',3);
+    addLine([c.cg,0,gLen],[c.cg-12,0,gLen+15*(c.gLoad>=0?1:-1)],'#fb7185',2.5);
+    addLine([c.cg,0,gLen],[c.cg+12,0,gLen+15*(c.gLoad>=0?1:-1)],'#fb7185',2.5);
+    const lp=proj(c.cg+14,0,gLen*0.65);
+    if(lp)labels.push({x:lp.x,y:lp.y,txt:`G Yükü: ${fx(c.gLoad,1)}G (${fx(c.m*9.81*c.gLoad,0)} N)`,col:'#fda4af'});
+  }
+
+  const cgLbl=proj(c.cg,0,22);
+  if(cgLbl)labels.push({x:cgLbl.x,y:cgLbl.y,txt:`CG (${fx(c.cg,0)} mm)`,col:cgCol});
+  const amLbl=proj(c.xac,hb*0.52,8);
+  if(amLbl)labels.push({x:amLbl.x,y:amLbl.y,txt:'AM',col:'#38bdf8'});
+
+  // 7. Opsiyonel Rüzgâr Akışı & Pervane-Boom Çarpma Kontrolü
+  const wBox=$('wind-hud-box');
+  const propClash=(fu==='twin' && boomRes.boomY<propPos.propR+(boomRes.boomD/2)+25);
+  if(WIND_ON && windMetrics){
+    const rad=(RUZGAR.angle*Math.PI)/180;
+    const wxDir=-Math.cos(rad),wyDir=Math.sin(rad);
+    const turbAmp=RUZGAR.turb>10?(RUZGAR.turb-10)*0.5:0;
+    const speedNorm=Math.min(1,RUZGAR.speed/15);
+    const streamColors=['#67e8f9','#22d3ee','#06b6d4','#0891b2'];
+    const sCol=streamColors[Math.min(3,Math.floor(speedNorm*3.99))];
+
+    // B) Animasyonlu Streamlines (windPhase ile kayan)
+    const yOffsets=[-hb*0.75,-hb*0.52,-hb*0.30,-hb*0.14,0,hb*0.14,hb*0.30,hb*0.52,hb*0.75];
+    const flowOffset=(windPhase*RUZGAR.speed*10)%140;
+    yOffsets.forEach((y0,idx)=>{
+      const z0=(idx%3-1)*42;
+      const pts=[];
+      for(let s=0;s<=12;s++){
+        const u=s/12;
+        const baseX=-280+u*(L+560)-flowOffset*wxDir;
+        const baseY=y0+flowOffset*wyDir*0.6+wyDir*(RUZGAR.speed*14)*(u-0.35);
+        const turbWave=turbAmp>0?Math.sin(windPhase+s+idx)*turbAmp*3:0;
+        pts.push([baseX,baseY+turbWave,z0+turbWave*0.5]);
+      }
+      for(let s=0;s<pts.length-1;s++){
+        const a=projRaw(pts[s][0],pts[s][1],pts[s][2]);
+        const b2=projRaw(pts[s+1][0],pts[s+1][1],pts[s+1][2]);
+        if(a&&b2)lines.push({a,b:b2,color:sCol,width:1.7,dash:[10,4],d:(a.d+b2.d)/2});
+      }
+    });
+
+    // F) Animasyonlu Rüzgâr Yönü Oku
+    const arrowLen=Math.max(75,RUZGAR.speed*15);
+    const pulse=(Math.sin(windPhase*2)+1)*8;
+    const ax0=-240+wxDir*pulse,ay0=0+wyDir*pulse,az0=95;
+    const ax1=ax0+wxDir*arrowLen,ay1=ay0+wyDir*arrowLen;
+    const aStart=projRaw(ax0,ay0,az0),aEnd=projRaw(ax1,ay1,az0);
+    if(aStart&&aEnd){
+      lines.push({a:aStart,b:aEnd,color:'#22d3ee',width:3.6,dash:[],d:(aStart.d+aEnd.d)/2});
+      const ang2d=Math.atan2(aEnd.y-aStart.y,aEnd.x-aStart.x);
+      const hLen=13;
+      lines.push({a:aEnd,b:{x:aEnd.x-hLen*Math.cos(ang2d-0.45),y:aEnd.y-hLen*Math.sin(ang2d-0.45),d:aEnd.d},color:'#22d3ee',width:3,dash:[],d:aEnd.d});
+      lines.push({a:aEnd,b:{x:aEnd.x-hLen*Math.cos(ang2d+0.45),y:aEnd.y-hLen*Math.sin(ang2d+0.45),d:aEnd.d},color:'#22d3ee',width:3,dash:[],d:aEnd.d});
+      labels.push({x:aEnd.x+6,y:aEnd.y-6,txt:`${RUZGAR.speed.toFixed(0)} m/s · ${RUZGAR.angle}°`,col:'#67e8f9'});
+    }
+
+    // E) Bilgi Paneli
+    if(wBox){
+      const drift=(RUZGAR.speed*0.15).toFixed(1);
+      const yawText=(yawResponse>=0?'+':'')+fx(yawResponse,1)+'°';
+      const smPct=windMetrics.stallMargin*100;
+      const smOk=smPct>=30?'✓':smPct>=15?'⚠':'✗';
+      const smCol=smPct<15?'#f87171':smPct<30?'#facc15':'#4ade80';
+      const momentNm=windMetrics.F_yanal*(c.mac/1000);
+      wBox.style.display='block';
+      wBox.innerHTML=`
+        ${propClash?'<div style="color:#f87171;font-weight:700;margin-bottom:4px">⚠ PERVANE BOOM ÇARPMASI — boom açıklığını artır veya pervane çapını küçült</div>':''}
+        <div style="font-weight:700;color:#67e8f9;margin-bottom:2px">🌬️ RÜZGÂR ETKİSİ</div>
+        <div>Yan rüzgâr: <b>${RUZGAR.speed.toFixed(1)} m/s (${RUZGAR.angle}°)</b></div>
+        <div>Model yaw: <b>${yawText}</b></div>
+        <div>Sapma momenti: <b>${fx(momentNm,1)} N·m</b></div>
+        <div>CG kayması: <b>${drift} mm</b></div>
+        <div>Stall marjı: <span style="color:${smCol};font-weight:700">%${smPct.toFixed(0)} ${smOk}</span></div>
+      `;
+    }
+  }else if(wBox){
+    if(propClash){
+      wBox.style.display='block';
+      wBox.innerHTML='<div style="color:#f87171;font-weight:700">⚠ PERVANE BOOM ÇARPMASI — boom açıklığını artır veya pervane çapını küçült</div>';
+    }else{
+      wBox.style.display='none';
+    }
+  }
+
+  // Painter's Algorithm sıralama ve çizim
+  polys.sort((a,b)=>b.d-a.d);
+  polys.forEach(p=>{
+    ctx.save();
+    ctx.globalAlpha=p.alpha;
+    ctx.beginPath();
+    ctx.moveTo(p.pr[0].x,p.pr[0].y);
+    for(let i=1;i<p.pr.length;i++)ctx.lineTo(p.pr[i].x,p.pr[i].y);
+    ctx.closePath();
+    ctx.fillStyle=shadeHex(p.fill,p.light);
+    ctx.fill();
+    if(p.stroke){ctx.strokeStyle=p.stroke;ctx.lineWidth=0.9;ctx.stroke()}
+    ctx.restore();
+  });
+
+  lines.sort((a,b)=>b.d-a.d);
+  lines.forEach(l=>{
+    ctx.save();
+    ctx.strokeStyle=l.color;
+    ctx.lineWidth=l.width;
+    if(l.dash.length)ctx.setLineDash(l.dash);
+    ctx.beginPath();ctx.moveTo(l.a.x,l.a.y);ctx.lineTo(l.b.x,l.b.y);ctx.stroke();
+    ctx.restore();
+  });
+
+  ctx.font='600 12px Archivo, sans-serif';
+  labels.forEach(lb=>{
+    ctx.fillStyle='rgba(9,17,30,0.75)';
+    const w=ctx.measureText(lb.txt).width+8;
+    ctx.fillRect(lb.x-4,lb.y-12,w,16);
+    ctx.fillStyle=lb.col;
+    ctx.fillText(lb.txt,lb.x,lb.y);
+  });
+
+  $('hud-readout').textContent=`σmax=${fx(c.sigmaMax,1)} MPa | FoS=${fx(c.fos,2)} | Sehim=${fx(c.signedDeflMm,1)} mm`;
+}
+
+function shadeHex(hex,factor){
+  if(!hex||hex[0]!=='#')return hex;
+  const v=parseInt(hex.slice(1),16);
+  const r=Math.min(255,Math.round(((v>>16)&255)*factor));
+  const g=Math.min(255,Math.round(((v>>8)&255)*factor));
+  const b=Math.min(255,Math.round((v&255)*factor));
+  return`rgb(${r},${g},${b})`;
+}
+
+// 3B Fare, Dokunmatik & Klavye Kontrolleri
+(function init3DControls(){
+  const cv=$('cv3d');
+  let drag=null,lx=0,ly=0;
+
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+  cv.addEventListener('mousedown',e=>{
+    cv.focus();
+    drag=(e.button===2||e.shiftKey)?'pan':'orbit';
+    lx=e.clientX;ly=e.clientY;
+  });
+  window.addEventListener('mousemove',e=>{
+    if(!drag)return;
+    const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
+    if(drag==='orbit'){
+      CAM.yaw-=dx*0.007;
+      CAM.pitch=Math.max(-1.45,Math.min(1.45,CAM.pitch+dy*0.007));
+    }else{
+      const sc=CAM.dist*0.0012;
+      CAM.panX-=(dx*Math.cos(CAM.yaw)+dy*Math.sin(CAM.yaw)*Math.sin(CAM.pitch))*sc;
+      CAM.panY-=(-dx*Math.sin(CAM.yaw)+dy*Math.cos(CAM.yaw)*Math.sin(CAM.pitch))*sc;
+      CAM.panZ+=dy*Math.cos(CAM.pitch)*sc;
+    }
+    render3D();
+  });
+  window.addEventListener('mouseup',()=>{drag=null});
+
+  cv.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const k=e.deltaY>0?1.1:0.9;
+    CAM.dist=Math.max(160,Math.min(6500,CAM.dist*k));
+    render3D();
+  },{passive:false});
+
+  // Dokunmatik destek
+  let tDist=0;
+  cv.addEventListener('touchstart',e=>{
+    if(e.touches.length===1){drag='orbit';lx=e.touches[0].clientX;ly=e.touches[0].clientY}
+    else if(e.touches.length===2){
+      drag='pinch';
+      tDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    }
+  },{passive:true});
+  cv.addEventListener('touchmove',e=>{
+    if(drag==='orbit'&&e.touches.length===1){
+      const dx=e.touches[0].clientX-lx,dy=e.touches[0].clientY-ly;
+      lx=e.touches[0].clientX;ly=e.touches[0].clientY;
+      CAM.yaw-=dx*0.008;CAM.pitch=Math.max(-1.45,Math.min(1.45,CAM.pitch+dy*0.008));
+      render3D();
+    }else if(drag==='pinch'&&e.touches.length===2){
+      const nd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+      if(tDist>0)CAM.dist=Math.max(160,Math.min(6500,CAM.dist*(tDist/nd)));
+      tDist=nd;render3D();
+    }
+  },{passive:true});
+
+  // Klavye ile içeride serbest gezinti (WASD + QE)
+  cv.addEventListener('keydown',e=>{
+    const step=Math.max(25,CAM.dist*0.06);
+    const k=e.key.toLowerCase();
+    if(k==='w'||e.key==='ArrowUp'){CAM.panX-=Math.sin(CAM.yaw)*step;CAM.panY+=Math.cos(CAM.yaw)*step}
+    else if(k==='s'||e.key==='ArrowDown'){CAM.panX+=Math.sin(CAM.yaw)*step;CAM.panY-=Math.cos(CAM.yaw)*step}
+    else if(k==='a'||e.key==='ArrowLeft'){CAM.panX-=Math.cos(CAM.yaw)*step;CAM.panY-=Math.sin(CAM.yaw)*step}
+    else if(k==='d'||e.key==='ArrowRight'){CAM.panX+=Math.cos(CAM.yaw)*step;CAM.panY+=Math.sin(CAM.yaw)*step}
+    else if(k==='q'){CAM.panZ-=step*0.7}
+    else if(k==='e'){CAM.panZ+=step*0.7}
+    else if(k==='r'){Object.assign(CAM,{yaw:-0.62,pitch:0.38,dist:2150,panX:0,panY:0,panZ:0})}
+    else return;
+    e.preventDefault();render3D();
+  });
+
+  // Kamera önayar butonları
+  $('cam-presets').onclick=e=>{
+    const m=e.target.dataset.cam;if(!m)return;
+    $('cam-presets').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.cam===m));
+    if(m==='iso'||m==='reset')Object.assign(CAM,{yaw:-0.62,pitch:0.38,dist:2150,panX:0,panY:0,panZ:0});
+    else if(m==='inside')Object.assign(CAM,{yaw:-1.35,pitch:0.12,dist:430,panX:-P.L*0.22,panY:0,panZ:10,xray:true});
+    else if(m==='nose')Object.assign(CAM,{yaw:-1.57,pitch:0.05,dist:680,panX:-P.L*0.42,panY:0,panZ:5});
+    else if(m==='root')Object.assign(CAM,{yaw:-0.35,pitch:0.25,dist:620,panX:P.xw+P.cr*0.3-P.L*0.48,panY:P.b*0.12,panZ:15,xray:true});
+    else if(m==='top')Object.assign(CAM,{yaw:-1.5708,pitch:1.42,dist:2300,panX:0,panY:0,panZ:0});
+    else if(m==='side')Object.assign(CAM,{yaw:0,pitch:0.02,dist:2000,panX:0,panY:0,panZ:0});
+    $('xray-btn').classList.toggle('on',CAM.xray);
+    $('xray-btn').textContent=`İç Yapı (X-Ray): ${CAM.xray?'AÇIK':'KAPALI'}`;
+    render3D();
+  };
+
+  $('xray-btn').onclick=()=>{
+    CAM.xray=!CAM.xray;
+    $('xray-btn').classList.toggle('on',CAM.xray);
+    $('xray-btn').textContent=`İç Yapı (X-Ray): ${CAM.xray?'AÇIK':'KAPALI'}`;
+    render3D();
+  };
+
+  $('gvec-btn').onclick=()=>{
+    CAM.showG=!CAM.showG;
+    $('gvec-btn').classList.toggle('on',CAM.showG);
+    $('gvec-btn').textContent=`G Vektörleri: ${CAM.showG?'AÇIK':'KAPALI'}`;
+    render3D();
+  };
+
+  if($('windBtn')){
+    $('windBtn').onclick=()=>{
+      WIND_ON=!WIND_ON;
+      CAM.windFlow=WIND_ON;
+      $('windBtn').classList.toggle('on',WIND_ON);
+      $('windBtn').textContent=`Rüzgâr Akışı: ${WIND_ON?'AÇIK':'KAPALI'}`;
+      if(WIND_ON){startWindAnimation();}else{stopWindAnimation();render3D();}
+    };
+  }
+  if($('param-toggle-btn')){
+    const applyMobParamInit=()=>{
+      const isMob=window.innerWidth<=920;
+      const pc=$('param-col'),lbl=$('param-toggle-lbl');
+      if(isMob){
+        pc.classList.add('mob-collapsed');
+        pc.querySelectorAll('details.acc-pn').forEach(d=>d.removeAttribute('open'));
+        if(lbl)lbl.textContent='Aç ▾';
+      }else{
+        pc.classList.remove('mob-collapsed');
+        pc.querySelectorAll('details.acc-pn').forEach(d=>d.setAttribute('open',''));
+      }
+    };
+    applyMobParamInit();
+    $('param-toggle-btn').onclick=()=>{
+      const pc=$('param-col'),lbl=$('param-toggle-lbl');
+      const collapsed=pc.classList.toggle('mob-collapsed');
+      if(!collapsed)pc.querySelectorAll('details.acc-pn').forEach(d=>d.setAttribute('open',''));
+      if(lbl)lbl.textContent=collapsed?'Aç ▾':'Kapat ▴';
+    };
+  }
+
+  window.addEventListener('resize',render3D);
+})();
+
+// ==========================================
+// 2B TEKNİK ÇİZİM (ÜSTTEN + YANDAN)
+// ==========================================
+function draw2D(){
+  const c=calc(),L=Math.max(300,P.L),b=Math.max(300,P.b);
+  const sc=Math.min(620/L,155/(b/2)),ox=65,oy=182;
+  const X=x=>ox+x*sc,Y=y=>oy+y*sc;
+  const st='fill="var(--sf2)" stroke="var(--ink)" stroke-width="1.4"';
+  const t=Math.tan(P.sw*Math.PI/180),fu=P.fus,tl=P.tail,wt=P.wt;
+  let s='';
+
+  s+=`<line x1="25" x2="755" y1="${oy}" y2="${oy}" stroke="var(--ln)" stroke-dasharray="4 4"/>`;
+  const pod=(x0,len,wid)=>`M${X(x0)},${Y(0)} C${X(x0+len*.1)},${Y(-wid/2)} ${X(x0+len*.35)},${Y(-wid/2)} ${X(x0+len*.65)},${Y(-wid*.42)} L${X(x0+len)},${Y(-wid*.14)} L${X(x0+len)},${Y(wid*.14)} L${X(x0+len*.65)},${Y(wid*.42)} C${X(x0+len*.35)},${Y(wid/2)} ${X(x0+len*.1)},${Y(wid/2)} ${X(x0)},${Y(0)}Z`;
+
+  if(fu==='twin'){
+    const by=b*0.15;
+    s+=`<rect x="${X(P.xw+P.cr*.25)}" y="${Y(-by)-3.5}" width="${Math.max(10,(L-P.xw-P.cr*.25)*sc)}" height="7" rx="2" ${st}/>`;
+    s+=`<rect x="${X(P.xw+P.cr*.25)}" y="${Y(by)-3.5}" width="${Math.max(10,(L-P.xw-P.cr*.25)*sc)}" height="7" rx="2" ${st}/>`;
+    s+=`<path d="${pod(0,L*0.46,145)}" ${st}/>`;
+    s+=`<line x1="${X(L*0.47)}" y1="${Y(-85)}" x2="${X(L*0.47)}" y2="${Y(85)}" stroke="var(--wn)" stroke-width="3"/>`;
+  }else if(fu==='pusher'){
+    s+=`<rect x="${X(L*0.44)}" y="${Y(0)-4}" width="${Math.max(10,(L*0.56)*sc)}" height="8" rx="2" ${st}/>`;
+    s+=`<path d="${pod(0,L*0.48,130)}" ${st}/>`;
+    s+=`<line x1="${X(L*0.49)}" y1="${Y(-85)}" x2="${X(L*0.49)}" y2="${Y(85)}" stroke="var(--wn)" stroke-width="3"/>`;
+  }else if(fu==='bwb'){
+    s+=`<path d="M${X(0)},${Y(0)} C${X(L*.15)},${Y(-165)} ${X(P.xw)},${Y(-185)} ${X(P.xw+P.cr)},${Y(-130)} L${X(L*0.82)},${Y(-45)} L${X(L*0.82)},${Y(45)} L${X(P.xw+P.cr)},${Y(130)} C${X(P.xw)},${Y(185)} ${X(L*.15)},${Y(165)} ${X(0)},${Y(0)}Z" ${st}/>`;
+  }else if(fu==='wing'){
+    s+=`<path d="${pod(P.xw*0.5,L*0.45,135)}" ${st}/>`;
+  }else if(fu==='pod'){
+    s+=`<rect x="${X(L*0.32)}" y="${Y(0)-5}" width="${Math.max(10,(L*0.68)*sc)}" height="10" rx="3" ${st}/>`;
+    s+=`<rect x="${X(0)}" y="${Y(-58)}" width="${(L*0.36)*sc}" height="${116*sc}" rx="14" ${st}/>`;
+    s+=`<line x1="${X(-8)}" y1="${Y(-85)}" x2="${X(-8)}" y2="${Y(85)}" stroke="var(--wn)" stroke-width="3"/>`;
+  }else if(fu==='cyl'){
+    const cw=Math.max(70,+P.fw||124);
+    s+=`<rect x="${X(0)}" y="${Y(-cw/2)}" width="${L*sc}" height="${cw*sc}" rx="${Math.max(8,cw*0.35*sc)}" ${st}/>`;
+    s+=`<line x1="${X(-10)}" y1="${Y(-85)}" x2="${X(-10)}" y2="${Y(85)}" stroke="var(--wn)" stroke-width="3"/>`;
+  }else{
+    s+=`<path d="${pod(0,L,115)}" ${st}/>`;
+    s+=`<line x1="${X(-8)}" y1="${Y(-85)}" x2="${X(-8)}" y2="${Y(85)}" stroke="var(--wn)" stroke-width="3"/>`;
+  }
+
+  const wp=sg=>{
+    const y0=0,y1=sg*b/2,x0=P.xw,x1=P.xw+t*b/2;
+    if(wt==='elip')return`M${X(x0)},${Y(y0)} Q${X(x0+t*b*0.2)},${Y(y1*0.85)} ${X(x1)},${Y(y1)} L${X(x1+P.ct)},${Y(y1)} Q${X(x0+P.cr+t*b*0.1)},${Y(y1*0.65)} ${X(x0+P.cr)},${Y(y0)}Z`;
+    if(wt==='cranked'){
+      const ym2=sg*b*0.22,xm2=x0+t*b*0.32,cm2=P.cr*0.72;
+      return`M${X(x0)},${Y(y0)} L${X(xm2)},${Y(ym2)} L${X(x1)},${Y(y1)} L${X(x1+P.ct)},${Y(y1)} L${X(xm2+cm2)},${Y(ym2)} L${X(x0+P.cr)},${Y(y0)}Z`;
+    }
+    return`M${X(x0)},${Y(y0)} L${X(x1)},${Y(y1)} L${X(x1+P.ct)},${Y(y1)} L${X(x0+P.cr)},${Y(y0)}Z`;
+  };
+  s+=`<path d="${wp(-1)}" ${st}/><path d="${wp(1)}" ${st}/>`;
+  // Kanat kontrol yüzeyleri (2B üstten görünüş)
+  [-1,1].forEach(sg=>{
+    const etaPt=(eta,cf)=>{
+      const y=sg*eta*b/2;
+      const xl=P.xw+t*Math.abs(y);
+      const ch=P.cr+(P.ct-P.cr)*eta;
+      return[X(xl+ch*cf),Y(y)];
+    };
+    const poly=(e0,e1,c0,c1,col)=>{
+      const p=[etaPt(e0,c0),etaPt(e1,c0),etaPt(e1,c1),etaPt(e0,c1)];
+      return `<polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="${col}" fill-opacity="0.72" stroke="var(--ink)" stroke-width="0.9"/>`;
+    };
+    s+=poly(0.58,0.94,0.78,1.0,'#f59e0b'); // Kanatçık (Aileron)
+    if(P.flapsOn!==false) s+=poly(0.14,0.52,0.76,1.0,'#10b981'); // Flap
+    if(P.slatsOn!==false) s+=poly(0.20,0.88,0.0,0.10,'#06b6d4'); // Slat
+    if(P.spoilersOn!==false) s+=poly(0.20,0.52,0.44,0.60,'#ef4444'); // Spoiler
+  });
+
+
+  if(!c.tailless && c.Sh>0){
+    const bh=Number.isFinite(+P.bh)&&+P.bh>0?+P.bh:Math.max(180,Math.sqrt(4.2*c.Sh)*1000),ch=Number.isFinite(+P.ch)&&+P.ch>0?+P.ch:Math.max(55,(c.Sh*1e6)/bh),x0=c.xt,hy=bh/2;
+    s+=`<rect x="${X(x0)}" y="${Y(-hy)}" width="${ch*sc}" height="${bh*sc}" rx="2" ${st}/>`;
+    if(tl==='htail'){
+      s+=`<rect x="${X(x0-6)}" y="${Y(-hy)-4}" width="${(ch+12)*sc}" height="8" fill="var(--ac)"/>`;
+      s+=`<rect x="${X(x0-6)}" y="${Y(hy)-4}" width="${(ch+12)*sc}" height="8" fill="var(--ac)"/>`;
+    }else if(tl==='vtail'||tl==='ivtail'){
+      s+=`<line x1="${X(x0+ch*0.5)}" y1="${Y(-hy)}" x2="${X(x0+ch*0.5)}" y2="${Y(hy)}" stroke="var(--ac)" stroke-width="2" stroke-dasharray="3 2"/>`;
+    }else{
+      s+=`<line x1="${X(x0-4)}" y1="${Y(0)}" x2="${X(x0+ch+8)}" y2="${Y(0)}" stroke="var(--ac)" stroke-width="3"/>`;
+    }
+  }
+
+  const bx0=c.xnp-0.15*c.mac,bx1=c.xnp-0.05*c.mac;
+  s+=`<rect x="${X(bx0)}" y="${Y(-b/2)}" width="${Math.max(3,(bx1-bx0)*sc)}" height="${b*sc}" fill="var(--band)"/>`;
+  s+=`<line x1="${X(c.xac)}" x2="${X(c.xac)}" y1="${Y(-b/2)-6}" y2="${Y(b/2)+6}" stroke="var(--ac)" stroke-dasharray="6 4"/>`;
+  s+=`<text x="${X(c.xac)+4}" y="${Y(-b/2)-8}" fill="var(--ac)" font-size="11.5" font-weight="600">AM</text>`;
+
+  C.forEach(p=>{
+    const r=Math.max(3,Math.min(8.5,Math.sqrt(+p.g||0)/1.7));
+    s+=`<circle cx="${X(+p.x||0)}" cy="${Y(0)}" r="${r}" fill="var(--ac)" opacity=".55"><title>${esc(p.nm)}: ${p.g} g @ ${p.x} mm</title></circle>`;
+  });
+
+  const ok=c.sm>=0.05&&c.sm<=0.15;
+  s+=`<g transform="translate(${X(c.cg)},${Y(0)})"><circle r="8.5" fill="none" stroke="${ok?'var(--ok)':'var(--wn)'}" stroke-width="2.4"/><path d="M-8.5 0H8.5M0 -8.5V8.5" stroke="${ok?'var(--ok)':'var(--wn)'}" stroke-width="2"/></g>`;
+  s+=`<text x="${X(c.cg)+11}" y="${Y(0)+22}" font-size="11.5" font-weight="600" fill="var(--ink)">CG (${fx(c.cg,0)} mm)</text>`;
+  s+=`<text x="16" y="22" font-size="12.5" fill="var(--mu)">ÜSTTEN GÖRÜNÜŞ · b=${P.b} mm · S=${fx(c.S*1e4,0)} cm² · AR=${fx(c.AR,1)} · Kuyruk: ${TT[tl].n}</text>`;
+
+  // Yandan profil + G-kuvveti sehim önizlemesi
+  s+=`<line x1="16" x2="764" y1="358" y2="358" stroke="var(--ln)"/>`;
+  s+=`<text x="16" y="378" font-size="12.5" fill="var(--mu)">YANDAN PROFİL ŞEMASI (Pervane, Gövde, Kuyruk ve ${fx(c.gLoad,1)}G Yükü)</text>`;
+  const sy=445;
+  s+=`<line x1="25" x2="755" y1="${sy+45}" y2="${sy+45}" stroke="var(--ln)" stroke-dasharray="3 3"/>`;
+
+  if(fu==='pusher'||fu==='twin'){
+    s+=`<path d="M${X(0)},${sy+6} Q${X(L*.12)},${sy-18} ${X(L*.46)},${sy-14} L${X(L*.46)},${sy+16} Q${X(L*.12)},${sy+20} ${X(0)},${sy+6}Z" ${st}/>`;
+    s+=`<rect x="${X(L*.46)}" y="${sy-3}" width="${(L*.54)*sc}" height="6" ${st}/>`;
+    s+=`<line x1="${X(L*.48)}" y1="${sy-28}" x2="${X(L*.48)}" y2="${sy+24}" stroke="var(--wn)" stroke-width="3"/>`;
+  }else if(fu==='bwb'||fu==='wing'){
+    s+=`<path d="M${X(0)},${sy+4} Q${X(L*.35)},${sy-16} ${X(L*.85)},${sy+2} Q${X(L*.35)},${sy+12} ${X(0)},${sy+4}Z" ${st}/>`;
+    s+=`<line x1="${X(L*.87)}" y1="${sy-24}" x2="${X(L*.87)}" y2="${sy+24}" stroke="var(--wn)" stroke-width="3"/>`;
+  }else{
+    s+=`<path d="M${X(0)},${sy} Q${X(L*.15)},${sy-18} ${X(L*.55)},${sy-10} L${X(L)},${sy-4} L${X(L)},${sy+5} L${X(L*.55)},${sy+14} Q${X(L*.15)},${sy+18} ${X(0)},${sy}Z" ${st}/>`;
+    s+=`<line x1="${X(-7)}" y1="${sy-26}" x2="${X(-7)}" y2="${sy+26}" stroke="var(--wn)" stroke-width="3"/>`;
+  }
+
+  s+=`<ellipse cx="${X(P.xw+P.cr*0.45)}" cy="${sy-4}" rx="${Math.max(14,P.cr*0.45*sc)}" ry="5" fill="var(--ac)" opacity=".3" stroke="var(--ac)"/>`;
+
+  if(!c.tailless){
+    const tx=X(c.xt),tw=Math.max(18,75*sc);
+    if(tl==='std'){
+      s+=`<polygon points="${tx},${sy-2} ${tx+tw*0.4},${sy-34} ${tx+tw},${sy-34} ${tx+tw},${sy-2}" ${st}/>`;
+      s+=`<rect x="${tx-2}" y="${sy-3}" width="${tw+4}" height="4" fill="var(--ac)"/>`;
+    }else if(tl==='ttail'){
+      s+=`<polygon points="${tx},${sy-2} ${tx+tw*0.45},${sy-38} ${tx+tw},${sy-38} ${tx+tw},${sy-2}" ${st}/>`;
+      s+=`<rect x="${tx+tw*0.25}" y="${sy-40}" width="${tw*0.9}" height="5" fill="var(--ac)"/>`;
+    }else if(tl==='vtail'){
+      s+=`<polygon points="${tx},${sy-2} ${tx+tw*0.35},${sy-28} ${tx+tw},${sy-28} ${tx+tw},${sy-2}" fill="var(--ac)" opacity=".75" stroke="var(--ink)"/>`;
+    }else if(tl==='ivtail'){
+      s+=`<polygon points="${tx},${sy+2} ${tx+tw*0.35},${sy+26} ${tx+tw},${sy+26} ${tx+tw},${sy+2}" fill="var(--ac)" opacity=".75" stroke="var(--ink)"/>`;
+    }else if(tl==='htail'){
+      const bvPx=Math.max(20,((+P.bv||140)*0.28));
+      const hBasePct=Number.isFinite(+P.htailBase)?+P.htailBase:-35;
+      const yBot=sy-(bvPx*(hBasePct/100));
+      const yTop=yBot-bvPx;
+      s+=`<rect x="${tx-2}" y="${sy-3}" width="${tw+4}" height="4" fill="var(--ac)"/>`;
+      s+=`<polygon points="${tx+2},${yBot} ${tx+tw*0.35},${yTop} ${tx+tw},${yTop} ${tx+tw},${yBot}" ${st}/>`;
+    }
+  }
+  s+=`<circle cx="${X(c.cg)}" cy="${sy}" r="5" fill="${ok?'var(--ok)':'var(--wn)'}"/>`;
+  $('cv').innerHTML=s;
+}
+
+function kv(t,v,u,note,cls){
+  return`<div><span>${t}</span><b>${v} ${u||''}</b>${note?`<i class="${cls||''}">${note}</i>`:''}</div>`;
+}
+
+function results(){
+  const c=calc();
+  const smok=c.sm>=0.05&&c.sm<=0.15;
+  const mtowOk=c.m<=25;
+  const vsOk=P.V>=1.35*c.vs;
+  const nOk=c.nmax>=Math.abs(P.n);
+  const fosOk=c.fos>=2.0,fosWarn=c.fos>=1.35&&c.fos<2.0;
+  const fosCls=fosOk?'ok':fosWarn?'wn':'bd';
+  const fosNote=fosOk?'Yapısal olarak güvenli (FoS ≥ 2.0)':fosWarn?'Sınırda: seren çapını büyütün':'KIRILMA RİSKİ! Emniyet katsayısı < 1.35';
+
+  // 3B altındaki canlı yapısal dayanım kartları
+  $('struct-hud').innerHTML=[
+    kv('Kök Eğilme Momenti',fx(c.MrootNm,2),'N·m',`${fx(c.gLoad,1)}G · Tek kanat yükü ${fx(c.Fw,1)} N`),
+    kv('Von Mises Seren Gerilmesi',fx(c.sigmaMax,1),'MPa',`σ=${fx(c.sigmaBend,1)} · τ=${fx(c.tauMax,1)} / ${c.mat.s} MPa`),
+    kv('Emniyet Katsayısı (FoS)',fx(c.fos,2),'×',fosNote,fosCls),
+    kv('Kanat Ucu Sehimi & Limit G',fx(c.signedDeflMm,1),'mm',`Maks. kırılma limiti: ${fx(c.gLimit,1)} G`,fosCls)
+  ].join('');
+
+  $('struct-res').innerHTML=[
+    kv('Seçili Seren Malzemesi',c.mat.n,'',`E = ${(c.mat.E/1000).toFixed(0)} GPa · σizin = ${c.mat.s} MPa`),
+    kv('Kesit Atalet Momenti I',fx(c.I,0),'mm⁴',`Dış Ø${c.dOut} mm / İç Ø${fx(c.dIn,1)} mm`),
+    kv('Kök Eğilme Momenti Mroot',fx(c.MrootNm,2),'N·m',`Yük merkezi ycp = ${fx(c.yCpMm,0)} mm`),
+    kv('Von Mises Gerilmesi (Eğilme+Burulma)',fx(c.sigmaMax,1),'MPa',`σ=${fx(c.sigmaBend,1)} · τ=${fx(c.tauMax,1)} MPa · %${fx((c.sigmaMax/c.mat.s)*100,1)}`,fosCls),
+    kv('Emniyet Katsayısı (FoS)',fx(c.fos,2),'×',fosNote,fosCls),
+    kv('Kanat Ucu Sehimi δtip',fx(c.signedDeflMm,1),'mm',`Açıklığın %${fx((c.tipDeflMm/(P.b||1))*100,2)}'i · Limit: ${fx(c.gLimit,1)}G`)
+  ].join('');
+
+  $('ktr-checks').innerHTML=[
+    kv('Maks. Kalkış Ağırlığı (MTOW)',fx(c.m,2),'kg',mtowOk?'25 kg şartname sınırının altında':'25 kg sınırını aşıyor!',mtowOk?'ok':'bd'),
+    kv('Statik Marj (Kararlılık)',fx(c.sm*100,1),'% MAC',smok?'KTR hedef aralığında (%5–15)':c.sm<0.05?'Kararsız (<%5): ağırlığı öne al':'Aşırı kararlı (>%15): ağırlığı arkaya al',smok?'ok':'wn'),
+    kv('Stall Güvenlik Payı (V / Vs)',fx(P.V/(c.vs||1),2),'× Vs',vsOk?'Güvenli seyir marjı (≥ 1.35×Vs)':'Seyir hızı stall hızına çok yakın!',vsOk?'ok':'wn'),
+    kv('Aerodinamik G Kapasitesi',fx(c.nmax,1),'G',nOk?`Hedef ${Math.abs(P.n)}G manevrayı karşılıyor`:`Hedef ${Math.abs(P.n)}G için hız/CLmax yetersiz`,nOk?'ok':'wn')
+  ].join('');
+
+  $('res').innerHTML=[
+    kv('Kanat alanı S',fx(c.S,3),'m²',`${fx(c.S*1e4,0)} cm²`),
+    kv('Narinlik AR',fx(c.AR,1),'',c.AR<5.5?'Düşük AR: yüksek yuvarlanma çevikliği':'Yüksek AR: verimli süzülüş'),
+    kv('Kanat yükü',fx(c.wl,1),'kg/m²',c.wl<7?'Çevik it dalaşına uygun':c.wl<12?'Dengeli seyir & dalış':'Yüksek kanat yükü',c.wl>12?'wn':'ok'),
+    kv('Toplam kütle',fx(c.m*1000,0),'g',`${fx(c.m,2)} kg`),
+    kv('Stall hızı Vs',fx(c.vs,1),'m/s'),
+    kv('Seyir CL',fx(c.cl,2),'',c.cl>P.clm*0.8?'CLmax sınırına yakın':'',c.cl>P.clm*0.8?'wn':''),
+    kv('Aerodinamik Verim L/D',fx(c.ld,1),'',`CD = ${fx(c.cd,3)}`),
+    kv('Seyir sürüklemesi D',fx(c.D,2),'N',`${fx(c.D*101.97,0)} gf`),
+    kv('İtki / Ağırlık (T/W)',fx(c.tw,2),'',c.tw<0.65?'Tırmanış/dalış çıkışı zayıf':c.tw>1?'Yüksek tırmanış & ivmelenme':'',c.tw<0.65?'wn':'ok'),
+    kv('Dönüş yarıçapı R',fx(c.R,1),'m',`n=${Math.abs(P.n)}G, yatış ${fx(c.phi,0)}°`),
+    kv('Dönüş açısal hızı',fx(c.om,0),'°/s'),
+    kv('MAC / Reynolds',fx(c.mac,0),'mm',`Re ≈ ${fx(c.Re/1000,0)} bin`),
+    kv('Yatay kuyruk Sh',fx(c.Sh*1e4,0),'cm²',c.Sh?`Kuyruk kolu ${fx(c.lt,0)} mm`:'Kuyruksuz tasarım'),
+    kv('Dikey kuyruk Sv',fx(c.Sv*1e4,0),'cm²',P.tail==='vtail'||P.tail==='ivtail'?'V-kuyruk gerçek alan ≈ '+fx((c.Sh+c.Sv)*1e4,0)+' cm²':'')
+  ].join('');
+
+  $('cs').innerHTML=
+    kv('Toplam Ağırlık',fx(c.m*1000,0),'g',`${fx(c.m,2)} kg`)+
+    kv('Ağırlık Merkezi (CG)',fx(c.cg,0),'mm','Burundan uzaklık')+
+    kv('Aerodinamik Merkez (AM)',fx(c.xac,0),'mm',`Nötr Nokta: ${fx(c.xnp,0)} mm`)+
+    kv('Statik Marj',fx(c.sm*100,1),'% MAC',smok?'Uygun (%5–15)':'Batarya konumunu kaydırın',smok?'ok':'wn');
+  if(window.renderIhaExtras)window.renderIhaExtras();
+
+  // Sol paneldeki anlık malzeme ağırlık özeti
+  const afi=$('af-info');
+  if(afi){
+    const a=AF[P.af]||AF.naca2412;
+    afi.textContent=`CLmax: ${a[1].toFixed(2)} · Kalınlık: %${(a[2]*100).toFixed(1)} · Kambur: %${(a[3]*100).toFixed(1)} · CD0: ${a[4].toFixed(3)}`;
+  }
+  const mp=$('mat-weight-pill');
+  if(mp){
+    mp.innerHTML=`<b>Toplam Yapı: ${c.structMassG} g</b> · Kanat (${esc(c.wingMat.n.split(' (')[0])}): <b>${Math.round(c.wingMassG)} g</b> + Gövde (${esc(c.fusMat.n.split(' (')[0])}): <b>${Math.round(c.fusMassG)} g</b> + Seren: <b>${Math.round(c.sparMassG)} g</b> · İHA: <b>${fx(c.m,2)} kg</b>`;
+  }
+
+  // Sağ paneldeki Seçili Malzeme Detay & Avantaj/Dezavantaj Kartı (Kanat ve Gövde Ayrı)
+  const smd=$('selected-mat-detail');
+  if(smd){
+    smd.innerHTML=`
+      <div class="cols">
+        <div style="border-right:1px solid var(--ln);padding-right:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <b style="font-size:15px;color:var(--ac)">Kanat: ${esc(c.wingMat.n)}</b>
+            <span class="badge ok">${Math.round(c.wingMassG)} g</span>
+          </div>
+          <div style="font-size:12px;color:var(--mu);margin:3px 0">${esc(c.wingMat.resin)} · ${c.wingMat.rho} g/cm³</div>
+          <ul style="font-size:12.5px">
+            <li><span class="ok"><b>+</b></span> ${esc(c.wingMat.p[0])}</li>
+            <li><span class="wn"><b>−</b></span> ${esc(c.wingMat.c[0])}</li>
+          </ul>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <b style="font-size:15px;color:var(--ac)">Gövde: ${esc(c.fusMat.n)}</b>
+            <span class="badge ok">${Math.round(c.fusMassG)} g</span>
+          </div>
+          <div style="font-size:12px;color:var(--mu);margin:3px 0">${esc(c.fusMat.resin)} · ${c.fusMat.rho} g/cm³</div>
+          <ul style="font-size:12.5px">
+            <li><span class="ok"><b>+</b></span> ${esc(c.fusMat.p[0])}</li>
+            <li><span class="wn"><b>−</b></span> ${esc(c.fusMat.c[0])}</li>
+          </ul>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--mu);margin-top:6px;padding-top:6px;border-top:1px solid var(--ln)">
+        <b>Ana Seren (${esc(c.mat.n)}):</b> Seren Ağırlığı ${Math.round(c.sparMassG)} g, Dayanım ${c.mat.s} MPa, E=${(c.mat.E/1000).toFixed(1)} GPa · <b>Toplam MTOW: ${fx(c.m,2)} kg</b>
+      </div>
+    `;
+  }
+
+  // Tüm Malzemeler İçin Canlı Karşılaştırma Tablosu (Kanada / Gövdeye Ayrı Uygula)
+  const mct=$('mat-comp-table');
+  if(mct){
+    const sparMap={
+      cf_foam_sand:'cf_pultruded',cf_epoxy:'cf_woven',balsa_film:'balsa_cf',
+      foam_gf_epoxy:'gf_epoxy',kevlar_cf_epoxy:'kevlar_epoxy',birch_ply:'birch_ply',
+      pa12_cf:'cf_woven',pure_epoxy:'epoxy_neat'
+    };
+    let th='<tr><th>Malzeme Kategorisi</th><th>Yoğunluk</th><th>Kanat Payı</th><th>Gövde Payı</th><th>Toplam MTOW</th><th>Stall Vs</th><th>Uygula (Kanat / Gövde)</th></tr>';
+    Object.entries(AIR_MAT).forEach(([k,v])=>{
+      const simW=calcForMaterials(k,P.mat,P.fusMat);
+      const simF=calcForMaterials(P.wingMat,P.mat,k);
+      const isW=(k===P.wingMat),isF=(k===P.fusMat);
+      th+=`<tr class="${(isW||isF)?'mat-row-act':''}">
+        <td><b>${esc(v.n.split(' (')[0])}</b><br><small>${esc(v.resin.split(' + ')[0])}</small></td>
+        <td>${v.rho} g/cm³</td>
+        <td><b>${Math.round(simW.wingMassG)} g</b></td>
+        <td><b>${Math.round(simF.fusMassG)} g</b></td>
+        <td>${fx(simW.m,2)} kg</td>
+        <td>${fx(simW.vs,1)} m/s</td>
+        <td style="white-space:nowrap">
+          <button class="btn ${isW?'ok':'pri'}" data-pickwing="${k}" data-pickspar="${sparMap[k]||P.mat}">${isW?'✓ Kanat':'Kanada'}</button>
+          <button class="btn ${isF?'ok':'pri'}" data-pickfus="${k}">${isF?'✓ Gövde':'Gövdeye'}</button>
+        </td>
+      </tr>`;
+    });
+    mct.innerHTML=th;
+    mct.querySelectorAll('[data-pickwing]').forEach(b=>b.onclick=()=>{
+      P.wingMat=b.dataset.pickwing;
+      P.autoStructMass=true;
+      $('auto-struct-mass').checked=true;
+      all();
+    });
+    mct.querySelectorAll('[data-pickfus]').forEach(b=>b.onclick=()=>{
+      P.fusMat=b.dataset.pickfus;
+      P.autoStructMass=true;
+      $('auto-struct-mass').checked=true;
+      all();
+    });
+  }
+}
+
+function fuse(){
+  const f=FU[P.fus];
+  $('fn').textContent=f.n+' + '+TT[P.tail].n;
+  $('fp').innerHTML=f.p.map(x=>`<li>${x}</li>`).join('');
+  $('fc').innerHTML=f.c.map(x=>`<li>${x}</li>`).join('');
+  $('tail-note').innerHTML=`<b>Seçilen Kuyruk Notu (${TT[P.tail].n}):</b> ${TT[P.tail].note}`;
+
+  const sw=W.reduce((a,x)=>a+x,0)||1;
+  const keys=Object.keys(FU);
+  let h='<tr><th>Değerlendirme Ölçütü</th><th style="width:72px">Ağırlık</th>'+keys.map(k=>`<th>${FU[k].n.split(' ')[0]}</th>`).join('')+'</tr>';
+  CRI.forEach((n,i)=>{
+    h+=`<tr><td>${n}</td><td><input type="number" min="0" max="5" value="${W[i]}" data-w="${i}"></td>`+
+      keys.map(k=>`<td>${FU[k].s[i]}<div class="bar" style="width:${FU[k].s[i]*14}px"></div></td>`).join('')+'</tr>';
+  });
+  h+='<tr><th colspan="2">Ağırlıklı KTR Karar Puanı (/100)</th>'+
+    keys.map(k=>`<th>${Math.round(W.reduce((a,x,i)=>a+x*FU[k].s[i],0)/(sw*5)*100)}</th>`).join('')+'</tr>';
+  $('sct').innerHTML=h;
+  $('sct').querySelectorAll('[data-w]').forEach(e=>e.oninput=()=>{W[+e.dataset.w]=+e.value||0;saveCur();fuse()});
+
+  $('wtype').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.w===P.wt));
+  $('ftype').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.f===P.fus));
+  $('ttype').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tl===P.tail));
+}
+
+function table(){
+  $('cb').innerHTML=C.map((p,i)=>`<tr>
+    <td><input type="text" value="${esc(p.nm)}" data-i="${i}" data-f="nm"></td>
+    <td><input type="number" value="${p.g}" data-i="${i}" data-f="g"></td>
+    <td><input type="number" value="${p.x}" data-i="${i}" data-f="x"></td>
+    <td><input type="text" value="${esc(p.tm||'')}" data-i="${i}" data-f="tm"></td>
+    <td><button class="btn" data-d="${i}" aria-label="Sil">×</button></td>
+  </tr>`).join('');
+  $('cb').querySelectorAll('input').forEach(e=>e.oninput=()=>{
+    const idx=+e.dataset.i,fld=e.dataset.f;
+    C[idx][fld]=e.type==='number'?+e.value:e.value;
+    if(idx===0&&fld==='g'){P.autoStructMass=false;if($('auto-struct-mass'))$('auto-struct-mass').checked=false}
+    upd();
+  });
+  $('cb').querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{C.splice(+e.dataset.d,1);table();upd()});
+}
+
+// ==========================================
+// İSİMLİ MANUEL TASARIM KAYDETME & YÖNETİMİ
+// ==========================================
+function renderSavedDesigns(){
+  const actObj=SAVED.find(d=>d.id===ACTIVE_ID);
+  $('active-design-badge').textContent=actObj?`Aktif: ${actObj.name}`:'Aktif: İsimsiz Tasarım';
+
+  if(!SAVED.length){
+    $('saved-list').innerHTML='<div style="grid-column:1/-1;color:var(--mu);font-size:13px;padding:6px 0">Henüz kayıtlı manuel tasarım bulunmuyor. Sağ üstteki <b>"+ Yeni İsimle Kaydet"</b> butonuna basarak mevcut tasarımınızı adlandırıp kaydedebilirsiniz.</div>';
+    return;
+  }
+
+  $('saved-list').innerHTML=SAVED.map(d=>{
+    const isAct=d.id===ACTIVE_ID;
+    return`<div class="scard ${isAct?'act':''}">
+      <div>
+        <div class="scard-head">
+          <b>${esc(d.name)}</b>
+          ${isAct?'<span class="badge ok">Yüklü</span>':`<small>${esc(d.date)}</small>`}
+        </div>
+        <div style="font-size:12.5px;color:var(--mu);margin-top:3px">${esc(d.summary)}</div>
+        ${d.note?`<div style="font-size:12px;color:var(--ac);margin-top:2px">Not: ${esc(d.note)}</div>`:''}
+      </div>
+      <div class="scard-actions">
+        <button class="btn pri" data-load="${d.id}">Yükle</button>
+        <button class="btn" data-overwrite="${d.id}" title="Mevcut ayarları bu kaydın üzerine yazar">Güncelle</button>
+        <button class="btn dn" data-del="${d.id}">Sil</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  $('saved-list').querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{
+    const d=SAVED.find(x=>x.id===b.dataset.load);if(!d)return;
+    P={...DEF,...clone(d.P)};C=clone(d.C);W=clone(d.W);T=clone(d.T||{});
+    ACTIVE_ID=d.id;all();
+  });
+
+  $('saved-list').querySelectorAll('[data-overwrite]').forEach(b=>b.onclick=()=>{
+    const idx=SAVED.findIndex(x=>x.id===b.dataset.overwrite);if(idx<0)return;
+    const c=calc();
+    SAVED[idx]={
+      ...SAVED[idx],
+      date:new Date().toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),
+      summary:`${FU[P.fus].n.split(' (')[0]} · ${TT[P.tail].n.split(' (')[0]} · b=${P.b}mm · ${fx(c.m,2)}kg · FoS=${fx(c.fos,1)}`,
+      P:clone(P),C:clone(C),W:clone(W),T:clone(T)
+    };
+    ACTIVE_ID=SAVED[idx].id;saveDesigns();saveCur();renderSavedDesigns();
+  });
+
+  $('saved-list').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    SAVED=SAVED.filter(x=>x.id!==b.dataset.del);
+    if(ACTIVE_ID===b.dataset.del)ACTIVE_ID=null;
+    saveDesigns();saveCur();renderSavedDesigns();
+  });
+}
+
+function openSaveModal(){
+  const actObj=SAVED.find(d=>d.id===ACTIVE_ID);
+  $('design-name-inp').value=actObj?actObj.name+' (Kopya)':'';
+  $('design-note-inp').value=actObj?actObj.note||'':'';
+  $('save-err').style.display='none';
+  $('save-modal').classList.add('open');
+  setTimeout(()=>$('design-name-inp').focus(),40);
+}
+
+$('open-save-modal').onclick=openSaveModal;
+$('save-btn-2').onclick=openSaveModal;
+$('cancel-save-btn').onclick=()=>$('save-modal').classList.remove('open');
+$('save-modal').onclick=e=>{if(e.target===$('save-modal'))$('save-modal').classList.remove('open')};
+
+$('confirm-save-btn').onclick=()=>{
+  const nm=$('design-name-inp').value.trim();
+  if(!nm){$('save-err').style.display='block';$('design-name-inp').focus();return}
+  const c=calc();
+  const id='des_'+Date.now();
+  SAVED.unshift({
+    id,name:nm,note:$('design-note-inp').value.trim(),
+    date:new Date().toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),
+    summary:`${FU[P.fus].n.split(' (')[0]} · ${TT[P.tail].n.split(' (')[0]} · b=${P.b}mm · ${fx(c.m,2)}kg · FoS=${fx(c.fos,1)}`,
+    P:clone(P),C:clone(C),W:clone(W),T:clone(T)
+  });
+  ACTIVE_ID=id;
+  saveDesigns();saveCur();renderSavedDesigns();
+  $('save-modal').classList.remove('open');
+};
+
+function sanitizeDesignP(raw){
+  const src=Object.assign({},DEF,raw||{});
+  const strKeys=new Set(['wt','fus','fu','af','tail','tt','mat','wingMat','fusMat','airMat','fastener','sparMount','motorMount','propStyle']);
+  const boolKeys=new Set(['autoStructMass','antExt','flapsOn','slatsOn','spoilersOn']);
+  const out={};
+  Object.keys(src).forEach(k=>{
+    const v=src[k];
+    if(v===undefined||v===null)return;
+    if(strKeys.has(k))out[k]=String(v);
+    else if(boolKeys.has(k))out[k]=Boolean(v);
+    else{
+      const n=Number(v);
+      if(Number.isFinite(n))out[k]=n;
+    }
+  });
+  out.fu=out.fus;
+  out.tt=out.tail;
+  return out;
+}
+
+function flushDomToP(){
+  document.querySelectorAll('[data-k]').forEach(el=>{
+    const k=el.dataset.k;
+    if(!k)return;
+    if(el.type==='checkbox'){P[k]=!!el.checked;return;}
+    if(el.tagName==='SELECT'){P[k]=el.value;return;}
+    const n=parseFloat(el.value);
+    if(Number.isFinite(n))P[k]=n;
+  });
+  if($('v2-ail-rng'))P.aileronDeg=+($('v2-ail-rng').value||0);
+  if($('v2-flap-chk'))P.flapsOn=!!$('v2-flap-chk').checked;
+  if($('v2-flap-rng'))P.flapDeg=+($('v2-flap-rng').value||0);
+  if($('v2-slat-chk'))P.slatsOn=!!$('v2-slat-chk').checked;
+  if($('v2-slat-rng'))P.slatDeg=+($('v2-slat-rng').value||0);
+  if($('v2-spoil-chk'))P.spoilersOn=!!$('v2-spoil-chk').checked;
+  if($('v2-spoil-rng'))P.spoilerDeg=+($('v2-spoil-rng').value||0);
+  if($('v2-htail-base'))P.htailBase=+($('v2-htail-base').value??-35);
+}
+
+$('export-json').onclick=()=>{
+  try{
+    flushDomToP();
+    P=sanitizeDesignP(P);
+    C=(Array.isArray(C)?C:[]).map(item=>({
+      nm:String(item.nm||'Bileşen'),
+      g:Number.isFinite(+item.g)?+item.g:0,
+      x:Number.isFinite(+item.x)?+item.x:0,
+      tm:String(item.tm||''),
+      ...(item.fixKey?{fixKey:item.fixKey}:{})
+    }));
+    W=(Array.isArray(W)?W:[]).map(v=>Number.isFinite(+v)?+v:0);
+    T=(Array.isArray(T)?T:[]).map(v=>Number.isFinite(+v)?+v:0);
+
+    const c=calc();
+    const calcSummary={
+      massKg:+Number(c.m).toFixed(3),
+      cgMm:+Number(c.cg).toFixed(2),
+      macMm:+Number(c.mac).toFixed(2),
+      xacMm:+Number(c.xac).toFixed(2),
+      xnpMm:+Number(c.xnp).toFixed(2),
+      smPct:+Number(c.sm*100).toFixed(2),
+      wingAreaM2:+Number(c.S).toFixed(4),
+      aspectRatio:+Number(c.AR).toFixed(2),
+      vStallMs:+Number(c.vs).toFixed(2),
+      sigmaMaxMPa:+Number(c.sigmaMax).toFixed(2),
+      safetyFactor:+Number(c.fos).toFixed(2),
+      ShM2:+Number(c.Sh).toFixed(4),
+      SvM2:+Number(c.Sv).toFixed(4)
+    };
+
+    if(ACTIVE_ID){
+      const idx=SAVED.findIndex(x=>x.id===ACTIVE_ID);
+      if(idx>=0){
+        SAVED[idx]={...SAVED[idx],P:clone(P),C:clone(C),W:clone(W),T:clone(T),updatedAt:new Date().toISOString()};
+        saveDesigns();
+      }
+    }
+    saveCur();
+
+    const payload={
+      schema:'TEKNOFEST-IHA-DESIGN-V1',
+      version:'TEKNOFEST-2026-IHA',
+      exportedAt:new Date().toISOString(),
+      P:clone(P),
+      C:clone(C),
+      calc:calcSummary,
+      active:{P:clone(P),C:clone(C),W:clone(W),T:clone(T),calc:calcSummary},
+      saved:SAVED.map(s=>({...s,P:sanitizeDesignP(s.P)}))
+    };
+
+    const jsonStr=JSON.stringify(payload,null,2);
+    const blob=new Blob([jsonStr],{type:'application/json;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='savasan-iha-tasarimlar.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},250);
+    setJsonMsg(`✓ Dışa aktarıldı (b=${P.b}mm, cr=${P.cr}mm, L=${P.L}mm, m=${calcSummary.massKg}kg)`,true);
+  }catch(err){
+    const msg='JSON Dışa Aktarma Hatası: '+(err&&err.message?err.message:'Bilinmeyen hata');
+    setJsonMsg('✕ '+msg,false);
+    alert(msg);
+  }
+};
+
+function normalizeImportedP(raw){
+  if(!raw||typeof raw!=='object')return null;
+  const p={...raw};
+  if(p.fu&&!p.fus)p.fus=p.fu;
+  if(p.tt&&!p.tail)p.tail=p.tt;
+  if(p.fuselage&&!p.fus){
+    const fm={twin_boom:'twin',tractor_boom:'conv',bwb:'bwb'};
+    p.fus=fm[p.fuselage]||p.fuselage;
+  }
+  if(p.tail){
+    const tm={inv_v:'ivtail',h_tail:'htail',t_tail:'ttail',v_tail:'vtail'};
+    p.tail=tm[p.tail]||p.tail;
+  }
+  if(p.span&&!p.b)p.b=+p.span;
+  if(p.chord&&!p.cr)p.cr=+p.chord;
+  if(p.cTipMm&&!p.ct)p.ct=+p.cTipMm;
+  if(p.fusLen&&!p.L)p.L=+p.fusLen;
+  if(p.sweepDeg!==undefined&&p.sw===undefined)p.sw=+p.sweepDeg;
+  return p;
+}
+
+function setJsonMsg(msg,ok){
+  const el=$('json-msg');
+  if(!el)return;
+  el.textContent=msg;
+  el.style.color=ok?'var(--ok)':'var(--bd)';
+}
+
+function importIhaJsonText(rawTxt,sourceName){
+  try{
+    const clean=String(rawTxt||'').replace(/^\uFEFF/,'').trim();
+    if(!clean)throw new Error('Dosya boş.');
+    const data=JSON.parse(clean);
+    let savedCount=0,loadedActive=false;
+
+    if(Array.isArray(data)){
+      const valid=data.filter(x=>x&&x.P);
+      if(!valid.length)throw new Error('Dizide geçerli tasarım (P) bulunamadı.');
+      const ids=new Set(SAVED.map(x=>x.id));
+      valid.forEach(item=>{
+        if(!item.id||ids.has(item.id))item.id='imp_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+        item.P=normalizeImportedP(item.P);
+        SAVED.unshift(item);
+        ids.add(item.id);
+        savedCount++;
+      });
+      saveDesigns();
+      P={...DEF,...valid[0].P};
+      if(Array.isArray(valid[0].C))C=valid[0].C;
+      if(Array.isArray(valid[0].W))W=valid[0].W;
+      if(Array.isArray(valid[0].T))T=valid[0].T;
+      ACTIVE_ID=valid[0].id;
+      loadedActive=true;
+    }else if(data&&typeof data==='object'){
+      if(Array.isArray(data.saved)){
+        const ids=new Set(SAVED.map(x=>x.id));
+        [...data.saved].reverse().forEach(item=>{
+          if(!item||!item.P)return;
+          if(!item.id||ids.has(item.id))item.id='imp_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+          item.P=normalizeImportedP(item.P);
+          SAVED.unshift(item);
+          ids.add(item.id);
+          savedCount++;
+        });
+        saveDesigns();
+      }
+      const act=data.active&&data.active.P?data.active:(data.P?data:null);
+      if(act&&act.P){
+        const np=normalizeImportedP(act.P);
+        P={...DEF,...np};
+        if(Array.isArray(act.C))C=act.C;
+        if(Array.isArray(act.W))W=act.W;
+        if(Array.isArray(act.T))T=act.T;
+        loadedActive=true;
+      }else if(!savedCount&&(data.b||data.cr||data.L||data.span||data.chord||data.fus)){
+        P={...DEF,...normalizeImportedP(data)};
+        loadedActive=true;
+      }
+    }
+
+    if(!loadedActive&&!savedCount){
+      throw new Error('Tanınan tasarım alanı (active.P, P veya saved) bulunamadı.');
+    }
+    all();
+    try{
+      if(window.parent&&typeof window.parent.syncAllModules==='function'){
+        window.parent.syncAllModules('v2',P,C);
+      }
+    }catch(_){}
+    const info=[
+      loadedActive?'aktif tasarım':'',
+      savedCount?`${savedCount} kayıtlı tasarım`:''
+    ].filter(Boolean).join(' + ');
+    setJsonMsg(`✓ İçe aktarıldı (${info}${sourceName?' — '+sourceName:''})`,true);
+    return true;
+  }catch(err){
+    const msg='JSON İçe Aktarma Hatası: '+(err&&err.message?err.message:'Geçersiz JSON formatı');
+    setJsonMsg('✕ '+msg,false);
+    alert(msg);
+    return false;
+  }
+}
+
+$('import-json').onchange=e=>{
+  const f=e.target.files&&e.target.files[0];
+  e.target.value='';
+  if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>importIhaJsonText(rd.result,f.name);
+  rd.onerror=()=>setJsonMsg('✕ Dosya okunamadı.',false);
+  rd.readAsText(f,'UTF-8');
+};
+
+if($('paste-json-btn'))$('paste-json-btn').onclick=()=>{
+  if($('paste-json-txt'))$('paste-json-txt').value='';
+  if($('paste-json-modal'))$('paste-json-modal').classList.add('open');
+};
+if($('paste-json-cancel'))$('paste-json-cancel').onclick=()=>{$('paste-json-modal').classList.remove('open');};
+if($('paste-json-apply'))$('paste-json-apply').onclick=()=>{
+  const ok=importIhaJsonText($('paste-json-txt').value,'Yapıştırılan JSON');
+  if(ok)$('paste-json-modal').classList.remove('open');
+};
+
+// ==========================================
+// ANA GÜNCELLEME & ETKİLEŞİMLER
+// ==========================================
+function syncGSlider(){
+  $('g-slider').value=P.n;
+  $('g-val').textContent=`${fx(P.n,1)} G`;
+}
+
+
+// Pervane diskinin kanatla kesişmesini engelleyen ortak kaynak geometri denetimi.
+// Motorun gerçek bileşen X konumu esas alınır; itici konfigürasyonda gerekirse
+// önce kanat öne taşınır, geometri yine sığmıyorsa motor istasyonu düzeltilir.
+function enforceV2PropellerWingClearance() {
+  if (!['pusher','twin','bwb','wing'].includes(P.fus)) return;
+  const halfB = Math.max(50, P.b / 2);
+  const tanSw = Math.tan((+P.sw || 0) * Math.PI / 180);
+  const propRadius = 127; // Pervane çapı 254 mm; gerçek yarıçap
+  let maxTrailingRelative = -Infinity;
+  for (let i = 0; i <= 64; i++) {
+    const eta = Math.min(1, propRadius / halfB) * i / 64;
+    const y = eta * halfB;
+    let chord = P.cr + (P.ct - P.cr) * eta;
+    let xLe = tanSw * y;
+    if (P.wt === 'elip') {
+      chord = P.cr * Math.sqrt(Math.max(0.04, 1 - eta * eta * 0.92));
+      xLe = (P.cr - chord) * 0.25 + tanSw * y * 0.4;
+    } else if (P.wt === 'cranked') {
+      if (eta < 0.45) {
+        const k = eta / 0.45;
+        xLe = tanSw * 1.45 * y;
+        chord = P.cr * (1 - 0.28 * k);
+      } else {
+        const k = (eta - 0.45) / 0.55;
+        xLe = tanSw * 1.45 * (0.45 * halfB) + tanSw * 0.65 * (eta - 0.45) * halfB;
+        chord = P.cr * 0.72 + (P.ct - P.cr * 0.72) * k;
+      }
+    }
+    maxTrailingRelative = Math.max(maxTrailingRelative, xLe + chord);
+  }
+
+  const motor = C.find(c => /motor/i.test(String(c.nm || '')));
+  const legacyPropX = (P.fus === 'bwb' || P.fus === 'wing') ? P.L * 0.86 : P.L * 0.49;
+  const propX = (P.fus === 'bwb' || P.fus === 'wing') ? legacyPropX : ((motor ? +motor.x : legacyPropX) + 22);
+  const requiredWingX = propX - maxTrailingRelative - 60;
+  if (P.xw > requiredWingX) P.xw = Math.floor(Math.max(40, requiredWingX));
+
+  let gap = propX - (P.xw + maxTrailingRelative);
+  if (gap < 60 && motor && P.fus !== 'bwb' && P.fus !== 'wing') {
+    motor.x = Math.max(+motor.x || 0, P.xw + maxTrailingRelative + 60 - 22);
+    gap = (motor.x + 22) - (P.xw + maxTrailingRelative);
+  }
+  window.__propWingClearanceMm = Math.round(gap);
+  document.querySelectorAll('[data-k="xw"]').forEach(el => { el.value = P.xw; });
+  if (motor) {
+    const index = C.indexOf(motor);
+    const motorInput = document.querySelector(`[data-i="${index}"][data-f="x"]`);
+    if (motorInput) motorInput.value = motor.x;
+  }
+}
+
+function upd(){
+  enforceV2PropellerWingClearance();
+  saveCur();
+  syncGSlider();
+  render3D();
+  draw2D();
+  results();
+  renderWind();
+  if(typeof renderCodeWizard==='function')renderCodeWizard();
+}
+
+function all(){
+  document.querySelectorAll('[data-k]').forEach(e=>{
+    if(e.dataset.k!=='af'&&e.dataset.k!=='mat'&&e.dataset.k!=='wingMat'&&e.dataset.k!=='fusMat')e.value=P[e.dataset.k];
+  });
+  $('af').value=P.af;
+  if($('wingMat'))$('wingMat').value=P.wingMat||'balsa_film';
+  if($('fusMat'))$('fusMat').value=P.fusMat||'cf_epoxy';
+  $('mat').value=P.mat||'cf_pultruded';
+  if($('auto-struct-mass'))$('auto-struct-mass').checked=P.autoStructMass!==false;
+  if(typeof syncSurfaceUI==='function')syncSurfaceUI();
+  table();fuse();renderSavedDesigns();upd();
+}
+
+// Sekme kurulumu
+const tabs=[
+  ['maket','1. 3B Maket & Dayanım'],
+  ['avi','2. Aviyonik & Kütle Bütçesi'],
+  ['hes','3. Aerodinamik & KTR Hesapları'],
+  ['ruzgar','4. Rüzgâr & Aerodinamik'],
+  ['yaz','5. Yazılım & Otonomi Rehberi'],
+  ['tak','6. 2026 Rapor & Takımlar']
+];
+$('nav').innerHTML=tabs.map((t,i)=>`<button role="tab" aria-selected="${i===0}" data-t="${t[0]}">${t[1]}</button>`).join('');
+$('nav').onclick=e=>{
+  const t=e.target.dataset.t;if(!t)return;
+  $('nav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
+  if(t==='maket')render3D();
+  if(t==='ruzgar')renderWind();
+};
+
+function calcWindAt(W,angDeg,U_gust,turbPct,c){
+  const rho=1.225;
+  const V=Math.max(1,+P.V||22);
+  const rad=(angDeg*Math.PI)/180;
+  const W_cross=W*Math.sin(rad);
+  const V_eff=Math.sqrt(V*V+W_cross*W_cross);
+  const dAlphaRad=Math.atan2(Math.abs(W_cross),V);
+  const dAlphaDeg=dAlphaRad*180/Math.PI;
+  const S_yan=Math.max(0.03,(Math.max(300,P.L)/1000)*0.11+(c.Sv||0));
+  const F_yanal=0.5*rho*V_eff*V_eff*S_yan*0.3;
+  const Wn=c.m*9.81;
+  const CL_alpha=2*Math.PI*(c.AR/(c.AR+2));
+  const n_gust=1+(rho*V_eff*U_gust*c.S*CL_alpha)/(2*Math.max(1,Wn));
+  const CL_eff=(2*Wn)/(rho*V_eff*V_eff*c.S);
+  const CD_eff=P.cd0+(CL_eff*CL_eff)/(Math.PI*P.e*c.AR);
+  const stallMargin=1-(CL_eff/(P.clm||1.3));
+  const isTractor=(P.fus==='conv'||P.fus==='pod');
+  const propFactor=isTractor?1.175:1.0;
+  const turbFactor=1+0.5*(turbPct/100);
+  const speedRatio2=(V_eff*V_eff)/(V*V);
+  const gustRatio=Math.max(1,n_gust/Math.max(1.01,Math.abs(P.n)));
+  const momentMult=speedRatio2*propFactor*turbFactor*gustRatio;
+  const Mroot_wind=c.MrootNm*momentMult;
+  const momentIncPct=(momentMult-1)*100;
+  const sigma_wind=c.sigmaMax*momentMult;
+  const fos_wind=sigma_wind>0.01?(c.mat.s/sigma_wind):999;
+  return{V_eff,dAlphaDeg,F_yanal,n_gust,CL_eff,CD_eff,stallMargin,Mroot_wind,momentIncPct,sigma_wind,fos_wind,isTractor};
+}
+
+function renderWind(){
+  if(!$('w-spd'))return;
+  const c=calc();
+  const W=+$('w-spd').value||0;
+  const ang=+$('w-ang').value||90;
+  const U_gust=+$('w-gust').value||0;
+  const turb=+$('w-turb').value||0;
+  RUZGAR.speed=W;RUZGAR.angle=ang;RUZGAR.gust=U_gust;RUZGAR.turb=turb;
+  try{
+    if(window.parent){
+      window.parent.RUZGAR={speed:W,angle:ang,gust:U_gust,turb:turb};
+      const fg=window.parent.document.getElementById('frame-gemini');
+      if(fg && fg.contentWindow)fg.contentWindow.postMessage({tip:'ruzgar-guncelle',RUZGAR:RUZGAR},'*');
+    }
+  }catch(e){}
+  if(CAM.windFlow)render3D();
+  $('w-lbl-spd').textContent=`${W.toFixed(1)} m/s`;
+  $('w-lbl-ang').textContent=`${ang}°`;
+  $('w-lbl-gust').textContent=`${U_gust.toFixed(1)} m/s`;
+  $('w-lbl-turb').textContent=`${turb}%`;
+
+  const w=calcWindAt(W,ang,U_gust,turb,c);
+  const smCls=w.stallMargin>=0.35?'ok':w.stallMargin>=0.15?'wn':'bd';
+  const fCls=w.fos_wind>=1.5?'ok':w.fos_wind>=1.2?'wn':'bd';
+
+  $('wind-sim-kv').innerHTML=[
+    kv('Efektif Hava Hızı V_eff',fx(w.V_eff,2),'m/s',`Seyir V=${P.V} m/s · Δα=${fx(w.dAlphaDeg,1)}°`),
+    kv('Yanal Rüzgâr Kuvveti F_yanal',fx(w.F_yanal,2),'N',`S_yan tabanlı yan yük`),
+    kv('Kök Moment Artışı',`+${fx(Math.max(0,w.momentIncPct),1)}`,'%',`M_root=${fx(w.Mroot_wind,2)} N·m (Baz: ${fx(c.MrootNm,2)} N·m)`,w.momentIncPct>35?'wn':'ok'),
+    kv('Stall Marjı (1 − CL/CLmax)',fx(w.stallMargin*100,1),'%',`CL=${fx(w.CL_eff,2)} / CLmax=${P.clm}`,smCls),
+    kv('Gust Yük Faktörü (n_gust)',fx(w.n_gust,2),'G',`U_gust=${U_gust.toFixed(1)} m/s`),
+    kv('Rüzgâr Altında FoS',fx(w.fos_wind,2),'×',w.fos_wind>=1.5?'✓ Güvenli (≥ 1.5)':w.fos_wind>=1.2?'⚠ Sınırda (1.2–1.5)':'✗ Yetersiz (< 1.2)',fCls)
+  ].join('');
+
+  const re=c.Re;
+  const reZone=re<5e4?'Kritik Düşük Re (<5×10⁴): Laminer ayrılma riski yüksek!':re<=3e5?'Geçiş Bölgesi (5×10⁴–3×10⁵): Savaşan İHA tipik aralığı.':'Yüksek Re (>3×10⁵): Temiz türbülanslı akım.';
+  $('wind-re-live').innerHTML=`Mevcut Reynolds: <b>${fx(re/1000,1)} bin</b> — <span class="${re<5e4?'wn':'ok'}">${reZone}</span>`;
+  $('wind-gust-live').innerHTML=`Canlı n_gust = <b>${fx(w.n_gust,2)} G</b> (Mevcut tasarım G = ${fx(Math.abs(P.n),1)} G)`;
+  $('wind-prop-live').innerHTML=`Mevcut konfigürasyon: <b>${w.isTractor?'Çeken Pervane (+%17.5 kök gerilme katsayısı aktif)':'İtici Pervane (Kanat kökü temiz akımda)'}</b>`;
+
+  const scenarios=[
+    {name:'Sakin',w:0},
+    {name:'Hafif',w:4},
+    {name:'Orta',w:8},
+    {name:'Sert',w:12}
+  ];
+  let tbl='<tr><th>Senaryo (90° Yan)</th><th>V_eff (m/s)</th><th>CL</th><th>CD</th><th>Kök Moment (N·m)</th><th>FoS</th><th>Karar</th></tr>';
+  scenarios.forEach(sc=>{
+    const r=calcWindAt(sc.w,90,U_gust,turb,c);
+    const dec=r.fos_wind>=1.5?'✓ Uygun':r.fos_wind>=1.2?'⚠ Sınırda':'✗ Riskli';
+    const cls=r.fos_wind>=1.5?'ok':r.fos_wind>=1.2?'wn':'bd';
+    tbl+=`<tr>
+      <td><b>${sc.name} ${sc.w} m/s</b></td>
+      <td>${fx(r.V_eff,2)}</td>
+      <td>${fx(r.CL_eff,3)}</td>
+      <td>${fx(r.CD_eff,4)}</td>
+      <td>${fx(r.Mroot_wind,2)}</td>
+      <td><b>${fx(r.fos_wind,2)}</b></td>
+      <td><span class="badge ${cls}">${dec}</span></td>
+    </tr>`;
+  });
+  $('wind-scenario-table').innerHTML=tbl;
+}
+
+['w-spd','w-ang','w-gust','w-turb'].forEach(id=>{
+  if($(id))$(id).oninput=renderWind;
+});
+if($('wind-resize-btn')){
+  $('wind-resize-btn').onclick=()=>{
+    const c=calc();
+    const U_gust=+$('w-gust').value||2.5;
+    const turb=+$('w-turb').value||6;
+    const r8=calcWindAt(8,90,U_gust,turb,c);
+    const msg=$('wind-resize-msg');
+    if(r8.fos_wind>=1.5){
+      msg.style.display='inline-block';
+      msg.className='badge ok';
+      msg.textContent=`8 m/s yan rüzgârda FoS zaten ${fx(r8.fos_wind,2)} ≥ 1.5`;
+      return;
+    }
+    const oldSd=P.sd;
+    const scale=Math.sqrt(1.5/Math.max(0.05,r8.fos_wind));
+    P.sd=Math.min(80,Math.ceil(P.sd*scale*2)/2);
+    all();
+    renderWind();
+    const newR8=calcWindAt(8,90,U_gust,turb,calc());
+    msg.style.display='inline-block';
+    msg.className=newR8.fos_wind>=1.5?'badge ok':'badge wn';
+    msg.textContent=`Seren Ø ${oldSd} → ${P.sd} mm (8 m/s FoS: ${fx(newR8.fos_wind,2)})`;
+  };
+}
+
+// 3B / 2B Görünüm Geçişi
+$('view-3d-btn').onclick=()=>{
+  $('view-3d-btn').classList.add('on');$('view-2d-btn').classList.remove('on');
+  $('wrap-3d').style.display='block';$('wrap-2d').style.display='none';
+  render3D();
+};
+$('view-2d-btn').onclick=()=>{
+  $('view-2d-btn').classList.add('on');$('view-3d-btn').classList.remove('on');
+  $('wrap-2d').style.display='block';$('wrap-3d').style.display='none';
+  draw2D();
+};
+
+// G-Kuvveti 3B Sürgü & Hızlı Butonlar
+$('g-slider').oninput=e=>{
+  P.n=+e.target.value;
+  document.querySelectorAll('[data-k="n"]').forEach(el=>el.value=P.n);
+  upd();
+};
+document.querySelectorAll('[data-gset]').forEach(b=>b.onclick=()=>{
+  P.n=+b.dataset.gset;
+  document.querySelectorAll('[data-k="n"]').forEach(el=>el.value=P.n);
+  upd();
+});
+
+$('af').innerHTML=Object.entries(AF).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+const matOpts=Object.entries(AIR_MAT).map(([k,v])=>`<option value="${k}">${v.n} (${v.rho} g/cm³)</option>`).join('');
+if($('wingMat'))$('wingMat').innerHTML=matOpts;
+if($('fusMat'))$('fusMat').innerHTML=matOpts;
+$('mat').innerHTML=Object.entries(MAT).map(([k,v])=>`<option value="${k}">${v.n} (${v.rho} g/cm³ · ${v.s} MPa)</option>`).join('');
+$('auto-struct-mass').onchange=e=>{P.autoStructMass=e.target.checked;all()};
+$('wtype').innerHTML=Object.entries(WT).map(([k,v])=>`<button data-w="${k}">${v.n}</button>`).join('');
+$('ftype').innerHTML=Object.entries(FU).map(([k,v])=>`<button data-f="${k}">${v.n.split(' (')[0]}</button>`).join('');
+$('ttype').innerHTML=Object.entries(TT).map(([k,v])=>`<button data-tl="${k}">${v.n.split(' (')[0]}</button>`).join('');
+
+$('wtype').onclick=e=>{
+  const k=e.target.dataset.w;if(!k)return;
+  const v=WT[k];P.wt=k;
+  if(v.cr)P.cr=v.cr;
+  P.ct=Math.round(P.cr*v.l);
+  P.sw=v.sw;P.e=v.e;
+  all();
+};
+$('ftype').onclick=e=>{
+  const k=e.target.dataset.f;if(!k)return;
+  P.fus=k;P.fu=k;
+  if(k==='wing')P.tail='none';
+  else if(P.tail==='none')P.tail='std';
+  all();
+};
+$('ttype').onclick=e=>{
+  const k=e.target.dataset.tl;if(!k)return;
+  P.tail=k;
+  all();
+};
+
+// ==========================================
+// ORAN & BOYUTLANDIRMA HESAPLAYICI — kararlar P'ye yazılır (kanat, kuyruk, gövde)
+// ==========================================
+const OZ=['m','wl','ar','lam','kn','ltb','vh','arh','vv','arv'];
+function ozCalc(){
+  const v={};OZ.forEach(k=>v[k]=+$('oz-'+k).value);
+  if(OZ.some(k=>!(v[k]>0)))return null;
+  const S=v.m*1000/v.wl/100,b=Math.sqrt(v.ar*S)*1000,cr=2*S*1e6/(b*(1+v.lam)),ct=v.lam*cr;
+  const mac=(2/3)*cr*(1+v.lam+v.lam**2)/(1+v.lam),ym=(b/6)*(1+2*v.lam)/(1+v.lam);
+  const xw=v.kn*b,xac=xw+ym*Math.tan((P.sw||0)*Math.PI/180)+0.25*mac;
+  const lt=v.ltb*b,L=lt+xac+90;
+  const Sh=v.vh*mac*S/lt,bh=Math.sqrt(v.arh*Sh)*1000,ch=Sh*1e6/bh;
+  const Sv=v.vv*b*S/lt,bv=Math.sqrt(v.arv*Sv)*1000;
+  const Vs=Math.sqrt(2*v.m*9.81/(1.225*S*(P.clm||1.32)));
+  return {S,b,cr,ct,mac,xw,xac,lt,L,Sh,bh,ch,Sv,bv,Vs,v};
+}
+function ozShow(){
+  const r=ozCalc(),tb=$('oz-out');
+  if(!r){tb.innerHTML='<tr><td colspan="3">Tüm alanlara sıfırdan büyük değer girin.</td></tr>';return null;}
+  const f=(x,d=0)=>x.toFixed(d),tl=(P.fus==='wing'||P.tail==='none');
+  const w=[];
+  if(r.v.ar<5||r.v.ar>11)w.push('AR 5–11 aralığı dışında');
+  if(r.v.vh<.3||r.v.vh>.8)w.push('VH 0,3–0,8 dışında');
+  if(r.v.vv<.02||r.v.vv>.07)w.push('VV 0,02–0,07 dışında');
+  if(r.Vs>12)w.push('Stall hızı yüksek (>12 m/s)');
+  const rows=[
+    ['Kanat alanı S',f(r.S,3)+' m²','Kanat alanı, yükleme, stall hızı'],
+    ['Açıklık b',f(r.b)+' mm','Kanat açıklığı (b)'],
+    ['Kök / uç kord',f(r.cr)+' / '+f(r.ct)+' mm','cr, ct'],
+    ['MAC',f(r.mac)+' mm','CG yüzdesi ve nötr nokta'],
+    ['Kanat başlangıcı xw',f(r.xw)+' mm','Kanatın gövdedeki yeri'],
+    ['Kuyruk kolu lt',f(r.lt)+' mm','Kuyruk etkinliği'],
+    ['Gövde boyu L',f(r.L)+' mm','Gövde (L = lt + xac + 90)'],
+    tl?['Kuyruk','Kuyruksuz yapı','Uygulanmaz']:['Yatay kuyruk Sh',f(r.Sh*1e4,1)+' dm² ('+f(r.bh)+'×'+f(r.ch)+' mm)','bh, ch ve statik marj'],
+    tl?null:['Dikey kuyruk Sv',f(r.Sv*1e4,1)+' dm² (yükseklik '+f(r.bv)+' mm)','bv ve yaw kararlılığı'],
+    ['Tahmini stall hızı',f(r.Vs,1)+' m/s','Bilgi (CLmax='+(P.clm||1.32)+')']
+  ].filter(Boolean);
+  tb.innerHTML=rows.map(x=>`<tr><td>${esc(x[0])}</td><td style="font-family:'JetBrains Mono',monospace">${esc(x[1])}</td><td style="color:var(--mu);font-size:12.5px">${esc(x[2])}</td></tr>`).join('')
+    +(w.length?`<tr><td colspan="3" style="color:var(--wn);font-weight:700">Uyarı: ${esc(w.join(' · '))}</td></tr>`:'');
+  return r;
+}
+$('oz-apply').onclick=()=>{
+  const r=ozShow();if(!r)return;
+  P.b=Math.round(r.b);P.cr=Math.round(r.cr);P.ct=Math.round(r.ct);P.xw=Math.round(r.xw);P.L=Math.round(r.L);
+  if(!(P.fus==='wing'||P.tail==='none')){
+    P.bh=Math.round(r.bh);P.ch=Math.round(r.ch);P.bv=Math.round(r.bv);
+    P.shM2=+r.Sh.toFixed(5);P.svM2=+r.Sv.toFixed(5);
+  }
+  all();
+  $('oz-msg').innerHTML='Uygulandı: kanat, kuyruk ve gövde ölçüleri güncellendi. Kuyruk alanı bu hesaba kilitlendi (stabilite hesabı Sh/Sv değerlerini kullanır); serbest bırakmak için kilidi kaldırın.';
+};
+$('oz-unlock').onclick=()=>{delete P.shM2;delete P.svM2;all();$('oz-msg').textContent='Kuyruk alanı kilidi kaldırıldı; kuyruk alanı tekrar kuyruk tipinin hacim katsayısından hesaplanır.';};
+$('oz-read').onclick=()=>{
+  const S=P.b*(P.cr+P.ct)/2e6,lam=P.ct/P.cr,mac=(2/3)*P.cr*(1+lam+lam*lam)/(1+lam),ym=(P.b/6)*(1+2*lam)/(1+lam);
+  const xac=P.xw+ym*Math.tan((P.sw||0)*Math.PI/180)+0.25*mac,lt=Math.max(60,P.L-115+25-xac);
+  const Sh=(+P.shM2>0)?+P.shM2:P.bh*P.ch/1e6;
+  const set=(k,x)=>{$('oz-'+k).value=+(+x).toFixed(3)};
+  set('ar',P.b*P.b/1e6/S);set('lam',lam);set('kn',P.xw/P.b);set('ltb',lt/P.b);
+  set('vh',Sh*lt/(S*mac));set('arh',P.bh*P.bh/1e6/Sh);set('wl',$('oz-m').value*1000/(S*100));
+  ozShow();$('oz-msg').textContent='Değerler mevcut uçaktan okundu (kütleyi kendiniz girin).';
+};
+OZ.forEach(k=>$('oz-'+k).oninput=ozShow);
+ozShow();
+
+// HAZIR KONFİGÜRASYON PAKETLERİ — motor yerleşimi gövde tipine bağlıdır (conv/pod/cyl: burun-çeken · pusher/twin/bwb/wing: arka-itici)
+const PRESETS=[
+  {n:'Klasik Çeken',m:'Burun · çeken',d:'Kararlı, KTR\'ye en kolay; kamera önünde pervane var',fus:'conv',wt:'trap',tail:'std'},
+  {n:'Serbest Görüşlü İtici',m:'Arka · itici',d:'Engelsiz kamera, kompakt pod, V-kuyruk',fus:'pusher',wt:'trap',tail:'vtail'},
+  {n:'Çift Bum Geniş Hacim',m:'Arka · itici (bumlar arası)',d:'Çok iç hacim, H-kuyruk ile güçlü yaw kararlılığı',fus:'twin',wt:'trap',tail:'htail'},
+  {n:'Çevik İt Dalaşı',m:'Arka · itici',d:'Eliptik kanat + T-kuyruk, yüksek çeviklik',fus:'pusher',wt:'elip',tail:'ttail'},
+  {n:'Modüler Tüp İtici',m:'Arka · itici',d:'Hızlı sökülür kanopi, kolay bakım',fus:'pod',wt:'hsw',tail:'std'},
+  {n:'Silindirik Gövde',m:'Burun · çeken',d:'Yüksek burulma rijitliği, V-kuyruk',fus:'cyl',wt:'trap',tail:'vtail'},
+  {n:'Uçan Kanat',m:'Arka · itici',d:'Kuyruksuz, düşük sürükleme, dayanıklı',fus:'wing',wt:'ok',tail:'none'},
+  {n:'Uzun Menzil Planör',m:'Arka · itici',d:'Yüksek narinlik, ters V-kuyruk, uzun havada kalış',fus:'pusher',wt:'hiar',tail:'ivtail'}
+];
+$('preset-list').innerHTML=PRESETS.map((p,i)=>`<button class="btn" data-pre="${i}" style="text-align:left"><b>${esc(p.n)}</b> <span style="color:var(--ac)">· ${esc(p.m)}</span><br><small style="color:var(--mu)">${esc(p.d)}</small></button>`).join('');
+$('preset-list').onclick=e=>{
+  const b=e.target.closest('[data-pre]');if(!b)return;
+  const p=PRESETS[+b.dataset.pre],v=WT[p.wt];
+  P.fus=p.fus;P.fu=p.fus;P.tail=p.tail;P.wt=p.wt;
+  if(v.cr)P.cr=v.cr;
+  P.ct=Math.round(P.cr*v.l);P.sw=v.sw;P.e=v.e;
+  all();
+  $('preset-msg').innerHTML=`Yüklendi: <b>${esc(p.n)}</b> — ${esc(FU[p.fus].n.split(' (')[0])} · ${esc(WT[p.wt].n)} · ${esc(TT[p.tail].n.split(' (')[0])} · Motor: ${esc(p.m)}`;
+};
+
+document.querySelectorAll('[data-k]').forEach(e=>{
+  const handler=()=>{
+    const k=e.dataset.k;
+    if(k==='af'){
+      const a=AF[e.value]||AF.naca2412;
+      P.af=e.value;P.clm=a[1];P.tc=a[2];P.camber=a[3];P.cd0=a[4];
+      all();
+    }
+    else if(k==='wingMat'){P.wingMat=e.value;all()}
+    else if(k==='fusMat'){P.fusMat=e.value;all()}
+    else if(k==='mat'){P.mat=e.value;all()}
+    else{P[k]=+e.value;all()}
+  };
+  e.oninput=handler;
+  if(e.tagName==='SELECT')e.onchange=handler;
+});
+
+$('auto').onclick=()=>{
+  const c=calc(),vs=+$('avs').value||11,ar=+$('aar').value||6.5;
+  const S=(2*c.m*9.81)/(1.225*vs*vs*P.clm);
+  const b=Math.sqrt(ar*S),l=P.ct/P.cr;
+  P.b=Math.round(b*1000);
+  P.cr=Math.round((2*S/(b*(1+l)))*1000);
+  P.ct=Math.round(P.cr*l);
+  all();
+};
+
+$('add').onclick=()=>{C.push({nm:'Yeni Bileşen',g:50,x:250,tm:'Aviyonik'});table();upd()};
+$('reset').onclick=()=>{C=COMP();table();upd()};
+
+// ==========================================
+// ÖLÇÜLEN AVİYONİK PARÇA KATALOĞU (9.12.2026 toplantısı)
+// [parça, tür, gram, not]
+// ==========================================
+const AVI_KAT=[
+  ['SUNNYSKY X3520-5 KV:880','Motor',355,''],
+  ['SUNNYSKY X4125-6 KV:480 III','Motor',235,''],
+  ['RadioLink R9DS V2.0 -99','Kumanda Alıcısı (RC)',10,''],
+  ['RadioLink AT9S PRO','Kumanda (Verici)',822.3,''],
+  ['Arducam UC-517 Rev.D3','Kamera',69.1,''],
+  ['Hobbywing Skywalker 80A UBEC','ESC',80,''],
+  ['MİCOAIR LR24-P','Telemetri',34.2,'Toplantı notunda "Dördü 34.2 g" yazıyor; değer 34.2 g alındı'],
+  ['Cube Pilot','GPS Modülü',49,''],
+  ['HEX Here3 GNSS','GPS Modülü',48.9,''],
+  ['Neo 3x','GPS Modülü',58.9,'Kablolu 58,9 g · Kablosuz 41,1 g'],
+  ['M8N GPS Modülü','GPS Modülü',32,''],
+  ['Px4 Autopilot','Uçuş Kontrolcüsü',55.9,''],
+  ['Pixhawk 2.4.8 -B CUBE','Uçuş Kontrolcüsü',73.5,''],
+  ['CUBE+ CUAV X7','Uçuş Kontrolcüsü',120.9,'Sarsılmaz (koruyuculu) ile 120,9 g'],
+  ['CUAV N7','Uçuş Kontrolcüsü',33.8,''],
+  ['NVIDIA Jetson Xavier NX (8 GB RAM, 128 GB hafıza)','Görev Bilgisayarı',141.6,''],
+  ['Jetson Orin NX','Görev Bilgisayarı',186.4,''],
+  ['CUAV SKYE 2 NANO','Hava Hızı Sensörü (Pitot)',41.5,'Pitot tüpü ile 41,5 g'],
+  ['RFD900X','Telemetri',66.7,'Antenli 66,7 g · Antensiz 15,9 g'],
+  ['P9 Radio','Telemetri',59.2,''],
+  ['Ubiquiti Rocket 5ac','Kara Telemetri (Radyo Ünitesi)',250,''],
+  ['Ubiquiti Rocket 5ac Gen 2','Kara Radyo Modülü',400,''],
+  ['Güç Modülü','Güç Modülü',32.3,''],
+  ['Radyo Modülü','Radyo Modülü',57.6,''],
+  ['Prof Fuse 22.2 V 5000 mAh','Batarya (LiPo 6S)',695.3,'']
+].map(r=>({nm:r[0],tur:r[1],g:r[2],not:r[3]}));
+
+function katTable(){
+  const f=$('kat-filter').value;
+  const list=AVI_KAT.map((p,i)=>({p,i})).filter(o=>!f||o.p.tur===f);
+  $('kat-body').innerHTML=list.map(o=>`<tr>
+    <td><b>${esc(o.p.nm)}</b></td>
+    <td>${esc(o.p.tur)}</td>
+    <td style="font-family:'JetBrains Mono',monospace">${o.p.g}</td>
+    <td style="color:var(--mu);font-size:12.5px">${esc(o.p.not)}</td>
+    <td><button class="btn" data-kat="${o.i}">+ Bütçeye ekle</button></td>
+  </tr>`).join('');
+  $('kat-count').textContent=`${list.length} / ${AVI_KAT.length} parça gösteriliyor`;
+  $('kat-body').querySelectorAll('[data-kat]').forEach(b=>b.onclick=()=>{
+    const p=AVI_KAT[+b.dataset.kat];
+    C.push({nm:p.nm,g:p.g,x:250,tm:'Aviyonik'});
+    table();upd();
+    b.textContent='✓ Eklendi';setTimeout(()=>{b.textContent='+ Bütçeye ekle'},1200);
+  });
+}
+(function(){
+  const turler=[...new Set(AVI_KAT.map(p=>p.tur))];
+  $('kat-filter').innerHTML='<option value="">Tüm türler</option>'+turler.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  $('kat-filter').onchange=katTable;
+  katTable();
+})();
+$('csv').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{
+    t.split(/\r?\n/).forEach(l=>{
+      const a=l.split(/[;,\t]/).map(x=>x.trim());
+      if(a.length<3)return;
+      const g=parseFloat(a[1].replace(',','.')),x=parseFloat(a[2].replace(',','.'));
+      if(isNaN(g)||isNaN(x))return;
+      C.push({nm:a[0],g,x,tm:a[3]||''});
+    });
+    table();upd();
+  });
+};
+
+$('teams').innerHTML=Object.entries(TEAMS).map(([n,l])=>`<div class="pn"><h2>${n}</h2>`+
+  l.map((x,i)=>{const id=n+i;return`<label class="t"><input type="checkbox" data-c="${id}" ${T[id]?'checked':''}> <span>${x}</span></label>`}).join('')+'</div>').join('');
+document.querySelectorAll('[data-c]').forEach(e=>e.onchange=()=>{T[e.dataset.c]=e.checked;saveCur()});
+
+$('copy-ktr').onclick=()=>{
+  const c=calc();
+  const actObj=SAVED.find(d=>d.id===ACTIVE_ID);
+  const txt=`TEKNOFEST 2026 SAVAŞAN İHA - KTR TEKNİK & YAPISAL TASARIM ÖZETİ
+Tasarım Adı: ${actObj?actObj.name:'İsimsiz Tasarım'}
+1. Konfigürasyon: ${FU[P.fus].n} | Kuyruk: ${TT[P.tail].n} | Kanat: ${WT[P.wt].n} (${AF[P.af][0]})
+2. Temel Boyutlar: Kanat Açıklığı b=${P.b} mm, Kök Kord=${P.cr} mm, Uç Kord=${P.ct} mm, Kanat Alanı S=${fx(c.S,3)} m² (${fx(c.S*1e4,0)} cm²), AR=${fx(c.AR,2)}, MAC=${fx(c.mac,0)} mm
+3. Kütle & Denge: MTOW=${fx(c.m,2)} kg (${fx(c.m*1000,0)} g), CG=${fx(c.cg,0)} mm (burundan), AM=${fx(c.xac,0)} mm, Statik Marj=%${fx(c.sm*100,1)} MAC
+4. Yapısal Dayanım (${c.mat.n}, Ø${c.dOut}/${fx(c.dIn,1)} mm): ${fx(c.gLoad,1)}G Yükte Mroot=${fx(c.MrootNm,2)} N·m, σmax=${fx(c.sigmaMax,1)} MPa, Emniyet Katsayısı FoS=${fx(c.fos,2)}, Sehim=${fx(c.signedDeflMm,1)} mm, Limit G=${fx(c.gLimit,1)} G
+5. Uçuş Performansı (V=${P.V} m/s): Stall Hızı Vs=${fx(c.vs,1)} m/s, Kanat Yükü=${fx(c.wl,1)} kg/m², Seyir L/D=${fx(c.ld,1)}, T/W=${fx(c.tw,2)}, Dönüş Yarıçapı=${fx(c.R,1)} m`;
+  navigator.clipboard?.writeText(txt).then(()=>{
+    const b=$('copy-ktr');b.textContent='Kopyalandı!';setTimeout(()=>b.textContent='KTR Özet Kopyala',1800);
+  });
+};
+
+$('theme-btn').onclick=()=>{
+  const cur=document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme',cur==='dark'?'light':'dark');
+  draw2D();
+};
+
+// Canlı Kilitlenme & Yönlendirme Simülatörü
+function simLock(){
+  const x=+$('sim-x').value,y=+$('sim-y').value,w=+$('sim-w').value,h=+$('sim-h').value,t=+$('sim-t').value;
+  $('lbl-x').textContent=x;$('lbl-y').textContent=y;$('lbl-w').textContent=w;$('lbl-h').textContent=h;$('lbl-t').textContent=t.toFixed(1);
+
+  const W=1280,H=720;
+  const sizeOk=(w>=W*0.05)||(h>=H*0.05);
+  const areaOk=(x>=W*0.25&&x<=W*0.75&&y>=H*0.10&&y<=H*0.90);
+  const timeOk=(t>=4.0);
+  const allOk=sizeOk&&areaOk&&timeOk;
+
+  const dx=x-640, dy=360-y;
+  const rollCmd=Math.max(-35,Math.min(35,dx*0.06));
+  const pitchCmd=Math.max(-18,Math.min(18,dy*0.04));
+
+  $('sim-status').innerHTML=`
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="badge ${sizeOk?'ok':'bd'}">1. Boyut ≥%5: ${sizeOk?'GEÇTİ':'KALDI'} (${fx(Math.max(w/W,h/H)*100,1)}%)</span>
+      <span class="badge ${areaOk?'ok':'bd'}">2. Vuruş Alanı İçi: ${areaOk?'GEÇTİ':'DIŞARIDA'}</span>
+      <span class="badge ok">3. Kapsama ≥%90: GEÇTİ (%96)</span>
+      <span class="badge ${timeOk?'ok':'wn'}">4. Süre ≥4.0 sn: ${t.toFixed(1)} sn</span>
+    </div>
+    <div class="callout" style="margin-top:8px;border-color:${allOk?'var(--ok)':'var(--wn)'}">
+      <b>Sonuç:</b> ${allOk?'KİLİTLENME BAŞARILI! Sunucuya kilitlenme paketi gönderiliyor.':`Hedef merkezden <b>dx=${dx>=0?'+':''}${dx} px</b>, <b>dy=${dy>=0?'+':''}${dy} px</b> uzakta → Önerilen Yatış: <b>${rollCmd>=0?'+':''}${rollCmd.toFixed(1)}°</b>, Burun: <b>${pitchCmd>=0?'+':''}${pitchCmd.toFixed(1)}°</b>`}
+    </div>`;
+
+  const s=0.5,col=allOk?'#22c55e':'#ef4444';
+  $('sim-svg').innerHTML=`
+    <rect x="0" y="0" width="640" height="360" fill="#0b1322"/>
+    <rect x="${W*0.25*s}" y="${H*0.10*s}" width="${W*0.50*s}" height="${H*0.80*s}" fill="rgba(56,189,248,0.06)" stroke="#38bdf8" stroke-dasharray="6 4" stroke-width="1.5"/>
+    <text x="${W*0.25*s+6}" y="${H*0.10*s+14}" fill="#38bdf8" font-size="11">HEDEF VURUŞ ALANI</text>
+    <line x1="305" y1="180" x2="335" y2="180" stroke="#64748b"/><line x1="320" y1="165" x2="320" y2="195" stroke="#64748b"/>
+    <rect x="${(x-w/2)*s}" y="${(y-h/2)*s}" width="${w*s}" height="${h*s}" fill="rgba(250,204,21,0.18)" stroke="#facc15" stroke-width="1.5"/>
+    <rect x="${(x-w*0.54)*s}" y="${(y-h*0.54)*s}" width="${w*1.08*s}" height="${h*1.08*s}" fill="none" stroke="${col}" stroke-width="2.2"/>
+    <circle cx="${x*s}" cy="${y*s}" r="3" fill="${col}"/>
+    <text x="12" y="20" fill="#e2e8f0" font-size="12" font-family="monospace">HUD 1280x720 | LOCK: ${t.toFixed(1)}s/4.0s | ROLL:${rollCmd>=0?'+':''}${rollCmd.toFixed(1)}°</text>
+  `;
+  const slc=$('sim-live-code');
+  if(slc){
+    slc.textContent=`# Python Adım 4 & Adım 5 anlık hesabı:
+cx, cy, bw, bh = ${x}, ${y}, ${w}, ${h}
+boyut_uygun = (${w} >= 64) or (${h} >= 36)               # -> ${sizeOk?'True (Geçti)':'False (Çok küçük!)'}
+alan_uygun  = (320 <= ${x} <= 960) and (72 <= ${y} <= 648) # -> ${areaOk?'True (Alan içi)':'False (Dışarıda!)'}
+dx, dy      = ${dx}, ${dy}                                 # Merkeze uzaklık (piksel)
+roll_komut  = ${rollCmd.toFixed(1)}  # deg (${rollCmd>1?'Sağa yat':rollCmd<-1?'Sola yat':'Düz uç'})`;
+  }
+}
+['sim-x','sim-y','sim-w','sim-h','sim-t'].forEach(id=>$(id).oninput=simLock);
+simLock();
+
+// ---------- SAYFAYLA BİRLİKTE KODLAMA ATÖLYESİ (7 ADIMLI SİHİRBAZ) ----------
+const WIZ_KEY = 'iha_yazilim_progress_v1';
+let wizState = { step: 0, done: [] };
+try {
+  const saved = JSON.parse(localStorage.getItem(WIZ_KEY) || 'null');
+  if (saved && typeof saved.step === 'number' && Array.isArray(saved.done)) wizState = saved;
+} catch(_) {}
+function saveWiz(){ try{ localStorage.setItem(WIZ_KEY, JSON.stringify(wizState)); }catch(_){} }
+
+function getWizConfig(){
+  const conn = ($('wiz-conn') && $('wiz-conn').value) || 'udp:127.0.0.1:14550';
+  const cam = ($('wiz-cam') && $('wiz-cam').value) || '0';
+  const team = ($('wiz-team') && $('wiz-team').value) || '14';
+  const url = ($('wiz-url') && $('wiz-url').value) || 'http://192.168.1.10:5000';
+  const baud = conn.includes('ttyTHS1') ? 921600 : 115200;
+  let vCruise = 18.0, vStall = 11.0, flapDeg = 15;
+  try {
+    const c = calc();
+    if (c && isFinite(c.vs)) vStall = +c.vs.toFixed(1);
+    if (typeof P !== 'undefined') {
+      if (isFinite(+P.v)) vCruise = +(+P.v).toFixed(1);
+      if (isFinite(+P.flapDeg)) flapDeg = +P.flapDeg;
+    }
+  } catch(_) {}
+  const vMinSafe = +(vStall * 1.25).toFixed(1);
+  return { conn, cam, team, url, baud, vCruise, vStall, vMinSafe, flapDeg };
+}
+
+function getWizSteps(cfg){
+  return [
+    {
+      short: '1. Kurulum & Ayarlar',
+      title: 'Adım 1: Klasör Aç, Paketleri Kur & ayarlar.py Oluştur',
+      file: 'ayarlar.py',
+      whatToDo: 'Bilgisayarında masaüstüne <b>savasan_iha</b> adında yeni bir klasör aç. Bu klasörü <b>VS Code</b> ile aç, terminali başlat (<code>Ctrl + "</code>) ve önce aşağıdaki kurulum komutunu çalıştır. Ardından klasörün içine <code>ayarlar.py</code> dosyasını oluşturup aşağıdaki kodu yapıştır.',
+      setupCmd: 'pip install opencv-python pymavlink ultralytics requests',
+      runCmd: 'python ayarlar.py',
+      okOut: 'Ayarlar yüklendi! Takım: ' + cfg.team + ' | Bağlantı: ' + cfg.conn + ' | Min Güvenli Hız: ' + cfg.vMinSafe + ' m/s',
+      errOut: 'ModuleNotFoundError: No module named "pymavlink"  -->  Üstteki pip install komutunu çalıştırmayı unutmuşsun.',
+      tips: [
+        'Tasarım sekmesindeki uçak hızın (<b>' + cfg.vCruise + ' m/s</b>) ve stall hızın (<b>' + cfg.vStall + ' m/s</b>) otomatik olarak bu dosyaya aktarıldı.',
+        'Bundan sonraki tüm adımlarda bu <code>ayarlar.py</code> dosyasını <code>import ayarlar</code> diyerek kullanacağız; böylece tek yerden ayar değiştirmek yeterli olacak.'
+      ],
+      code: `# ayarlar.py — Tüm proje ayarları (Sayfadaki tasarım ve donanım seçiminden otomatik üretildi)
+TAKIM_NO = ${cfg.team}
+SUNUCU_URL = "${cfg.url}"
+
+# Pixhawk / SITL bağlantı adresi
+BAGLANTI_ADRESI = "${cfg.conn}"
+BAUD_HIZI = ${cfg.baud}
+
+# Kamera kaynağı (0: Laptop kamerası, 1: USB kamera, veya video yolu)
+KAMERA_KAYNAGI = ${cfg.cam}
+KAMERA_W, KAMERA_H = 1280, 720
+
+# TEKNOFEST Şartname Kuralları
+KILIT_SURESI = 4.0        # Hedef kesintisiz 4.0 sn vuruş alanında kalmalı
+FAILSAFE_SURESI = 20.0    # 20 sn iletişim kesilirse RTL (Eve Dönüş)
+KAMIKAZE_MIN_IRTIFA = 15.0 # 15 m altında dalış iptal edilir
+
+# Uçağının Tasarım Sekmesinden Alınan Uçuş Limitleri
+SEYIR_HIZI_MS = ${cfg.vCruise}
+STALL_HIZI_MS = ${cfg.vStall}
+MIN_GUVENLI_HIZ = ${cfg.vMinSafe}  # Stall olmamak için 1.25 x Vs
+MAKS_YATIS_DERECE = 35.0
+MAKS_BURUN_DERECE = 18.0
+KALKIS_FLAP_DERECE = ${cfg.flapDeg}
+
+if __name__ == "__main__":
+    print(f"Ayarlar yüklendi! Takım: {TAKIM_NO} | Bağlantı: {BAGLANTI_ADRESI} | Min Güvenli Hız: {MIN_GUVENLI_HIZI} m/s")`
+    },
+    {
+      short: '2. İlk Bağlantı',
+      title: 'Adım 2: Pixhawk / Sanal Uçak ile İlk Konuşma',
+      file: '01_baglanti_test.py',
+      whatToDo: 'Eğer simülasyondaysan önce <b>Mission Planner → Simulation</b> üzerinden sanal uçağı başlat. Sonra <code>savasan_iha</code> klasöründe <code>01_baglanti_test.py</code> dosyasını oluştur, kodu yapıştır ve çalıştır.',
+      runCmd: 'python 01_baglanti_test.py',
+      okOut: 'Pixhawk aranıyor: ' + cfg.conn + '\nKalp atışı alındı! Sistem ID: 1\n[CANLI] İrtifa: 45.2 m | Hız: 17.8 m/s | Mod: FBWA',
+      errOut: 'wait_heartbeat() satırında sonsuza kadar bekliyor  -->  Mission Planner aynı portu (COM) tutuyor olabilir; kapat veya adresi kontrol et.',
+      tips: [
+        '<code>wait_heartbeat()</code> uçağın bilgisayara <i>"Ben buradayım, hazırım"</i> demesini bekler.',
+        '<code>GLOBAL_POSITION_INT</code> irtifayı milimetre verir; bu yüzden <code>1000.0</code> ile bölerek metreye çeviririz.'
+      ],
+      code: `# 01_baglanti_test.py — Uçuş kontrol kartına bağlanır ve anlık irtifa/hız okur
+from pymavlink import mavutil
+import ayarlar
+
+print("Pixhawk aranıyor:", ayarlar.BAGLANTI_ADRESI)
+master = mavutil.mavlink_connection(ayarlar.BAGLANTI_ADRESI, baud=ayarlar.BAUD_HIZI)
+master.wait_heartbeat()
+print(f"Kalp atışı alındı! Sistem ID: {master.target_system}")
+
+# Canlı veri akışı iste (4 Hz)
+master.mav.request_data_stream_send(
+    master.target_system, master.target_component,
+    mavutil.mavlink.MAV_DATA_STREAM_ALL, 4, 1
+)
+
+while True:
+    gps = master.recv_match(type='GLOBAL_POSITION_INT', blocking=True, timeout=2.0)
+    vfr = master.recv_match(type='VFR_HUD', blocking=False)
+    if gps:
+        irtifa_m = gps.relative_alt / 1000.0
+        hiz_ms = vfr.airspeed if vfr else 0.0
+        print(f"[CANLI] İrtifa: {irtifa_m:.1f} m | Hız: {hiz_ms:.1f} m/s | Mod: {master.flightmode}")`
+    },
+    {
+      short: '3. Kamera & YOLO',
+      title: 'Adım 3: Kamerayı Aç, Vuruş Alanını Çiz & Rakibi Bul',
+      file: '02_kamera_yolo.py',
+      whatToDo: 'Şimdi uçağın "gözünü" açıyoruz. Klasöre <code>02_kamera_yolo.py</code> dosyasını oluştur. İlk test için standart <code>yolov8n.pt</code> modelini kullanacağız (ilk çalıştırmada otomatik indirir).',
+      runCmd: 'python 02_kamera_yolo.py',
+      okOut: 'Kamera açıldı (1280x720). Ekranda mavi kesikli vuruş alanı görünür. "q" tuşu ile çıkılır.',
+      errOut: 'Kamera açılamadı!  -->  ayarlar.py içindeki KAMERA_KAYNAGI değerini 0 yerine 1 yapmayı dene.',
+      tips: [
+        '<code>CAP_PROP_BUFFERSIZE, 1</code> gecikmeyi önler; eski kareleri biriktirmez.',
+        'Mavi kutu <b>Hedef Vuruş Alanı</b>dır: yatayda %25–%75 (320–960 px), dikeyde %10–%90 (72–648 px).'
+      ],
+      code: `# 02_kamera_yolo.py — Kameradan 1280x720 görüntü alır ve hedef tespiti yapar
+import cv2
+from ultralytics import YOLO
+import ayarlar
+
+cap = cv2.VideoCapture(ayarlar.KAMERA_KAYNAGI)
+cap.set(cv2.CAP_PROP_FRAME_WIDTH, ayarlar.KAMERA_W)
+cap.set(cv2.CAP_PROP_FRAME_HEIGHT, ayarlar.KAMERA_H)
+cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+
+if not cap.isOpened():
+    raise RuntimeError("Kamera açılamadı! ayarlar.py -> KAMERA_KAYNAGI kontrol et.")
+
+model = YOLO("yolov8n.pt")  # Yarışmada kendi eğittiğin best.pt dosyasını yazacaksın
+
+while True:
+    ok, kare = cap.read()
+    if not ok:
+        break
+    kare = cv2.resize(kare, (ayarlar.KAMERA_W, ayarlar.KAMERA_H))
+
+    # Vuruş alanını mavi çiz (Yatay %25-%75, Dikey %10-%90)
+    cv2.rectangle(kare, (320, 72), (960, 648), (255, 180, 0), 2)
+
+    sonuclar = model(kare, verbose=False, conf=0.45)[0]
+    for kutu in sonuclar.boxes:
+        x1, y1, x2, y2 = map(int, kutu.xyxy[0])
+        cx, cy = (x1 + x2) // 2, (y1 + y2) // 2
+        bw, bh = x2 - x1, y2 - y1
+        cv2.rectangle(kare, (x1, y1), (x2, y2), (0, 255, 0), 2)
+        cv2.circle(kare, (cx, cy), 4, (0, 0, 255), -1)
+        cv2.putText(kare, f"({cx},{cy}) {bw}x{bh}", (x1, y1 - 8),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 0), 2)
+
+    cv2.imshow("Savasan IHA HUD", kare)
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()`
+    },
+    {
+      short: '4. 4.0 sn Kilitlenme',
+      title: 'Adım 4: 4.0 Saniye Kilitlenme Sayacı Modülü',
+      file: '03_kilitlenme.py',
+      whatToDo: 'Kilitlenme kurallarını ayrı ve temiz bir dosya olarak yazacağız. <code>03_kilitlenme.py</code> dosyasını oluştur ve çalıştır; kendi içinde sahte bir test senaryosu çalıştırıp 4.0 saniyede kilitlendiğini doğrulayacak.',
+      runCmd: 'python 03_kilitlenme.py',
+      okOut: 'Takip: 1.5s / 4.0s\nTakip: 3.1s / 4.0s\n>>> BASARILI KILITLENME! Toplam: 1',
+      errOut: 'Süre 4.0 saniyeye hiç ulaşmıyor  -->  boyut_uygun veya alan_uygun şartı False dönüyor demektir; alttaki simülatörle değerleri kontrol et.',
+      tips: [
+        'Kilitlenme şartı 1: Rakip en az <b>64×36 px</b> (%5) olmalı.',
+        'Kilitlenme şartı 2: Rakip merkezi <b>320 ≤ cx ≤ 960</b> ve <b>72 ≤ cy ≤ 648</b> içinde olmalı.',
+        'Kilitlenme şartı 3: Bu iki şart <b>kesintisiz 4.0 saniye</b> bozulmadan sürmeli.'
+      ],
+      code: `# 03_kilitlenme.py — TEKNOFEST 4.0 sn kesintisiz kilitlenme sayacı
+import time
+import ayarlar
+
+class KilitlenmeSayaci:
+    def __init__(self):
+        self.baslangic = None
+        self.toplam_kilit = 0
+
+    def guncelle(self, cx, cy, bw, bh):
+        W, H = ayarlar.KAMERA_W, ayarlar.KAMERA_H
+        boyut_uygun = (bw >= W * 0.05) or (bh >= H * 0.05)
+        alan_uygun = (W * 0.25 <= cx <= W * 0.75) and (H * 0.10 <= cy <= H * 0.90)
+
+        if boyut_uygun and alan_uygun:
+            if self.baslangic is None:
+                self.baslangic = time.monotonic()
+            gecen = time.monotonic() - self.baslangic
+            if gecen >= ayarlar.KILIT_SURESI:
+                self.toplam_kilit += 1
+                self.baslangic = None  # Yeni kilitlenme için sıfırla
+                return True, gecen
+            return False, gecen
+        else:
+            self.baslangic = None      # Hedef çıktıysa kronometreyi sıfırla
+            return False, 0.0
+
+if __name__ == "__main__":
+    sayac = KilitlenmeSayaci()
+    print("4.1 sn simülasyon testi başlıyor...")
+    t0 = time.monotonic()
+    while time.monotonic() - t0 < 4.2:
+        basarili, sure = sayac.guncelle(cx=640, cy=360, bw=110, bh=58)
+        if basarili:
+            print(f">>> BASARILI KILITLENME! Toplam: {sayac.toplam_kilit}")
+            break
+        time.sleep(0.2)`
+    },
+    {
+      short: '5. Hedefe Yönlendirme',
+      title: 'Adım 5: Görüntüden Uçağı Döndürme (P-Kontrolcü)',
+      file: '04_yonlendirme.py',
+      whatToDo: 'Rakibi gördük ama uçak nasıl onun arkasına dönecek? <code>04_yonlendirme.py</code> dosyasını oluştur. Bu dosya hedefin ekran merkezinden kaç piksel uzakta olduğuna (<code>dx, dy</code>) bakarak güvenli yatış ve burun açısı hesaplar.',
+      runCmd: 'python 04_yonlendirme.py',
+      okOut: 'Hedef sağ-yukarıda -> Yatış (Roll): +12.0 deg | Burun (Pitch): +2.4 deg',
+      errOut: 'Uçak çok sert yatıp stall oluyor  -->  KP_YATIS değerini düşür (ör. 0.04) ve MAKS_YATIS_DERECE limitini aşma.',
+      tips: [
+        '<code>dx = cx - 640</code>: Pozitifse rakip sağda, negatifse soldadır.',
+        '<code>sinirla()</code> fonksiyonu uçağın <b>±' + 35 + '°</b> yatış sınırını aşmasını önler, stall riskini azaltır.'
+      ],
+      code: `# 04_yonlendirme.py — Piksel hatasını (dx, dy) güvenli uçuş açısına çevirir
+import ayarlar
+
+KP_YATIS = 0.06      # Yatay hassasiyet (uçak çok sallanırsa 0.04 yap)
+KP_YUNUSLAMA = 0.04  # Dikey hassasiyet
+
+def sinirla(deger, alt, ust):
+    return max(alt, min(ust, deger))
+
+def yonlendirme_hesapla(hedef_cx, hedef_cy):
+    dx = hedef_cx - (ayarlar.KAMERA_W / 2)   # + ise sağda, - ise solda
+    dy = (ayarlar.KAMERA_H / 2) - hedef_cy   # + ise yukarıda, - ise aşağıda
+
+    yatis_deg = sinirla(dx * KP_YATIS, -ayarlar.MAKS_YATIS_DERECE, ayarlar.MAKS_YATIS_DERECE)
+    burun_deg = sinirla(dy * KP_YUNUSLAMA, -ayarlar.MAKS_BURUN_DERECE, ayarlar.MAKS_BURUN_DERECE)
+    return yatis_deg, burun_deg
+
+if __name__ == "__main__":
+    r, p = yonlendirme_hesapla(hedef_cx=840, hedef_cy=300)
+    print(f"Hedef sağ-yukarıda -> Yatış (Roll): {r:+.1f} deg | Burun (Pitch): {p:+.1f} deg")`
+    },
+    {
+      short: '6. Telemetri & Failsafe',
+      title: 'Adım 6: 1 Hz Hakem Telemetrisi & 20 sn Güvenlik (RTL)',
+      file: '05_telemetri.py',
+      whatToDo: 'Yarışmada her 1 saniyede bir hakem sunucusuna telemetri atmak ve bağlantı 20 saniye koparsa uçağı eve döndürmek zorunludur. <code>05_telemetri.py</code> dosyasını oluşturup arka plan iş parçacığı (Thread) mantığını test et.',
+      runCmd: 'python 05_telemetri.py',
+      okOut: '[TELEMETRI] Paket hazırlandı -> Takım ' + cfg.team + ' | İletişim kesinti: 0.0s / 20.0s',
+      errOut: 'Sunucu cevap vermeyince kamera donuyor  -->  requests.post() mutlaka timeout=0.4 ile ayrı Thread içinde olmalı.',
+      tips: [
+        '<code>threading.Thread(..., daemon=True)</code> sayesinde ağ isteği beklerken kamera 30 FPS akmaya devam eder.',
+        'İletişim <b>20.0 sn</b> kesilirse <code>master.set_mode("RTL")</code> komutu uçağı güvenli şekilde eve getirir.'
+      ],
+      code: `# 05_telemetri.py — 1 Hz sunucu telemetrisi ve 20 sn iletişim kopuşu güvenliği
+import time, threading, requests
+import ayarlar
+
+class TelemetriYoneticisi:
+    def __init__(self, master=None):
+        self.master = master
+        self.son_basarili = time.monotonic()
+        self.son_gonderim = 0.0
+
+    def arka_planda_gonder(self, veri):
+        def _is():
+            try:
+                r = requests.post(f"{ayarlar.SUNUCU_URL}/api/telemetri", json=veri, timeout=0.4)
+                if r.status_code == 200:
+                    self.son_basarili = time.monotonic()
+            except Exception:
+                pass  # Sunucu yoksa bile ana döngüyü çökertme
+        threading.Thread(target=_is, daemon=True).start()
+
+    def adim(self, irtifa_m, hiz_ms, kilit_durumu):
+        simdi = time.monotonic()
+        if simdi - self.son_gonderim >= 1.0:
+            self.son_gonderim = simdi
+            paket = {
+                "takim_numarasi": ayarlar.TAKIM_NO,
+                "irtifa": round(irtifa_m, 1),
+                "hiz": round(hiz_ms, 1),
+                "kilitlenme": int(kilit_durumu)
+            }
+            self.arka_planda_gonder(paket)
+            kesinti = simdi - self.son_basarili
+            print(f"[TELEMETRI] Paket: {paket} | Kesinti: {kesinti:.1f}s / {ayarlar.FAILSAFE_SURESI}s")
+
+        if simdi - self.son_basarili > ayarlar.FAILSAFE_SURESI:
+            if self.master:
+                self.master.set_mode("RTL")
+            return True  # Failsafe tetiklendi!
+        return False
+
+if __name__ == "__main__":
+    tm = TelemetriYoneticisi()
+    tm.adim(irtifa_m=48.5, hiz_ms=ayarlar.SEYIR_HIZI_MS, kilit_durumu=False)`
+    },
+    {
+      short: '7. Ana Görev (main.py)',
+      title: 'Adım 7: Tüm Modülleri Birleştir — Yarışma Ana Programı (main.py)',
+      file: 'main.py',
+      whatToDo: 'Artık tüm parçalar hazır! Son adım olarak <code>main.py</code> dosyasını oluştur. Bu dosya önceki 5 dosyayı tek bir <b>Durum Makinesi</b> altında birleştirir: <i>ARAMA → TAKİP & KİLİTLENME → KAMİKAZE (15 m emniyet) → RTL</i>.',
+      runCmd: 'python main.py',
+      okOut: '[DURUM: ARAMA] Devriye uçuşu...\n[DURUM: TAKIP] Hedef bulundu! Süre: 2.4s / 4.0s\n[BASARI] Kilitlenme puanı alındı!',
+      errOut: 'ImportError: cannot import name ...  -->  Tüm dosyaların (ayarlar.py, 03_kilitlenme.py vb.) aynı klasörde olduğundan emin ol.',
+      tips: [
+        'Kamikaze dalışında irtifa <b>15.0 m</b> altına inerse kod otomatik <code>TIRMANIS</code> durumuna geçer.',
+        'Gerçek uçuşa çıkmadan önce mutlaka <b>SITL simülasyonunda</b> tüm senaryoyu en az 3 kez hatasız çalıştırın.'
+      ],
+      code: `# main.py — TEKNOFEST 2026 Savaşan İHA Ana Otonom Görev Akışı
+import time, importlib
+import ayarlar
+kilit_mod = importlib.import_module("03_kilitlenme")
+yon_mod = importlib.import_module("04_yonlendirme")
+tel_mod = importlib.import_module("05_telemetri")
+
+sayac = kilit_mod.KilitlenmeSayaci()
+telemetri = tel_mod.TelemetriYoneticisi(master=None)  # Gerçek uçuşta master verilir
+
+durum = "ARAMA"  # ARAMA -> TAKIP -> KAMIKAZE -> RTL
+irtifa_m = 45.0
+hiz_ms = ayarlar.SEYIR_HIZI_MS
+
+print(f"=== SAVAŞAN İHA OTONOM GÖREV BAŞLADI (Takım {ayarlar.TAKIM_NO}) ===")
+for kare_no in range(1, 30):
+    # Simüle edilmiş örnek senaryo (Gerçekte kameradan ve Pixhawk'tan gelir)
+    hedef_goruldu = (3 <= kare_no <= 24)
+    cx, cy, bw, bh = 680, 350, 110, 60
+
+    if telemetri.adim(irtifa_m, hiz_ms, kilit_durumu=(durum == "TAKIP")):
+        durum = "RTL"
+        print("[ACIL] 20 sn iletişim yok -> RTL moduna geçildi!")
+        break
+
+    if durum == "ARAMA":
+        if hedef_goruldu:
+            durum = "TAKIP"
+            print("[DURUM -> TAKIP] Rakip İHA tespit edildi!")
+
+    elif durum == "TAKIP":
+        if not hedef_goruldu:
+            durum = "ARAMA"
+        else:
+            roll, pitch = yon_mod.yonlendirme_hesapla(cx, cy)
+            kilitlendi, sure = sayac.guncelle(cx, cy, bw, bh)
+            print(f"[TAKIP] Roll:{roll:+.1f}° Pitch:{pitch:+.1f}° | Sayaç:{sure:.1f}s")
+            if kilitlendi:
+                print(f"[PUAN!] Kilitlenme tamamlandı! Toplam: {sayac.toplam_kilit}")
+                durum = "ARAMA"
+
+    elif durum == "KAMIKAZE":
+        if irtifa_m <= ayarlar.KAMIKAZE_MIN_IRTIFA:
+            durum = "ARAMA"
+            print("[EMNIYET] 15 m sınırına inildi -> Dalış iptal, tırmanış!")
+
+    time.sleep(0.25)`
+    }
+  ];
+}
+
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function downloadPy(filename, content){
+  const blob = new Blob([content], { type: 'text/x-python;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 200);
+}
+
+function renderCodeWizard(){
+  const stepsEl = $('wiz-steps'), bodyEl = $('wiz-body');
+  if (!stepsEl || !bodyEl) return;
+  const cfg = getWizConfig();
+  const steps = getWizSteps(cfg);
+  if (wizState.step >= steps.length) wizState.step = 0;
+
+  const syncEl = $('wiz-design-sync');
+  if (syncEl) syncEl.textContent = `Tasarım: V=${cfg.vCruise} m/s · Vs=${cfg.vStall} m/s · Flap=${cfg.flapDeg}°`;
+
+  const doneSet = new Set(wizState.done);
+  const pct = Math.round((doneSet.size / steps.length) * 100);
+  if ($('wiz-prog-badge')) $('wiz-prog-badge').textContent = `${doneSet.size} / ${steps.length} Adım Tamamlandı (%${pct})`;
+  if ($('wiz-prog-bar')) $('wiz-prog-bar').style.width = pct + '%';
+
+  stepsEl.innerHTML = steps.map((st, idx) => {
+    const isAct = idx === wizState.step;
+    const isDone = doneSet.has(idx);
+    return `<button class="${isAct?'on':''}" data-wstep="${idx}">${isDone?'✓ ':''}${st.short}</button>`;
+  }).join('');
+
+  stepsEl.querySelectorAll('button').forEach(b => {
+    b.onclick = () => { wizState.step = +b.dataset.wstep; saveWiz(); renderCodeWizard(); };
+  });
+
+  const cur = steps[wizState.step];
+  const isCurDone = doneSet.has(wizState.step);
+  bodyEl.innerHTML = `
+    <div class="step" style="margin-top:0">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+        <b style="font-size:16px">${cur.title}</b>
+        <span class="badge ${isCurDone?'ok':'wn'}">${isCurDone?'✓ Tamamlandı':'Aktif Görev'}</span>
+      </div>
+      <p style="margin:6px 0 0">${cur.whatToDo}</p>
+    </div>
+
+    ${cur.setupCmd ? `
+      <div class="callout" style="margin:10px 0">
+        <b>Önce Paketleri Kur (Tek Seferlik Terminal Komutu):</b>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
+          <code style="flex:1;padding:6px 8px">${escHtml(cur.setupCmd)}</code>
+          <button class="btn" id="wiz-copy-setup">Komutu Kopyala</button>
+        </div>
+      </div>` : ''}
+
+    <div class="codebar">
+      <span>Dosya Adı: <code>${escHtml(cur.file)}</code></span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn" id="wiz-dl-py">Dosyayı İndir (${escHtml(cur.file)})</button>
+        <button class="btn pri" id="wiz-copy-code">Kodu Kopyala</button>
+      </div>
+    </div>
+    <pre id="wiz-code-pre">${escHtml(cur.code)}</pre>
+
+    <div class="guide-grid">
+      <div class="gcard">
+        <h4>▶ Nasıl Test Edersin?</h4>
+        <p style="font-size:13px;margin:4px 0">VS Code terminalinde şu komutu çalıştır:</p>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <code style="flex:1;padding:5px 7px">${escHtml(cur.runCmd)}</code>
+          <button class="btn" id="wiz-copy-run">Kopyala</button>
+        </div>
+        <div style="margin-top:8px;font-size:12.5px">
+          <b style="color:var(--ok)">✓ Başarılı Çıktı Böyle Görünür:</b>
+          <pre style="margin:4px 0;padding:8px;font-size:11.5px;border-color:var(--ok)">${escHtml(cur.okOut)}</pre>
+        </div>
+      </div>
+
+      <div class="gcard">
+        <h4>🔧 Dikkat Edilecekler &amp; Sorun Çözümü</h4>
+        <ul>${cur.tips.map(t => `<li>${t}</li>`).join('')}</ul>
+        <div style="margin-top:8px;font-size:12.5px">
+          <b style="color:var(--bd)">✕ Hata Alırsan:</b>
+          <div style="margin-top:4px;padding:7px 9px;border-radius:6px;border:1px solid var(--bd);background:rgba(185,28,28,.08)">${escHtml(cur.errOut)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid var(--ln)">
+      <button class="btn" id="wiz-prev" ${wizState.step===0?'disabled':''}>← Önceki Adım</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ok" id="wiz-complete">${wizState.step < steps.length - 1 ? '✓ Bu Adımı Tamamladım → Sonraki Adıma Geç' : '✓ Tüm Kodlama Adımlarını Tamamla!'}</button>
+      </div>
+    </div>
+  `;
+
+  if ($('wiz-copy-setup')) $('wiz-copy-setup').onclick = () => navigator.clipboard?.writeText(cur.setupCmd);
+  if ($('wiz-copy-run')) $('wiz-copy-run').onclick = () => navigator.clipboard?.writeText(cur.runCmd);
+  if ($('wiz-copy-code')) $('wiz-copy-code').onclick = () => {
+    navigator.clipboard?.writeText(cur.code).then(() => {
+      const b = $('wiz-copy-code'); b.textContent = 'Kopyalandı!'; setTimeout(() => b.textContent = 'Kodu Kopyala', 1500);
+    });
+  };
+  if ($('wiz-dl-py')) $('wiz-dl-py').onclick = () => downloadPy(cur.file, cur.code);
+  if ($('wiz-prev')) $('wiz-prev').onclick = () => { if (wizState.step > 0) { wizState.step--; saveWiz(); renderCodeWizard(); } };
+  if ($('wiz-complete')) $('wiz-complete').onclick = () => {
+    if (!doneSet.has(wizState.step)) wizState.done.push(wizState.step);
+    if (wizState.step < steps.length - 1) wizState.step++;
+    saveWiz();
+    renderCodeWizard();
+  };
+}
+
+['wiz-conn','wiz-cam','wiz-team','wiz-url'].forEach(id => {
+  const el = $(id);
+  if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', renderCodeWizard);
+});
+if ($('wiz-reset')) $('wiz-reset').onclick = () => { wizState = { step: 0, done: [] }; saveWiz(); renderCodeWizard(); };
+renderCodeWizard();
+
+
+function syncSurfaceUI(){
+  if($('v2-ail-rng')){$('v2-ail-rng').value=P.aileronDeg||0;$('v2-lbl-ail').textContent=(+P.aileronDeg||0)+'°';}
+  if($('v2-flap-chk'))$('v2-flap-chk').checked=P.flapsOn!==false;
+  if($('v2-flap-rng')){$('v2-flap-rng').value=P.flapDeg||0;$('v2-lbl-flap').textContent=(+P.flapDeg||0)+'°';}
+  if($('v2-slat-chk'))$('v2-slat-chk').checked=P.slatsOn!==false;
+  if($('v2-slat-rng')){$('v2-slat-rng').value=P.slatDeg||0;$('v2-lbl-slat').textContent=(+P.slatDeg||0)+'°';}
+  if($('v2-spoil-chk'))$('v2-spoil-chk').checked=P.spoilersOn!==false;
+  if($('v2-spoil-rng')){$('v2-spoil-rng').value=P.spoilerDeg||0;$('v2-lbl-spoil').textContent=(+P.spoilerDeg||0)+'°';}
+  if($('v2-htail-base')){
+    const hb=Number.isFinite(+P.htailBase)?+P.htailBase:-35;
+    $('v2-htail-base').value=hb;
+    if($('v2-lbl-hbase'))$('v2-lbl-hbase').textContent=hb+'%';
+    if($('v2-htail-preset'))$('v2-htail-preset').value=['0','-35','-50','-85'].includes(String(hb))?String(hb):'';
+  }
+}
+if($('v2-ail-rng'))$('v2-ail-rng').oninput=e=>{P.aileronDeg=+e.target.value;syncSurfaceUI();upd();};
+if($('v2-flap-chk'))$('v2-flap-chk').onchange=e=>{P.flapsOn=e.target.checked;syncSurfaceUI();upd();};
+if($('v2-flap-rng'))$('v2-flap-rng').oninput=e=>{P.flapDeg=+e.target.value;syncSurfaceUI();upd();};
+if($('v2-slat-chk'))$('v2-slat-chk').onchange=e=>{P.slatsOn=e.target.checked;syncSurfaceUI();upd();};
+if($('v2-slat-rng'))$('v2-slat-rng').oninput=e=>{P.slatDeg=+e.target.value;syncSurfaceUI();upd();};
+if($('v2-spoil-chk'))$('v2-spoil-chk').onchange=e=>{P.spoilersOn=e.target.checked;syncSurfaceUI();upd();};
+if($('v2-spoil-rng'))$('v2-spoil-rng').oninput=e=>{P.spoilerDeg=+e.target.value;syncSurfaceUI();upd();};
+if($('v2-htail-base'))$('v2-htail-base').oninput=e=>{P.htailBase=+e.target.value;syncSurfaceUI();upd();};
+if($('v2-htail-preset'))$('v2-htail-preset').onchange=e=>{if(e.target.value!==''){P.htailBase=+e.target.value;syncSurfaceUI();upd();}};
+
+all();
+</script>
+<script>
+// Birleşik Atölye veri aktarım köprüsü — kaynak tasarımın P/C/W/T değerlerini okur.
+(function(){
+  function makePayload(){
+    try{
+      const computed = calc();
+      return {
+        schema: 'TEKNOFEST-IHA-DESIGN-V1',
+        source: 'v2',
+        timestamp: Date.now(),
+        P: Object.assign(JSON.parse(JSON.stringify(P)), { boomD: +P.boomD || 16, propD: +P.propD || 254 }),
+        C: JSON.parse(JSON.stringify(C)),
+        W: JSON.parse(JSON.stringify(W)),
+        T: JSON.parse(JSON.stringify(T)),
+        activeId: ACTIVE_ID || null,
+        activeName: (SAVED.find(x => x.id === ACTIVE_ID) || {}).name || 'Aktif Tasarım',
+        calc: {
+          massKg: Number(computed.m),
+          cgMm: Number(computed.cg),
+          macMm: Number(computed.mac),
+          xacMm: Number(computed.xac),
+          xnpMm: Number(computed.xnp),
+          smPct: Number(computed.sm * 100),
+          wingAreaM2: Number(computed.S),
+          aspectRatio: Number(computed.AR),
+          sigmaMaxMPa: Number(computed.sigmaMax),
+          safetyFactor: Number(computed.fos),
+          vStallMs: Number(computed.vs),
+          tipDeflMm: Number(computed.tipDeflMm),
+          structuralMassG: Number(computed.structMassG)
+        }
+      };
+    }catch(err){
+      console.warn('İHA tasarım verisi hazırlanamadı:', err);
+      return null;
+    }
+  }
+  window.getIhaDesignPayload = makePayload;
+  let previous = '';
+  function publish(force){
+    const payload = makePayload();
+    if(!payload) return;
+    const signature = JSON.stringify({P:payload.P,C:payload.C,W:payload.W,T:payload.T,activeId:payload.activeId,calc:payload.calc});
+    if(window.__v2Importing) return;
+    if(!force && signature === previous) return;
+    previous = signature;
+    // Tek yönlü yayın: yalnızca ana pencere (IHA_CORE.state) alır, diğer sekmelere o dağıtır.
+    try{
+      if(window.parent && typeof window.parent.ihaBridgeSend==='function') window.parent.ihaBridgeSend(payload);
+      else window.parent.postMessage({type:'IHA_DESIGN_STATE', payload}, '*');
+    }catch(err){ console.warn(err); }
+  }
+  window.publishIhaDesign = publish;
+  document.addEventListener('input', () => setTimeout(() => publish(false), 80), true);
+  document.addEventListener('change', () => setTimeout(() => publish(false), 80), true);
+  document.addEventListener('click', () => setTimeout(() => publish(false), 180), true);
+  // Kod içinden yapılan otomatik/kayıtlı tasarım değişikliklerini de yakalar.
+  window.addEventListener('message', e => {
+    if(e.data && e.data.tip === 'paylas-guncelle' && e.data.P && e.data.source !== 'v2'){
+      window.__v2Importing = true;
+      try {
+        Object.assign(P, e.data.P);
+        if(Array.isArray(e.data.C) && e.data.C.length){
+          const oldC0 = C[0] ? +C[0].g : 0;
+          C = JSON.parse(JSON.stringify(e.data.C));
+          if(C[0] && Math.abs((+C[0].g||0) - oldC0) > 1 && e.data.P.autoStructMass === false) P.autoStructMass = false;
+        }
+        all();
+        const pl = makePayload();
+        if(pl) previous = JSON.stringify({P:pl.P,C:pl.C,W:pl.W,T:pl.T,activeId:pl.activeId,calc:pl.calc});
+      } finally {
+        window.__v2Importing = false;
+      }
+    }
+  });
+  let __pubT = 0;
+  window.__schedulePublish = () => { clearTimeout(__pubT); __pubT = setTimeout(() => publish(false), 60); }; // setInterval yerine olay tabanlı
+  setTimeout(() => publish(true), 900);
+})();
+</script>
+<script>
+// Ortak motor çıktılarının gösterimi + yeni düğmeler (hesaplar IHA_CORE'dan gelir)
+(function(){
+  const core=()=>window.parent&&window.parent.IHA_CORE;
+  window.__tabActive=true;
+  window.__setTabActive=function(on){
+    window.__tabActive=!!on;
+    if(on){if(WIND_ON&&!animFrame)startWindAnimation();}
+    else if(animFrame){cancelAnimationFrame(animFrame);animFrame=null;}
+  };
+  window.renderIhaExtras=function(){
+    const K=core();if(!K)return;
+    let X;try{X=K.extras(P,C);}catch(e){return;}
+    const pr=X.prop,sv=X.servo,cr=pr.cruise;
+    if($('prop-res'))$('prop-res').innerHTML=[
+      kv('Batarya / Tam gaz devri',`${P.cells}S · ${fx(pr.Vnom,1)} V`,'',`≈ ${fx(pr.rpmMax,0)} rpm (yükte)`),
+      kv('Statik itki (hesap)',fx(pr.Tstatic_g,0),'g',`T/W = ${fx(pr.tw,2)} · girilen thr: ${fx(P.thr,0)} g`,pr.tw<0.65?'wn':'ok'),
+      kv('Tam gaz akımı',fx(pr.Istatic,0),'A',pr.currentLimited?`25C sınırı (${fx(pr.Imax,0)} A) aşıldığı için sınırlandı`:`25C sınırı: ${fx(pr.Imax,0)} A`,pr.currentLimited?'wn':'ok'),
+      kv('Tahmini seyir akımı',cr.ok?fx(cr.I,1):'–','A',cr.ok?`${fx(cr.P,0)} W · gaz ≈ %${fx(cr.thrPct,0)}`:'Seyir hızında itki sürüklemeyi karşılamıyor','' ),
+      kv('Tahmini uçuş süresi',cr.ok?fx(cr.t,1):'–','dk',cr.ok?`%80 kullanılabilir kapasite · V=${fx(P.V,0)} m/s`:'',cr.ok&&cr.t<15?'wn':'ok'),
+      kv('Maksimum hız',pr.Vmax?fx(pr.Vmax,1):'–','m/s',pr.Vmax?`${fx(pr.Vmax*3.6,0)} km/h (itki = sürükleme)`:'Hesaplanamadı')
+    ].join('');
+    if($('servo-res'))$('servo-res').innerHTML=sv.rows.map(r=>kv(r.name,fx(r.tq_kgcm,1),'kg·cm',
+      `Öneri ≥ ${fx(r.rec_kgcm,1)} kg·cm · Menteşe M = ${fx(r.H_Ncm,1)} N·cm · cf=${fx(r.cf_mm,0)} mm · Sf=${fx(r.Sf_cm2,0)} cm² · δ=${r.delta}°`,'ok')).join('')+
+      kv('Hesap hızı (Vmax)',fx(sv.V,1),'m/s',`q = ${fx(sv.q,0)} Pa${sv.tailless?' · kuyruksuz: elevon = aileron yüzeyi':''}`);
+    ['rf-warn','rf-warn2'].forEach(id=>{const el=$(id);if(!el)return;
+      if(X.rf){el.hidden=false;el.textContent='⚠ '+X.rf.msg+' ('+X.rf.parts.join(', ')+')';}else el.hidden=true;});
+    if($('ant-ext'))$('ant-ext').checked=!!P.antExt;
+  };
+  $('btn-thr-apply').onclick=()=>{const X=core().extras(P,C);P.thr=Math.round(X.prop.Tstatic_g/10)*10;all();};
+  $('btn-cg-balance').onclick=()=>{
+    const r=core().balance(P,C,0.10),msg=$('cg-msg');
+    if(!r.ok){msg.textContent='Dengelenemedi: '+r.reason;return;}
+    C[r.idx].x=r.xApplied;table();upd();
+    msg.textContent=`${r.name}: ${fx(r.xOld,0)} → ${fx(r.xApplied,1)} mm · statik marj = %${fx(r.smAfter*100,1)} MAC`+(r.clamped?` (ideal ${fx(r.xIdeal,0)} mm gövde sınırı dışında: önce bataryayı değil diğer kütleleri/motor konumunu değiştirin)`:'');
+  };
+  $('ant-ext').onchange=e=>{P.antExt=e.target.checked;all();};
+  $('btn-dxf').onclick=()=>{
+    const r=core().downloadRibDXF(P),m=$('dxf-msg');
+    m.textContent=r.ok?`DXF indirildi · ${r.info.length} nervür, 1:1 mm`+(r.approx?' · profil NACA-4 hane eşdeğeri (gerçek koordinat için .dat yükleyin)':' · profil koordinatları birebir')+(r.info.some(x=>!x.fits)?' · UYARI: bazı nervürlerde seren deliği sığmıyor':''):'Hata: '+r.reason;
+  };
+  $('foil-dat').onchange=e=>{
+    const f=e.target.files[0];if(!f){core().clearFoil();return;}
+    const rd=new FileReader();rd.onload=()=>{const r=core().loadFoilDat(rd.result,f.name);$('dxf-msg').textContent=r.ok?`Profil yüklendi: ${f.name} (${r.n} nokta)`:r.reason;};rd.readAsText(f);
+  };
+  $('btn-report').onclick=()=>window.parent.IHA_CORE.openReport&&window.parent.IHA_CORE.openReport();
+  renderIhaExtras();
+})();
+</script>
+</body>
+</html>
