@@ -2060,11 +2060,12 @@ function checkNameDuplicate() {
       <div style="font-weight:600; margin-bottom:6px;">⚠️ Bu ürün sistemde zaten kayıtlı olabilir. Yeni ürün olarak mı devam edelim, yoksa aşağıdakinin üstüne mi ekleyelim?</div>
       ${matches.map(m => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 0; border-top:1px dashed var(--steel-line);">
-          <span>${m.product.name} <small style="color:var(--steel); font-family:'IBM Plex Mono';">(${m.product.code}, stok: ${m.product.qty ?? 0})</small></span>
+          <span style="display:flex; align-items:center; gap:8px;">${prodThumbHtml(m.product.code, 56)}<span>${m.product.name} <small style="color:var(--steel); font-family:'IBM Plex Mono';">(${m.product.code}, stok: ${m.product.qty ?? 0})</small></span></span>
           <button type="button" class="sm-btn" style="flex-shrink:0;" onclick="openEditModal('${m.product.code}')">Üstüne Ekle / Düzenle</button>
         </div>
       `).join('')}
     `;
+    hydrateFisThumbs(warnBox);
   }, 250);
 }
 
@@ -2549,6 +2550,60 @@ function applyCartThumb(el, src) {
   el.appendChild(img);
 }
 
+// ============================================================
+// MALZEME FİŞİ: stokta kayıtlı ürünün fotoğrafını küçük resim olarak gösterme
+// ("bu ürün zaten kayıtlı" uyarılarında ve fiş satırlarında). Fotoğraf önce
+// imageCache'ten, yoksa dbProductImages'tan bir kez çekilip önbelleğe alınır.
+// ============================================================
+function prodThumbHtml(code, size) {
+  if (!code) return '';
+  size = size || 56;
+  const c = String(code).replace(/"/g, '&quot;');
+  return `<span class="fis-prod-thumb" data-code="${c}" style="width:${size}px;height:${size}px;" title="Stokta kayıtlı ürünün fotoğrafı">📦</span>`;
+}
+
+function applyFisThumb(el, src) {
+  if (!el || !src) return;
+  el.textContent = '';
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = '';
+  img.onclick = (e) => { e.stopPropagation(); if (typeof openImageModal === 'function') openImageModal(src); };
+  el.appendChild(img);
+}
+
+function hydrateFisThumbs(root) {
+  (root || document).querySelectorAll('.fis-prod-thumb[data-code]:not([data-done])').forEach(el => {
+    el.setAttribute('data-done', '1');
+    const code = el.getAttribute('data-code');
+    if (!code) return;
+    if (Object.prototype.hasOwnProperty.call(imageCache, code)) { applyFisThumb(el, imageCache[code]); return; }
+    if (typeof dbProductImages === 'undefined') return;
+    dbProductImages.child(code).once('value', snap => {
+      const val = snap.val();
+      imageCache[code] = val || null;
+      if (!val) return;
+      document.querySelectorAll('.fis-prod-thumb[data-code]').forEach(t => {
+        if (t.getAttribute('data-code') === code) applyFisThumb(t, val);
+      });
+    });
+  });
+}
+
+// Fişteki YENİ görünen kalem için stokta benzer kayıtlı ürünleri (en fazla 2) bulur.
+// Sonuç 30 sn önbelleğe alınır; fiş kaydına yazılmasın diye WeakMap kullanılır.
+const _fisSimCache = new WeakMap();
+function fisSimilarForItem(item) {
+  if (!item || !item.isNew || !item.aiOriginalName) return [];
+  const c = _fisSimCache.get(item);
+  const now = Date.now();
+  if (c && c.name === item.aiOriginalName && now - c.at < 30000) return c.list;
+  let list = [];
+  try { list = findSimilarProducts(item.aiOriginalName, 2); } catch (e) { list = []; }
+  _fisSimCache.set(item, { name: item.aiOriginalName, at: now, list });
+  return list;
+}
+
 // Sepet satırındaki ürün fotoğrafı: önbellekte varsa anında, yoksa veritabanından çekip önbelleğe alır.
 function fillCartThumb(el) {
   const code = el.getAttribute('data-code');
@@ -2815,7 +2870,8 @@ function checkFisProductMatch() {
     if(priceFields) priceFields.style.display = 'block';
     if(existingUpdateWrap) existingUpdateWrap.style.display = 'flex';
     if(priceNote) {
-      priceNote.innerHTML = `✏️ Bu ürün stokta kayıtlı — şu anki: Geliş ₺${formatMoney(p.costPrice||0)} · Satış ₺${formatMoney(p.price||0)}${p.vat!=null?' · KDV %'+p.vat:''}${p.targetProfit!=null?' · Kâr %'+p.targetProfit:''}. Piyasa fiyatı değiştiyse KDV/kâr oranını girip aşağıdan güncelleyebilirsiniz.`;
+      priceNote.innerHTML = `<span style="display:flex; align-items:center; gap:10px;">${prodThumbHtml(p.code, 64)}<span>✏️ Bu ürün stokta kayıtlı — şu anki: Geliş ₺${formatMoney(p.costPrice||0)} · Satış ₺${formatMoney(p.price||0)}${p.vat!=null?' · KDV %'+p.vat:''}${p.targetProfit!=null?' · Kâr %'+p.targetProfit:''}. Piyasa fiyatı değiştiyse KDV/kâr oranını girip aşağıdan güncelleyebilirsiniz.</span></span>`;
+      hydrateFisThumbs(priceNote);
     }
     const vatInput = document.getElementById('fis-vat');
     const profitInput = document.getElementById('fis-profit');
@@ -2855,11 +2911,12 @@ function checkFisProductMatch() {
       <div style="font-weight:600; margin-bottom:6px;">⚠️ Bu malzeme sistemde zaten kayıtlı olabilir. Gerçekten yeni bir ürün mü, yoksa aşağıdakinin üstüne mi ekleyelim?</div>
       ${matches.map(m => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 0; border-top:1px dashed var(--steel-line);">
-          <span>${m.product.name} <small style="color:var(--steel); font-family:'IBM Plex Mono';">(${m.product.code}, stok: ${m.product.qty ?? 0})</small></span>
+          <span style="display:flex; align-items:center; gap:8px;">${prodThumbHtml(m.product.code, 56)}<span>${m.product.name} <small style="color:var(--steel); font-family:'IBM Plex Mono';">(${m.product.code}, stok: ${m.product.qty ?? 0})</small></span></span>
           <button type="button" class="sm-btn" style="flex-shrink:0;" onclick="selectFisSuggestion('${m.product.code}')">Üstüne Ekle</button>
         </div>
       `).join('')}
     `;
+    hydrateFisThumbs(warnBox);
   }, 250);
 }
 
@@ -3228,10 +3285,17 @@ function renderGoodsReceiptCart() {
     __fisParts.push(`
       <tr style="${rowStyle}">
         <td style="padding:10px 0; line-height:1.3;">
+          <div style="display:flex; gap:10px; align-items:flex-start;">
+          ${(!item.isNew && item.code) ? prodThumbHtml(item.code, 56) : ''}
+          <div style="min-width:0;">
           ${tickIcon} <strong>${item.name}</strong>${item.isNew ? ' <span style="color:var(--info); font-size:10px;">(YENİ ÜRÜN' + (item.category ? ' — ' + item.category : '') + ')</span>' : ''}${item.justCreated ? ' <span style="color:var(--success); font-size:10px;">(✅ STOĞA DÜŞTÜ)</span>' : ''}${isBeingEdited ? ' <span style="color:#B45309; font-size:10px; font-weight:700;">(DÜZENLENİYOR)</span>' : ''}${overrideLink}<br>
           <small style="color:var(--steel); font-family:'IBM Plex Mono';">${item.code ? ((item.isNew || item.justCreated) ? 'Kod: ' + item.code : item.code) : 'Kod otomatik atanacak'}</small>
           ${typeof priceCmpCartBadge === 'function' ? priceCmpCartBadge(item) : ''}
           ${(item.price || item.newPrice) ? `<br><small style="color:var(--steel);">Satış Fiyatı: ₺${formatMoney(item.price || item.newPrice)}${item.vat !== undefined ? ' (KDV %' + item.vat + ')' : ''}${item.targetProfit !== undefined && item.targetProfit !== null ? ' · Kâr %' + item.targetProfit : ''}</small>` : ''}
+          ${(!item.isNew && item.matched && item.aiOriginalName && item.aiOriginalName !== item.name) ? `<br><small style="color:var(--steel);">Fişte yazan: "${item.aiOriginalName}"</small>` : ''}
+          ${fisSimilarForItem(item).map(sm => `<div style="margin-top:6px; display:flex; align-items:center; gap:8px; font-size:11px; color:var(--rust);">${prodThumbHtml(sm.product.code, 44)}<span>⚠️ Stokta benzer kayıtlı ürün var: <b>${sm.product.name}</b> <small>(stok: ${sm.product.qty ?? 0} ${sm.product.unit || 'Adet'})</small><br><span style="color:var(--steel);">Aynı ürünse ✏️ Düzenle ile eşleştirin.</span></span></div>`).join('')}
+          </div>
+          </div>
         </td>
         <td>₺${formatMoney(item.cost)}${(item.listCost && Math.abs(item.listCost - item.cost) > 0.00001) ? `<br><small style="color:var(--steel); text-decoration:line-through;">₺${formatMoney(item.listCost)}</small> <small style="color:var(--success); font-weight:700;">-%${item.wsDiscount}</small>` : ''}</td>
         <td style="font-weight:bold;">${item.qty} ${item.unit}</td>
@@ -3244,6 +3308,7 @@ function renderGoodsReceiptCart() {
     `);
   });
   tbody.innerHTML = __fisParts.join('');
+  hydrateFisThumbs(tbody);
 
   document.getElementById('fis-total').textContent = "₺" + formatMoney(grandTotal);
   updateFisSlipSummary();
@@ -4877,7 +4942,8 @@ function checkReceiptEditProductMatch() {
     if(newFields) newFields.style.display = 'none';
     if(existingUpdateWrap) existingUpdateWrap.style.display = 'flex';
     if(priceNote) {
-      priceNote.innerHTML = `✏️ Bu ürün stokta kayıtlı — şu anki: Geliş ₺${formatMoney(p.costPrice||0)} · Satış ₺${formatMoney(p.price||0)}${p.vat!=null?' · KDV %'+p.vat:''}${p.targetProfit!=null?' · Kâr %'+p.targetProfit:''}. Piyasa fiyatı değiştiyse KDV/kâr oranını girip güncelleyebilirsiniz.`;
+      priceNote.innerHTML = `<span style="display:flex; align-items:center; gap:10px;">${prodThumbHtml(p.code, 64)}<span>✏️ Bu ürün stokta kayıtlı — şu anki: Geliş ₺${formatMoney(p.costPrice||0)} · Satış ₺${formatMoney(p.price||0)}${p.vat!=null?' · KDV %'+p.vat:''}${p.targetProfit!=null?' · Kâr %'+p.targetProfit:''}. Piyasa fiyatı değiştiyse KDV/kâr oranını girip güncelleyebilirsiniz.</span></span>`;
+      hydrateFisThumbs(priceNote);
     }
     const vatInput = document.getElementById('re-add-vat');
     const profitInput = document.getElementById('re-add-profit');
@@ -4906,11 +4972,12 @@ function checkReceiptEditProductMatch() {
       <div style="font-weight:600; margin-bottom:6px;">⚠️ Bu malzeme sistemde zaten kayıtlı olabilir. Gerçekten yeni bir ürün mü, yoksa aşağıdakinin üstüne mi ekleyelim?</div>
       ${matches.map(m => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 0; border-top:1px dashed var(--steel-line);">
-          <span>${m.product.name} <small style="color:var(--steel); font-family:'IBM Plex Mono';">(${m.product.code}, stok: ${m.product.qty ?? 0})</small></span>
+          <span style="display:flex; align-items:center; gap:8px;">${prodThumbHtml(m.product.code, 56)}<span>${m.product.name} <small style="color:var(--steel); font-family:'IBM Plex Mono';">(${m.product.code}, stok: ${m.product.qty ?? 0})</small></span></span>
           <button type="button" class="sm-btn" style="flex-shrink:0;" onclick="selectReceiptEditSuggestion('${m.product.code}')">Üstüne Ekle</button>
         </div>
       `).join('')}
     `;
+    hydrateFisThumbs(warnBox);
   }, 250);
 }
 
