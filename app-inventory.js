@@ -1344,13 +1344,16 @@ function addProduct() {
   const targetProfit = document.getElementById('f-profit').value === '' ? null : parseFloat(document.getElementById('f-profit').value) || 0;
   
   if(!name) { alert("Lütfen ürün adını giriniz."); return; }
+  const fxErr = window.fxValidate ? fxValidate('f') : '';
+  if (fxErr) { alert(fxErr); return; }
+  const fxF = window.fxFields ? fxFields('f', costPrice) : {};
   if(!code) code = "RYH-" + Math.floor(100000 + Math.random() * 900000);
 
   db.child(code).once('value', snapshot => {
     if(snapshot.exists()) {
       alert(`HATA: '${code}' barkod numarası zaten başka bir üründe kullanılıyor!`);
     } else {
-      db.child(code).set({ name, qty, price, unit, category, brand: brand || null, costPrice, vat, targetProfit, code, lastPriceUpdate: new Date().toISOString(), lastUpdatedBy: getActorLabel() }, (error) => {
+      db.child(code).set({ name, qty, price, unit, category, brand: brand || null, costPrice, vat, targetProfit, code, lastPriceUpdate: new Date().toISOString(), lastUpdatedBy: getActorLabel(), ...fxF }, (error) => {
         if(!error) {
           if(qty > 0) logMovement(code, name, qty, 'YENİ ÜRÜN GİRİŞİ');
           if (!code.startsWith('RYH-')) {
@@ -1372,6 +1375,7 @@ function addProduct() {
           document.getElementById('f-barcode-lookup').value = '';
           document.getElementById('f-barcode-lookup-status').innerHTML = '';
           document.getElementById('f-cost-price').value = '';
+          if (window.fxResetForm) fxResetForm('f');
           document.getElementById('f-cost-calc').innerHTML = '';
           document.getElementById('f-cost-calc').classList.remove('active');
           document.getElementById('f-name-duplicate-warning').innerHTML = '';
@@ -1454,6 +1458,7 @@ function openEditModal(code) {
 
   populateBrandSelect('edit-brand', p.brand);
   document.getElementById('edit-cost-price').value = p.costPrice != null ? p.costPrice : '';
+  if (window.fxFillForm) fxFillForm('edit', p);
   updateCostCalc('edit');
   updateEditProfit();
 
@@ -1565,6 +1570,9 @@ async function saveEditProduct() {
     updates.targetProfit = profitRaw === '' ? null : parseFloat(profitRaw) || 0;
     const costRaw = document.getElementById('edit-cost-price').value;
     updates.costPrice = costRaw === '' ? null : Math.max(0, parseFloat(costRaw) || 0);
+    const fxErr = window.fxValidate ? fxValidate('edit') : '';
+    if (fxErr) { if (statusEl) statusEl.innerHTML = fxErr; else alert(fxErr); return; }
+    if (window.fxFields) Object.assign(updates, fxFields('edit', updates.costPrice));
   }
 
   const stand = document.getElementById('edit-stand').value;
@@ -3412,7 +3420,7 @@ function importCatalogItems(items, meta, statusMsg) {
   const cur = String(meta.currency || 'TRY').toUpperCase();
   let rate = 1;
   if (cur === 'USD' || cur === 'EUR') {
-    const def = fisGetFxRate(cur);
+    const def = (cur === 'USD' && window.fxGetRate && fxGetRate()) || fisGetFxRate(cur);
     const ans = prompt(
       `Katalogdaki fiyatlar ${cur === 'USD' ? '$ (Dolar)' : '€ (Euro)'} cinsinden.\n\n1 ${cur} kaç ₺? (örn: 42,50)\n\nİptal ederseniz geliş fiyatları boş kalır, sonra ✏️ Düzenle ile girebilirsiniz.`,
       def ? String(def).replace('.', ',') : ''

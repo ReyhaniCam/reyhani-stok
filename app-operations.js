@@ -1553,7 +1553,7 @@ function renderRecentUpdates() {
         </div>
         <div style="text-align:right;">
           <div>Satış: <b>₺${formatMoney(p.price || 0)}</b></div>
-          ${p.costPrice != null ? `<div style="color:var(--steel);">Geliş: ₺${formatMoney(p.costPrice)}</div>` : ''}
+          ${p.costPrice != null ? `<div style="color:var(--steel);">Geliş: ₺${formatMoney(p.costPrice)}${window.fxCostBadge ? fxCostBadge(p) : ''}</div>` : ''}
         </div>
       </div>
       <div class="ru-hist" id="ruh-card-${i}" style="display:none;"></div>

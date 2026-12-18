@@ -48,6 +48,7 @@
     </div>
     <div class="auth-status">
       <button class="cmdk-trigger-btn" onclick="openCommandPalette()" title="Hızlı Arama">🔎 Ara <span class="cmdk-trigger-kbd">Ctrl+K</span></button>
+      <span id="fx-badge" class="fx-badge" onclick="fxOpenModal()" role="button" tabindex="0" title="Güncel dolar kuru — ayrıntı için tıklayın">💵 Kur yükleniyor…</span>
       <span id="conn-badge" class="conn-badge online" title="Bağlantı durumu">🟢 Çevrimiçi</span>
       <span class="admin-badge role-guest" id="admin-status">Ziyaretçi Modu</span>
       <span id="device-badge" style="display:none; align-items:center; gap:4px; font-size:11px; color:var(--steel); cursor:pointer; padding:4px 8px; border:1px dashed var(--steel-line); border-radius:12px;" onclick="renameCurrentDevice()" title="Bu cihazın adını değiştirmek için tıklayın">📱 <span id="device-badge-name"></span> ✏️</span>
@@ -2167,8 +2168,9 @@
 })();
 </script>
 <script src="app-core.js?v=29"></script>
-<script src="app-operations.js?v=32"></script>
-<script src="app-inventory.js?v=37"></script>
+<script src="app-operations.js?v=33"></script>
+<script src="app-inventory.js?v=38"></script>
 <script src="app-pricecompare.js?v=1"></script>
+<script src="app-fx.js?v=1"></script>
 </body>
 </html>
