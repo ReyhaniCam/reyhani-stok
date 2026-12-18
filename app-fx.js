@@ -5,7 +5,7 @@
 //  • Ürün ekleme ve ürün düzenleme formlarında geliş fiyatı $ olarak girilebilir; kur "güncel (otomatik takip)"
 //    veya "sabit (elle girilen)" seçilir. Kaydettikten sonra ✏️ Düzenle ile kur seçimi değiştirilebilir.
 //  • "Güncel kura bağlı" dolarlı ürünlerin ₺ geliş fiyatı (costPrice) kur değişince yönetici cihazında
-//    otomatik yenilenir. İsteğe bağlı olarak satış fiyatı da (KDV + hedef kâr ile) güncellenir.
+//    otomatik yenilenir. Satış fiyatı da varsayılan olarak otomatik: önerilen satış fiyatı (geliş × KDV × kâr) satış fiyatına yansır ve kurla birlikte sürekli güncellenir.
 // Firebase: fx_settings/usd  →  { mode:'auto'|'manual', manualRate, autoRate, autoAt, updatedAt, updatedBy }
 // Ürün alanları: costCurrency('USD'), costUsd, fxMode('live'|'fixed'), fxRate, fxAutoPrice, fxLastTl
 // ============================================================
@@ -197,7 +197,7 @@ function fxMountForm(p) {
   box.className = 'fx-box';
   box.innerHTML = `
     <div class="fx-line"><span>Para birimi:</span>
-      <select id="${p}-fx-cur" onchange="fxOnCur('${p}')">
+      <select id="${p}-fx-cur" onchange="fxOnCur('${p}', true)">
         <option value="TRY">₺ Türk Lirası</option>
         <option value="USD">$ Amerikan Doları</option>
       </select></div>
@@ -210,19 +210,50 @@ function fxMountForm(p) {
         <option value="fixed">🔒 Sabit kur — kendim gireceğim</option>
       </select>
       <input type="number" id="${p}-fx-rate" step="0.0001" min="0" placeholder="1 $ = ? ₺" oninput="fxRecalc('${p}')" style="margin-top:6px;">
-      <label class="fx-check"><input type="checkbox" id="${p}-fx-autoprice"> Kur değişince <b>satış fiyatını</b> da güncelle (geliş × KDV × kâr)</label>
+      <label class="fx-check"><input type="checkbox" id="${p}-fx-autoprice" checked onchange="fxOnAutoPrice('${p}')"> <b>Satış fiyatı</b> = önerilen satış fiyatı (geliş × KDV × kâr); kur değiştikçe otomatik güncellensin</label>
       <div class="fx-preview" id="${p}-fx-preview"></div>
     </div>`;
   costInput.parentNode.insertBefore(box, costInput);
+  ['vat', 'profit'].forEach(k => { const el = document.getElementById(`${p}-${k}`); if (el) el.addEventListener('input', () => fxSyncPrice(p)); });
 }
 
-function fxOnCur(p) {
+function fxOnCur(p, byUser) {
   const usd = fxEl(p, 'cur').value === 'USD';
+  if (usd && byUser) fxEl(p, 'autoprice').checked = true; // dolar seçilince satış fiyatı otomatik takip etsin
   const costInput = document.getElementById(`${p}-cost-price`);
   fxEl(p, 'usd').style.display = usd ? 'block' : 'none';
   costInput.readOnly = usd;
   costInput.style.backgroundColor = usd ? '#e9ecef' : '';
-  if (usd) fxOnMode(p); else fxEl(p, 'preview').innerHTML = '';
+  if (usd) fxOnMode(p); else { fxEl(p, 'preview').innerHTML = ''; fxLockPrice(p, false); }
+}
+
+// Satış fiyatı kutusunu (otomatik modda) kilitle / aç
+function fxLockPrice(p, lock) {
+  const pr = document.getElementById(`${p}-price`);
+  if (!pr) return;
+  if (p === 'edit' && !fxIsAdmin()) return; // çalışan modunda zaten kilitli
+  pr.readOnly = !!lock;
+  pr.style.backgroundColor = lock ? '#e9ecef' : (p === 'edit' ? '#FCFBF9' : '');
+  pr.title = lock ? 'Dolar kuruna bağlı: geliş × KDV × kâr ile otomatik hesaplanır' : '';
+}
+function fxOnAutoPrice(p) { fxSyncPrice(p); fxRecalc(p); }
+
+// Önerilen satış fiyatını (geliş × KDV × kâr) satış fiyatı kutusuna yansıt
+function fxSyncPrice(p) {
+  const curEl = fxEl(p, 'cur');
+  if (!curEl || curEl.value !== 'USD') return;
+  const auto = fxEl(p, 'autoprice').checked;
+  fxLockPrice(p, auto);
+  if (!auto) return;
+  const priceInput = document.getElementById(`${p}-price`);
+  const cost = parseFloat(document.getElementById(`${p}-cost-price`).value);
+  const profitRaw = (document.getElementById(`${p}-profit`) || {}).value;
+  if (!priceInput || !(cost > 0) || profitRaw === '' || profitRaw == null) return;
+  const vat = parseFloat((document.getElementById(`${p}-vat`) || {}).value) || 0;
+  const profit = parseFloat(profitRaw) || 0;
+  priceInput.value = (Math.round(cost * (1 + vat / 100) * (1 + profit / 100) * 100) / 100).toFixed(2);
+  const upd = p === 'edit' ? window.updateEditProfit : window.updateAddProfit;
+  if (typeof upd === 'function') upd();
 }
 
 function fxOnMode(p) {
@@ -252,8 +283,16 @@ function fxRecalc(p) {
   const tl = fxRound4(amt * rate);
   costInput.value = tl;
   costInput.dispatchEvent(new Event('input')); // marka maliyet kutusu + önerilen satış fiyatı yeniden hesaplanır
+  fxSyncPrice(p);
+  let priceLine = '';
+  if (fxEl(p, 'autoprice').checked) {
+    const profitRaw = (document.getElementById(`${p}-profit`) || {}).value;
+    const sp = parseFloat((document.getElementById(`${p}-price`) || {}).value);
+    if (profitRaw === '' || profitRaw == null) priceLine = '<br>⚠️ Satış fiyatının otomatik hesaplanması için <b>Hedef Kâr (%)</b> girin.';
+    else if (sp > 0) priceLine = `<br>Satış fiyatı: <b>₺${fxFmtRate(sp)}</b> (≈ $${(sp / rate).toFixed(2)}) — kurla birlikte otomatik güncellenir.`;
+  }
   prev.innerHTML = `$${amt} × ₺${fxFmtRate(rate)} = <b>₺${fxFmtRate(tl)}</b> geliş fiyatı` +
-    (live ? '<br><small>Güncel kura bağlı: kur değişince ₺ fiyatı otomatik yenilenir.</small>' : '<br><small>Sabit kur: kur değişse de bu ürünün ₺ fiyatı değişmez.</small>');
+    (live ? '<br><small>Güncel kura bağlı: kur değişince ₺ fiyatı otomatik yenilenir.</small>' : '<br><small>Sabit kur: kur değişse de bu ürünün ₺ fiyatı değişmez.</small>') + priceLine;
 }
 
 // Formdan okunan alanlar (₺ seçiliyse hepsi null → eski dolar bağlantısı temizlenir)
@@ -267,7 +306,7 @@ function fxFields(p, costTl) {
     costUsd: parseFloat(fxEl(p, 'amt').value) || 0,
     fxMode: mode,
     fxRate: parseFloat(fxEl(p, 'rate').value) || null,
-    fxAutoPrice: fxEl(p, 'autoprice').checked ? true : null,
+    fxAutoPrice: fxEl(p, 'autoprice').checked ? true : false,
     fxLastTl: costTl != null ? costTl : null
   };
 }
@@ -285,10 +324,10 @@ function fxFillForm(p, prod) {
     fxEl(p, 'amt').value = prod.costUsd != null ? prod.costUsd : '';
     fxEl(p, 'mode').value = prod.fxMode === 'fixed' ? 'fixed' : 'live';
     fxEl(p, 'rate').value = prod.fxMode === 'fixed' && prod.fxRate ? prod.fxRate : (fxGetRate() || prod.fxRate || '');
-    fxEl(p, 'autoprice').checked = !!prod.fxAutoPrice;
+    fxEl(p, 'autoprice').checked = prod.fxAutoPrice !== false; // eski kayıtlarda da varsayılan: otomatik
   } else {
     fxEl(p, 'cur').value = 'TRY';
-    fxEl(p, 'amt').value = ''; fxEl(p, 'mode').value = 'live'; fxEl(p, 'rate').value = ''; fxEl(p, 'autoprice').checked = false;
+    fxEl(p, 'amt').value = ''; fxEl(p, 'mode').value = 'live'; fxEl(p, 'rate').value = ''; fxEl(p, 'autoprice').checked = true;
   }
   fxOnCur(p);
 }
@@ -325,17 +364,26 @@ async function fxApplyToProducts(manual) {
     }
     const newCost = fxRound4(p.costUsd * rate);
     const oldCost = Number(p.costPrice) || 0;
-    if (oldCost > 0 && Math.abs(newCost - oldCost) / oldCost < 0.0005 && Math.abs((Number(p.fxRate) || 0) - rate) < 0.0005) return;
-    if (oldCost > 0 && Math.abs(newCost - oldCost) / oldCost < 0.0005) { updates[base + 'fxRate'] = rate; return; }
-    updates[base + 'costPrice'] = newCost;
+    const costSame = oldCost > 0 && Math.abs(newCost - oldCost) / oldCost < 0.0005;
+    // Satış fiyatı: dolar kuruna bağlı ürünlerde varsayılan olarak otomatik (geliş × KDV × kâr)
+    let newPrice = null;
+    if (p.fxAutoPrice !== false && p.targetProfit != null) {
+      const sug = newCost * (1 + (Number(p.vat) || 0) / 100) * (1 + (Number(p.targetProfit) || 0) / 100);
+      const r2 = Math.round(sug * 100) / 100;
+      if (Math.abs(r2 - (Number(p.price) || 0)) >= 0.005) newPrice = r2;
+    }
+    if (costSame && newPrice == null) {
+      if (Math.abs((Number(p.fxRate) || 0) - rate) >= 0.0005) updates[base + 'fxRate'] = rate;
+      return;
+    }
+    if (!costSame) {
+      updates[base + 'costPrice'] = newCost;
+      updates[base + 'fxLastTl'] = newCost;
+    }
     updates[base + 'fxRate'] = rate;
-    updates[base + 'fxLastTl'] = newCost;
     updates[base + 'lastPriceUpdate'] = now;
     updates[base + 'lastUpdatedBy'] = by;
-    if (p.fxAutoPrice && p.targetProfit != null) {
-      const sug = newCost * (1 + (Number(p.vat) || 0) / 100) * (1 + (Number(p.targetProfit) || 0) / 100);
-      updates[base + 'price'] = Math.round(sug * 100) / 100;
-    }
+    if (newPrice != null) updates[base + 'price'] = newPrice;
     n++;
   });
   const keys = Object.keys(updates);
@@ -346,7 +394,7 @@ async function fxApplyToProducts(manual) {
       const chunk = {}; keys.slice(i, i + 400).forEach(k => { chunk[k] = updates[k]; });
       await dbRoot.update(chunk);
     }
-    if (n && typeof showToast === 'function') showToast(`💵 ${n} dolarlı ürünün geliş fiyatı ₺${fxFmtRate(rate)} kuruna göre yenilendi.`);
+    if (n && typeof showToast === 'function') showToast(`💵 ${n} dolarlı ürünün geliş ve satış fiyatı ₺${fxFmtRate(rate)} kuruna göre yenilendi.`);
   } catch (err) {
     console.warn('[Dolar] ürün fiyatları güncellenemedi:', err);
     if (manual) alert('Ürün fiyatları güncellenemedi: ' + (err && err.message || err));
