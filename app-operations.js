@@ -901,6 +901,7 @@ function saveBrandSetting(brand) {
   const categoryEl = document.getElementById(`bs-category-${brand}`);
   const category = categoryEl ? categoryEl.value.trim() : '';
   const newSettings = { discount, vat, profit, category: category || null };
+  if (brandSettingsData[brand] && brandSettingsData[brand].usdPricing) newSettings.usdPricing = true; // dolar ile fiyatlandırma işareti kaybolmasın
 
   const products = Object.values(productsData).filter(p => p && p.code && p.brand === brand);
   if (products.length === 0) {

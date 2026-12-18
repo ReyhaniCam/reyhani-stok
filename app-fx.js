@@ -410,3 +410,254 @@ fxFetchLive();
 setInterval(fxFetchLive, FX_REFRESH_MS);
 setInterval(() => { fxRenderBadge(); fxApplyToProducts(false); }, 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && (Date.now() - fxState.autoAt) > 2 * 60 * 1000) fxFetchLive(); });
+
+// ============================================================
+// MARKA BAZLI "DOLAR İLE FİYATLANDIR"
+//  • Marka Ayarları'nda her markanın yanında "💵 Dolar ile fiyatlandır" kutusu çıkar (brand_settings/<marka>/usdPricing).
+//  • İşaretli markayla Ürün Ekle'de para birimi otomatik $ olur (geliş fiyatı dolar girilir, güncel kura bağlanır).
+//  • "Ürünleri dolara çevir" penceresi: markadaki mevcut ürünlerin $ geliş fiyatını tek ekranda girip toplu kaydeder.
+//    Varsayılan değer = ₺ geliş fiyatı ÷ güncel kur; gerçek dolar fiyatını yazarak düzeltebilirsiniz. Her işlem geri alınabilir.
+// Firebase: brand_usd_history/<id> → { brand, at, by, rate, count, undone, items:{kod:{eski değerler}} }
+// ============================================================
+const dbBrandUsdHistory = dbRoot.child('brand_usd_history');
+let brandUsdHistoryData = {};
+try {
+  dbBrandUsdHistory.limitToLast(30).on('value', snap => { brandUsdHistoryData = snap.val() || {}; fxBulkRenderHistory(); }, () => {});
+} catch (e) {}
+
+function fxBrandIsUsd(brand) { try { return !!(brand && brandSettingsData[brand] && brandSettingsData[brand].usdPricing); } catch (e) { return false; } }
+function fxBrandProducts(brand) { try { return Object.values(productsData || {}).filter(p => p && p.code && p.brand === brand); } catch (e) { return []; } }
+const fxRound2 = n => Math.round(n * 100) / 100;
+
+// ---- Marka Ayarları satırlarına kutu ekle ----
+(function fxHookBrandSettings() {
+  const orig = window.renderBrandSettings;
+  if (typeof orig !== 'function') return;
+  window.renderBrandSettings = function () { orig.apply(this, arguments); try { fxDecorateBrandSettings(); } catch (e) { console.warn('[Dolar] marka kutusu eklenemedi', e); } };
+  const origFilter = window.populateGridBrandFilter;
+  if (typeof origFilter === 'function') {
+    window.populateGridBrandFilter = function () {
+      origFilter.apply(this, arguments);
+      const sel = document.getElementById('brand-filter');
+      if (sel) Array.from(sel.options).forEach(o => { if (o.value && fxBrandIsUsd(o.value)) o.textContent = '💵 ' + o.textContent; });
+    };
+  }
+})();
+
+function fxDecorateBrandSettings() {
+  if (!fxIsAdmin()) return;
+  currentBrandList().forEach(brand => {
+    const input = document.getElementById('bs-category-' + brand);
+    const row = input && input.parentElement && input.parentElement.parentElement;
+    if (!row || row.querySelector('.fx-brand-usd')) return;
+    const usd = fxBrandIsUsd(brand);
+    const n = fxBrandProducts(brand).length;
+    const d = document.createElement('div');
+    d.className = 'fx-brand-usd';
+    d.style.cssText = 'flex-basis:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:' + (usd ? '#eef6ff' : '#f8f8f8') + ';border:1px solid ' + (usd ? '#cfe2fa' : 'var(--steel-line)') + ';border-radius:6px;padding:6px 10px;';
+    d.innerHTML = `<label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;text-transform:none;font-size:12px;font-weight:600;">
+        <input type="checkbox" style="width:auto;margin:0;" ${usd ? 'checked' : ''}> 💵 Dolar ile fiyatlandır</label>
+      <span style="font-size:11px;color:var(--steel);flex:1;min-width:140px;">${usd ? 'Bu markanın ürünleri dolar üzerinden takip edilir; kur değişince ₺ fiyatları otomatik güncellenir.' : 'İşaretlerseniz bu markayla eklenen ürünler dolar olarak kaydedilir.'}</span>
+      ${usd ? `<button type="button" class="btn btn-primary btn-sm" style="width:auto;">📥 Ürünleri dolara çevir (${n})</button>` : ''}`;
+    d.querySelector('input').addEventListener('change', e => fxToggleBrandUsd(brand, e.target.checked));
+    const btn = d.querySelector('button');
+    if (btn) btn.addEventListener('click', () => fxBulkOpen(brand));
+    row.appendChild(d);
+  });
+}
+
+function fxToggleBrandUsd(brand, on) {
+  if (!fxIsAdmin()) return;
+  dbBrandSettings.child(brand).child('usdPricing').set(on ? true : null).then(() => {
+    showToast(on ? `💵 ${brand} artık dolar ile fiyatlandırılıyor.` : `${brand} için dolar fiyatlandırma kapatıldı (mevcut dolarlı ürünler olduğu gibi kalır).`);
+    if (on && fxBrandProducts(brand).length) setTimeout(() => fxBulkOpen(brand), 400);
+  }).catch(err => alert('Kaydedilemedi: ' + (err && err.message || err)));
+}
+
+// ---- Ürün Ekle: dolar işaretli marka seçilince para birimi otomatik $ ----
+(function fxHookAddForm() {
+  const sel = document.getElementById('f-brand');
+  if (!sel || sel.dataset.fxHooked) return;
+  sel.dataset.fxHooked = '1';
+  const hint = document.createElement('div');
+  hint.id = 'f-brand-usd-hint';
+  hint.style.cssText = 'display:none;font-size:11px;color:#1b4f8a;margin-top:4px;';
+  sel.parentNode.insertBefore(hint, sel.nextSibling);
+  sel.addEventListener('change', () => {
+    const usd = fxBrandIsUsd(sel.value);
+    hint.style.display = usd ? 'block' : 'none';
+    if (!usd) return;
+    hint.textContent = '💵 Bu marka dolar ile fiyatlandırılıyor — geliş fiyatını $ olarak girin.';
+    const cur = fxEl('f', 'cur');
+    if (cur && cur.value !== 'USD') { cur.value = 'USD'; fxOnCur('f', true); }
+  });
+})();
+
+// ---- Toplu "dolara çevir" penceresi ----
+let fxBulk = null;
+function fxParseNum(v) { const n = parseFloat(String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : 0; }
+
+function fxBulkOpen(brand) {
+  if (!fxIsAdmin()) return;
+  const rate = fxGetRate();
+  if (!(rate > 0)) { alert('Dolar kuru alınamadı. Üstteki kur göstergesinden manuel kur girebilirsiniz.'); return; }
+  const prods = fxBrandProducts(brand).sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'tr'));
+  if (!prods.length) { showToast(`${brand} markasında kayıtlı ürün yok; yeni ürünler dolar olarak eklenecek.`); return; }
+  fxBulk = {
+    brand, rate, autoPrice: true,
+    rows: prods.map(p => {
+      const isUsd = p.costCurrency === 'USD' && Number(p.costUsd) > 0;
+      const cost = Number(p.costPrice) || 0;
+      const usd = isUsd ? Number(p.costUsd) : (cost > 0 ? fxRound4(cost / rate) : 0);
+      return { code: p.code, name: p.name || p.code, isUsd, costTl: cost, usd, checked: !isUsd && usd > 0 };
+    })
+  };
+  let ov = document.getElementById('fx-bulk-modal');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'fx-bulk-modal'; ov.className = 'modal-overlay'; ov.style.zIndex = '2100';
+    ov.onclick = e => { if (e.target === ov) fxBulkClose(); };
+    document.body.appendChild(ov);
+  }
+  fxBulkRender();
+  ov.style.display = 'flex';
+}
+function fxBulkClose() { const ov = document.getElementById('fx-bulk-modal'); if (ov) ov.style.display = 'none'; fxBulk = null; }
+
+function fxBulkRender() {
+  const ov = document.getElementById('fx-bulk-modal');
+  if (!ov || !fxBulk) return;
+  const b = fxBulk;
+  const rows = b.rows.map((r, i) => `
+    <tr style="border-top:1px solid var(--steel-line);">
+      <td style="padding:4px 6px;"><input type="checkbox" ${r.checked ? 'checked' : ''} onchange="fxBulkCheck(${i}, this.checked)" style="width:auto;"></td>
+      <td style="padding:4px 6px;font-size:12px;">${fxEsc(r.name)}${r.isUsd ? ' <span class="fx-chip">zaten $</span>' : ''}<br><small style="color:var(--steel);">${fxEsc(r.code)}</small></td>
+      <td style="padding:4px 6px;text-align:right;font-family:'IBM Plex Mono';font-size:12px;">${r.costTl > 0 ? '₺' + fxFmtRate(r.costTl) : '—'}</td>
+      <td style="padding:4px 6px;"><input type="text" inputmode="decimal" value="${r.usd > 0 ? String(r.usd).replace('.', ',') : ''}" placeholder="$" oninput="fxBulkUsd(${i}, this.value)" style="width:90px;text-align:right;"></td>
+      <td id="fx-bulk-tl-${i}" style="padding:4px 6px;text-align:right;font-family:'IBM Plex Mono';font-size:12px;font-weight:bold;color:var(--rust);">${r.usd > 0 ? '₺' + fxFmtRate(r.usd * b.rate) : '—'}</td>
+    </tr>`).join('');
+  ov.innerHTML = `
+    <div class="modal-content" style="max-width:720px;">
+      <button class="modal-close" onclick="fxBulkClose()">X</button>
+      <h3 style="margin-top:0;font-family:'Oswald';">💵 ${fxEsc(b.brand)} — Ürünleri Dolara Çevir</h3>
+      <p style="font-size:12px;margin-top:-6px;">Güncel kur: <b>$1 = ₺${fxFmtRate(b.rate)}</b>. <b>$ Geliş</b> kutusu, ₺ fiyatın kura bölünmesiyle dolduruldu; ürünün gerçek dolar fiyatını biliyorsanız üstüne yazın. İşaretli ürünler güncel kura bağlı dolarlı ürün olarak kaydedilir.</p>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;margin:6px 0;cursor:pointer;text-transform:none;">
+        <input type="checkbox" ${b.autoPrice ? 'checked' : ''} onchange="fxBulk.autoPrice=this.checked" style="width:auto;margin-top:2px;">
+        <span>Satış fiyatı da otomatik olsun (geliş × KDV × kâr, kurla birlikte güncellenir). Kâr oranı girilmemiş ürünlerin satış fiyatı değişmez.</span></label>
+      <div style="display:flex;gap:8px;margin-bottom:6px;">
+        <button class="btn btn-sm" style="width:auto;" onclick="fxBulk.rows.forEach(r=>{if(r.usd>0)r.checked=true}); fxBulkRender()">Hepsini seç</button>
+        <button class="btn btn-sm" style="width:auto;" onclick="fxBulk.rows.forEach(r=>r.checked=false); fxBulkRender()">Hiçbirini seçme</button>
+      </div>
+      <div style="max-height:42vh;overflow:auto;">
+        <table style="width:100%;border-collapse:collapse;">
+          <thead><tr><th></th><th style="text-align:left;padding:4px 6px;font-size:12px;">Ürün</th><th style="text-align:right;padding:4px 6px;font-size:12px;">Şimdiki ₺</th><th style="text-align:right;padding:4px 6px;font-size:12px;">$ Geliş</th><th style="text-align:right;padding:4px 6px;font-size:12px;">Yeni ₺</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-dark btn-sm" style="width:auto;" onclick="fxBulkClose()">İptal</button>
+        <button class="btn btn-primary btn-sm" style="width:auto;" onclick="fxBulkApply()">✅ <span id="fx-bulk-count">${b.rows.filter(r => r.checked && r.usd > 0).length}</span> ürünü dolara çevir</button>
+      </div>
+      <div id="fx-bulk-history" style="margin-top:12px;"></div>
+    </div>`;
+  fxBulkRenderHistory();
+}
+function fxBulkUpdateCount() { const el = document.getElementById('fx-bulk-count'); if (el && fxBulk) el.textContent = fxBulk.rows.filter(r => r.checked && r.usd > 0).length; }
+function fxBulkCheck(i, on) { if (!fxBulk) return; fxBulk.rows[i].checked = !!on; fxBulkUpdateCount(); }
+function fxBulkUsd(i, v) {
+  if (!fxBulk) return;
+  const r = fxBulk.rows[i];
+  r.usd = fxParseNum(v);
+  if (r.usd > 0 && !r.checked) { r.checked = true; const cb = document.querySelectorAll('#fx-bulk-modal tbody input[type=checkbox]')[i]; if (cb) cb.checked = true; }
+  const td = document.getElementById('fx-bulk-tl-' + i);
+  if (td) td.textContent = r.usd > 0 ? '₺' + fxFmtRate(r.usd * fxBulk.rate) : '—';
+  fxBulkUpdateCount();
+}
+
+async function fxBulkApply() {
+  if (!fxIsAdmin() || !fxBulk) return;
+  const b = fxBulk;
+  const rate = fxGetRate();
+  if (!(rate > 0)) { alert('Dolar kuru alınamadı.'); return; }
+  const sel = b.rows.filter(r => r.checked && r.usd > 0);
+  if (!sel.length) { alert('Dolara çevrilecek ürün seçin ($ fiyatı girilmiş olmalı).'); return; }
+  if (!confirm(`${b.brand} markasındaki ${sel.length} ürün, $1 = ₺${fxFmtRate(rate)} kuruyla dolarlı ürün olarak kaydedilecek.\n` +
+    (b.autoPrice ? 'Satış fiyatları (kâr oranı girilmiş olanlar) geliş × KDV × kâr formülüne göre yeniden hesaplanacak.\n' : '') + '\nİşlemi geri alabilirsiniz. Devam edilsin mi?')) return;
+  const now = new Date().toISOString();
+  const actor = (typeof getActorLabel === 'function') ? getActorLabel() : 'Yönetici';
+  const updates = {}, items = {};
+  sel.forEach(r => {
+    const old = productsData[r.code] || {};
+    const base = `products/${r.code}/`;
+    const tl = fxRound4(r.usd * rate);
+    items[r.code] = {
+      costPrice: old.costPrice == null ? null : old.costPrice, price: old.price == null ? null : old.price,
+      costCurrency: old.costCurrency || null, costUsd: old.costUsd == null ? null : old.costUsd,
+      fxMode: old.fxMode || null, fxRate: old.fxRate == null ? null : old.fxRate,
+      fxAutoPrice: old.fxAutoPrice == null ? null : old.fxAutoPrice, fxLastTl: old.fxLastTl == null ? null : old.fxLastTl,
+      newCost: tl
+    };
+    updates[base + 'costCurrency'] = 'USD';
+    updates[base + 'costUsd'] = r.usd;
+    updates[base + 'fxMode'] = 'live';
+    updates[base + 'fxRate'] = rate;
+    updates[base + 'fxAutoPrice'] = !!b.autoPrice;
+    updates[base + 'fxLastTl'] = tl;
+    updates[base + 'costPrice'] = tl;
+    updates[base + 'lastPriceUpdate'] = now;
+    updates[base + 'lastUpdatedBy'] = actor + ' (Marka Dolar Çevirme: ' + b.brand + ')';
+    if (b.autoPrice && old.targetProfit != null) {
+      updates[base + 'price'] = fxRound2(tl * (1 + (Number(old.vat) || 0) / 100) * (1 + (Number(old.targetProfit) || 0) / 100));
+    }
+  });
+  try {
+    const keys = Object.keys(updates);
+    for (let i = 0; i < keys.length; i += 400) {
+      const chunk = {}; keys.slice(i, i + 400).forEach(k => { chunk[k] = updates[k]; });
+      await dbRoot.update(chunk);
+    }
+  } catch (err) { alert('Ürünler güncellenemedi: ' + (err && err.message || err)); return; }
+  let undoOk = true;
+  try { await dbBrandUsdHistory.push({ brand: b.brand, at: now, by: actor, rate, count: sel.length, autoPrice: !!b.autoPrice, undone: false, items }); }
+  catch (err) { undoOk = false; console.warn('[Dolar] geri alma kaydı yazılamadı', err); }
+  fxBulkClose();
+  showToast(`💵 ${b.brand}: ${sel.length} ürün dolara çevrildi.` + (undoOk ? '' : ' (Geri alma kaydı tutulamadı: Firebase kurallarına brand_usd_history yolu için yazma izni ekleyin.)'));
+  fxRateChanged();
+}
+
+function fxBulkRenderHistory() {
+  const box = document.getElementById('fx-bulk-history');
+  if (!box || !fxBulk) return;
+  const list = Object.entries(brandUsdHistoryData).filter(([, h]) => h && h.brand === fxBulk.brand && !h.undone)
+    .sort((a, b) => String(b[1].at).localeCompare(String(a[1].at))).slice(0, 3);
+  if (!list.length) { box.innerHTML = ''; return; }
+  box.innerHTML = '<div style="border-top:2px solid var(--charcoal);padding-top:8px;font-size:12px;"><b>↩️ Son dolara çevirmeler</b></div>' + list.map(([id, h]) => `
+    <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;font-size:12px;flex-wrap:wrap;">
+      <span>${new Date(h.at).toLocaleString('tr-TR')} · ${h.count} ürün · $1 = ₺${fxFmtRate(h.rate)}</span>
+      <button class="btn btn-dark btn-sm" style="width:auto;" onclick="fxBulkUndo('${id}')">↩️ Geri Al</button>
+    </div>`).join('');
+}
+
+async function fxBulkUndo(id) {
+  if (!fxIsAdmin()) return;
+  const h = brandUsdHistoryData[id];
+  if (!h || h.undone) return;
+  const codes = Object.keys(h.items || {}).filter(c => productsData[c]);
+  if (!codes.length) { alert('Geri alınacak ürün bulunamadı.'); return; }
+  if (!confirm(`${new Date(h.at).toLocaleString('tr-TR')} tarihli "${h.brand}" dolara çevirme işlemi geri alınacak.\n\n${codes.length} ürün eski ₺ geliş/satış fiyatına ve eski para birimine dönecek. Bu işlemden sonra bu ürünlerde yaptığınız fiyat değişiklikleri de silinir. Devam edilsin mi?`)) return;
+  const now = new Date().toISOString();
+  const actor = (typeof getActorLabel === 'function') ? getActorLabel() : 'Yönetici';
+  const updates = {};
+  codes.forEach(c => {
+    const it = h.items[c], base = `products/${c}/`;
+    ['costPrice', 'price', 'costCurrency', 'costUsd', 'fxMode', 'fxRate', 'fxAutoPrice', 'fxLastTl'].forEach(k => { updates[base + k] = it[k] == null ? null : it[k]; });
+    updates[base + 'lastPriceUpdate'] = now;
+    updates[base + 'lastUpdatedBy'] = actor + ' (Dolara Çevirme Geri Alındı: ' + h.brand + ')';
+  });
+  updates[`brand_usd_history/${id}/undone`] = true;
+  updates[`brand_usd_history/${id}/undoneAt`] = now;
+  try { await dbRoot.update(updates); showToast(`↩️ ${codes.length} ürün eski fiyatına döndü.`); }
+  catch (err) { alert('Geri alma başarısız (hiçbir değişiklik yapılmadı): ' + (err && err.message || err)); }
+}
+
+try { if (typeof renderBrandSettings === 'function') renderBrandSettings(); } catch (e) {}
